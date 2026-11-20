@@ -9,7 +9,8 @@ import { join } from "node:path";
 import { DATA, ROOT } from "./config.mjs";
 import { readJsonFile, stampOf, profileFile, slug } from "./store.mjs";
 import { buildFor } from "./datasets.mjs";
-import { buildPlan, scriptFor } from "../js/core/cleanup.mjs";
+import { buildPlan } from "../js/core/cleanup.mjs";
+import { scriptFor } from "./script.mjs";
 import { startJob, endJob } from "./progress.mjs";
 import { log } from "./log.mjs";
 

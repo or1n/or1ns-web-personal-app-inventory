@@ -5,7 +5,8 @@ import { spawnSync } from "node:child_process";
 import { writeFileSync, mkdtempSync, rmSync } from "node:fs";
 import { join } from "node:path";
 import { tmpdir } from "node:os";
-import { optionsFor, optionsForCandidate, buildPlan, scriptFor, isSafeFolder, isSafeUninstallKey, psq } from "../js/core/cleanup.mjs";
+import { optionsFor, optionsForCandidate, buildPlan, isSafeFolder, isSafeUninstallKey, psq } from "../js/core/cleanup.mjs";
+import { scriptFor } from "../server/script.mjs";
 
 // ---- Safe targets ------------------------------------------------------------------------
 assert.equal(isSafeFolder("C:\\Program Files\\Adobe\\Adobe Dimension"), true);

@@ -11,7 +11,7 @@ import { newToken } from "./access.mjs";
 import { startJob, endJob, updateJob, getJob } from "./progress.mjs";
 import { saveScan } from "./store.mjs";
 import { planFor } from "./cleanup.mjs";
-import { scriptFor } from "../js/core/cleanup.mjs";
+import { scriptFor } from "./script.mjs";
 import { psq } from "../js/core/cleanup.mjs";
 import { log } from "./log.mjs";
 

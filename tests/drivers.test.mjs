@@ -2,7 +2,8 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { cmpVersion, nvidiaRelease, resolveDriver, resolveBios, boardFor } from "../js/core/drivers.mjs";
-import { buildPlan, scriptFor } from "../js/core/cleanup.mjs";
+import { buildPlan } from "../js/core/cleanup.mjs";
+import { scriptFor } from "../server/script.mjs";
 
 const rules = JSON.parse(readFileSync(new URL("../rules/drivers.json", import.meta.url), "utf8"));
 const hardware = { board: { manufacturer: "ASUSTeK COMPUTER INC.", product: "Pro WS X570-ACE" }, bios: { version: "5401" }, cpu: { name: "AMD Ryzen 7 5800X" } };
