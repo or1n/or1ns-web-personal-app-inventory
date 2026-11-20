@@ -203,6 +203,12 @@ function Invoke-Watched([string]$File, [string[]]$Arguments, [switch]$Winget, [s
   return $p.ExitCode
 }
 
+# The kind of failure, as a short code the page gives advice for ($script:outcomeCodes comes from js/core/outcomes.mjs).
+function Get-OutcomeCode([string]$Message) {
+  foreach ($o in $script:outcomeCodes) { if ($Message -match $o[1]) { return $o[0] } }
+  return 'other'
+}
+
 # Every step shows its number, the overall percentage and its result in colour; while it runs, the live status.
 function Invoke-Step([string]$Name, [scriptblock]$Action) {
   $script:stepNo++
@@ -210,7 +216,7 @@ function Invoke-Step([string]$Name, [scriptblock]$Action) {
   $label = '[{0}/{1}] {2,3}%  {3}' -f $script:stepNo, $script:stepTotal, $pct, $Name
   if ($DryRun) {
     Write-Line "$label  (dry run: nothing changed)" 'Cyan'
-    $script:results.Add([pscustomobject]@{ Step = $Name; Result = 'dry run: nothing changed' })
+    $script:results.Add([pscustomobject]@{ Step = $Name; Result = 'dry run: nothing changed'; Code = 'dry' })
     return
   }
   Write-Line $label 'Yellow'
@@ -218,11 +224,12 @@ function Invoke-Step([string]$Name, [scriptblock]$Action) {
   $taskWatch = [Diagnostics.Stopwatch]::StartNew()
   try {
     & $Action
-    $script:results.Add([pscustomobject]@{ Step = $Name; Result = 'done' })
+    $script:results.Add([pscustomobject]@{ Step = $Name; Result = 'done'; Code = 'done' })
     Write-Line ('       done in {0} ({1} so far)' -f (Format-Time $taskWatch.Elapsed.TotalSeconds), (Format-Time $script:watch.Elapsed.TotalSeconds)) 'Green'
   } catch {
-    $script:results.Add([pscustomobject]@{ Step = $Name; Result = "failed: $($_.Exception.Message)" })
-    Write-Line "       failed: $($_.Exception.Message)" 'Red'
+    $code = Get-OutcomeCode $_.Exception.Message
+    $script:results.Add([pscustomobject]@{ Step = $Name; Result = "failed: $($_.Exception.Message)"; Code = $code })
+    Write-Line "       failed ($code): $($_.Exception.Message)" 'Red'
   }
   $script:taskTimes.Add($taskWatch.Elapsed.TotalSeconds)
   $script:task.Pct = 100

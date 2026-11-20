@@ -6,6 +6,7 @@ import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { psq, isSafeFolder, isSafeUninstallKey, needsAdmin, GUID } from "../js/core/cleanup.mjs";
 import { wingetCodesPs } from "../js/core/winget-codes.mjs";
+import { outcomeCodesPs } from "../js/core/outcomes.mjs";
 
 const PS_DIR = join(dirname(fileURLToPath(import.meta.url)), "..", "powershell");
 // Each file's header comment (what the file holds) stays in the file; the script gets the functions.
@@ -157,6 +158,9 @@ ${PS_LIB.head}
 
 # winget's exit codes in plain words (js/core/winget-codes.mjs): kind (ok, note, byname, retry, reinstall, fail) and text.
 $script:wingetCodes = ${wingetCodesPs()}
+
+# The kinds of outcome, in the order they are tried (js/core/outcomes.mjs): code and pattern.
+$script:outcomeCodes = ${outcomeCodesPs()}
 ${PS_LIB.rest}
 
 # The part that needs administrator rights: the restore point, then every removal.
@@ -203,7 +207,7 @@ if ($DryRun -or -not $wantAdmin -or (Test-Admin)) {
     else { throw 'the administrator window ended without results' }
   } catch {
     Write-Line "The removals were skipped: administrator rights were not given ($($_.Exception.Message))." 'Yellow'
-    foreach ($n in $script:adminNames) { $script:results.Add([pscustomobject]@{ Step = $n; Result = 'failed: skipped, administrator rights were not given' }) }
+    foreach ($n in $script:adminNames) { $script:results.Add([pscustomobject]@{ Step = $n; Result = 'failed: skipped, administrator rights were not given'; Code = 'admin' }) }
   }
   $script:stepNo = $script:adminTotal
 }

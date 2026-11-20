@@ -19,12 +19,28 @@ export function latestCell(a, ctx = {}) {
   return `<button type="button" class="qbtn" popovertarget="${popId(a.key, scope)}" aria-label="Where we looked for the latest ${esc(a.name)} version" title="Where we looked">?</button>${whereLooked(a, scope)}`;
 }
 
-/** The popover: every source tried, in order, and a form to add one. */
+/**
+ * The popover: every source tried, in order, and a form to add one. Only an empty shell is put in the page; its
+ * content is made when it opens (initWhereLooked), so a list of hundreds of programs does not carry hundreds of forms.
+ */
 export function whereLooked(a, scope = "") {
   const id = popId(a.key, scope);
+  return `<div id="${id}" popover class="where" role="dialog" aria-labelledby="${id}-title" data-where-key="${esc(a.key)}"></div>`;
+}
+
+/** Fills a "Where we looked" popover just before it opens. appFor(key) finds the program. */
+export function initWhereLooked(appFor) {
+  document.addEventListener("beforetoggle", (e) => {
+    const pop = e.target;
+    if (e.newState !== "open" || !pop?.dataset?.whereKey || pop.childElementCount) return;
+    const a = appFor(pop.dataset.whereKey);
+    if (a) pop.innerHTML = whereInner(a, pop.id);
+  }, true);
+}
+
+function whereInner(a, id) {
   const trail = (a.latestTried || []).map((t) => `<li><b>${esc(t.source)}:</b> ${esc(t.result)}</li>`).join("");
   return `
-  <div id="${id}" popover class="where" role="dialog" aria-labelledby="${id}-title">
     <h3 id="${id}-title">Where we looked: ${esc(a.name)}</h3>
     <p class="xs muted">Installed version: ${esc(a.version || "not recorded")}. Publisher: ${esc(a.publisher || "not recorded")}.</p>
     <ol class="trail">${trail || "<li>No source was checked.</li>"}</ol>
@@ -39,6 +55,5 @@ export function whereLooked(a, scope = "") {
         <button class="btn btn--ghost btn--sm" type="button" popovertarget="${id}" popovertargetaction="hide">Close</button>
       </div>
       <p class="form-msg xs" role="status" aria-live="polite"></p>
-    </form>
-  </div>`;
+    </form>`;
 }

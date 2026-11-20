@@ -4,6 +4,7 @@ import { readdir, readFile, stat } from "node:fs/promises";
 import { join } from "node:path";
 import { DATA } from "./config.mjs";
 import { adviceFor } from "../js/core/history.mjs";
+import { outcomeCode } from "../js/core/outcomes.mjs";
 
 const readText = (f) => readFile(f, "utf8").then((t) => t.replace(/^﻿/, "")).catch(() => "");
 
@@ -28,7 +29,7 @@ export async function readHistory() {
       const result = String(r.Result || "");
       const p = (plan.steps || []).find((s) => r.Step && r.Step.endsWith(s.name)) || plan.steps?.[i] || {};
       const ok = result === "done";
-      return { step: r.Step, result, ok, dry: /^dry run/.test(result), key: p.key || "", action: p.action || "", name: p.name || String(r.Step || "").replace(/^(Update|Uninstall|Recycle folder of|Remove leftover entry of) /, ""), path: p.path || "", advice: ok ? "" : adviceFor(result) };
+      return { step: r.Step, result, ok, dry: /^dry run/.test(result), key: p.key || "", action: p.action || "", name: p.name || String(r.Step || "").replace(/^(Update|Uninstall|Recycle folder of|Remove leftover entry of) /, ""), path: p.path || "", code: String(r.Code || "") || outcomeCode(result), advice: ok ? "" : adviceFor(result, r.Code) };
     });
     runs.push({ id: n, at, dryRun, profile: plan.profile || "", steps });
   }

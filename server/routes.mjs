@@ -7,6 +7,7 @@ import { listProfiles, saveScan, listScans, readJsonFile, writeAtomic, profileFi
 import { planFor, runPlan } from "./cleanup.mjs";
 import { jobList } from "./progress.mjs";
 import { readHistory } from "./history.mjs";
+import { verifyRun } from "./verify.mjs";
 import { HOSTED } from "./config.mjs";
 import { createScanKit, scanKitScript, scanKitProgress, scanKitUpload, createCleanupKit, cleanupReport } from "./kits.mjs";
 
@@ -121,6 +122,7 @@ const routes = [
   // What is inside each folder no program claims (scripts/inspect.mjs); "Look inside again" runs the script.
   ["GET", "/api/folder-facts", async (req, res) => json(res, await dataJson("folder-facts.json", {}))],
   ["GET", "/api/history", async (req, res) => json(res, { runs: await readHistory() })],
+  ["GET", "/api/verify/:id", async (req, res, p) => { notHosted("Verifying"); json(res, await verifyRun(p.id)); }],
   ["GET", "/api/system-research", async (req, res) => json(res, await dataJson("system-research.json", {}))],
   ["POST", "/api/inspect", async (req, res) => { notHosted("Looking inside folders"); json(res, { started: startScript("inspect.mjs") }); }],
 

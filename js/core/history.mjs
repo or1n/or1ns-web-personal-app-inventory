@@ -1,27 +1,11 @@
 // What the clean-up history means: advice for a failed step (what the next run tries, or what you do), why a folder or
 // program is gone, and the latest outcome per item. Pure: runs come from server/history.mjs.
 
-const ADVICE = [
-  [/installs in a different way|reinstall/i, "Tick \"Reinstall when an update needs it\" and run it again: the script uninstalls the old version (by ID, all versions, then by name) and installs the new one."],
-  [/0x80072EFD|0x80072EE2|0x80072EE7|could not reach|timed out|Downloading the installer failed|internet connection/i, "A network problem. The script now tries again, then installs fresh (--force), then names the vendor's page. Check a VPN, proxy or firewall (simplewall) if it keeps failing."],
-  [/Access is denied|permission|UnauthorizedAccess/i, "A file was in use or locked. The script now stops services and programs running from the folder, takes ownership, and lets Windows delete what is left at the next restart. Run it again, then restart."],
-  [/Multiple versions|all-versions|0x8A150016/i, "Several versions were installed. The script now removes all versions, then tries by name. Run it again."],
-  [/0x80073CF1|does not have that package installed|another account/i, "The Store app was installed for another account. The script now removes it for every user and the copy kept for new users. Run it again."],
-  [/0x800401F5/i, "winget could not start the uninstaller. The script now falls back to the program's own entry (Windows Installer), then removes its folder and entry. Run it again."],
-  [/administrator rights were not given/i, "Windows asked for administrator rights and the answer was No (or the prompt was closed). Run it again and choose Yes."],
-  [/property 'Sum'/i, "A bug in an older script (measuring disk activity); fixed. Run it again."],
-  [/is running|in use|Close it/i, "Close the program (also in the system tray), then run it again."],
-  [/not found by ID|does not find this install/i, "winget knows it under another name. The script now tries the listed name; otherwise uninstall it in Settings > Apps."],
-  [/disk is full/i, "Make space on the disk first (see Leftovers and caches)."],
-  [/still lists it for some user/i, "Sign in as that user and remove it in Settings > Apps."],
-  [/restart/i, "Restart Windows to finish."],
-];
+import { adviceByCode } from "./outcomes.mjs";
 
-/** One plain sentence: what to do about a failed step. */
-export function adviceFor(result) {
-  if (!result || result === "done" || /^dry run/.test(result)) return "";
-  const hit = ADVICE.find(([re]) => re.test(result));
-  return hit ? hit[1] : "Open the run's log (data/scripts) to see the program's own message, then try it again or remove it in Settings > Apps.";
+/** One plain sentence: what to do about a failed step (by the code the script wrote, else by its message). */
+export function adviceFor(result, code = "") {
+  return adviceByCode(code, result);
 }
 
 const norm = (p) => String(p || "").toLowerCase().replace(/\\+$/, "");

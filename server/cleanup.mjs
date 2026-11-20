@@ -62,7 +62,7 @@ export async function runPlan(profileId, items, { dryRun = false, noRestorePoint
   await writeFile(file, "﻿" + script, "utf8");
   // What was asked, kept next to the results so the history knows which folder or program each step was.
   await mkdir(work, { recursive: true });
-  await writeFile(join(work, "plan.json"), JSON.stringify({ at: new Date().toISOString(), profile: profileId, dryRun, steps: plan.steps.map((s) => ({ key: s.key, name: s.name, action: s.action, method: s.method, path: s.path || "" })) }, null, 1));
+  await writeFile(join(work, "plan.json"), JSON.stringify({ at: new Date().toISOString(), profile: profileId, dryRun, steps: plan.steps.map((s) => ({ key: s.key, name: s.name, action: s.action, method: s.method, path: s.path || "", registryPath: s.registryPath || "", serviceName: s.serviceName || "", inf: s.inf || "", packageFullName: s.packageFullName || "", approvedKey: s.approvedKey || "", valueName: s.valueName || "" })) }, null, 1));
   const args = ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", file, "-WorkDir", work];
   if (dryRun) args.push("-DryRun");
   if (noRestorePoint) args.push("-NoRestorePoint");
