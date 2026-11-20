@@ -2,7 +2,8 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { describeSystemItem, matchEntry, guessKind, researchKey } from "../js/core/system-items.mjs";
 import { searchTerms } from "../scripts/research-system.mjs";
-import { scriptFor, buildPlan } from "../js/core/cleanup.mjs";
+import { buildPlan } from "../js/core/cleanup.mjs";
+import { scriptFor } from "../server/script.mjs";
 
 const db = JSON.parse(readFileSync(new URL("../rules/system-items.json", import.meta.url), "utf8"));
 for (const e of db.entries) for (const p of Object.values(e.match)) new RegExp(p, "i");

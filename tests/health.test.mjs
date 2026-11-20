@@ -3,7 +3,8 @@ import assert from "node:assert/strict";
 import { healthChecks, ratedSpeed, storageBreakdown } from "../js/core/health.mjs";
 import { adviceFor, goneReason, historySummary } from "../js/core/history.mjs";
 import { judgeCheck } from "../js/core/folders.mjs";
-import { buildPlan, scriptFor, startupKey } from "../js/core/cleanup.mjs";
+import { buildPlan, startupKey } from "../js/core/cleanup.mjs";
+import { scriptFor } from "../server/script.mjs";
 
 const now = Date.parse("2026-11-20T12:00:00Z");
 
