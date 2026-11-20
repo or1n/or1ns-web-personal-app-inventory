@@ -298,20 +298,42 @@ app-inventory/
 ├── Start App Inventory.cmd       Launcher: the server in its own window, restarted after a crash, page opened
 ├── index.html                    Page shell
 ├── server.mjs                    Entry point: allowlisted static files and the API (127.0.0.1 only), crash logging
-├── server/                       config, http, access (keys, hosted mode), routes, store, scan, jobs, progress, kits (scripts that report back), cleanup, datasets, log
+├── server/                       config, http, access (keys, hosted mode), routes, store, scan, jobs, progress, kits (scripts that report back), cleanup, script (the clean-up script), verify, history, datasets, log
+├── powershell/                   The clean-up script's functions as plain PowerShell 5.1: progress, winget, files, drivers-services, uninstall
 ├── collector/Collect-Inventory.ps1   Read-only Windows scan with progress (JSON, schema 2)
 ├── js/
 │   ├── model.mjs                 Public entry point for the pure logic
-│   ├── core/                     names, publishers, activity, location, latest, grouping, build, tree, cleanup, compare
+│   ├── core/                     names, publishers, activity, location, latest, grouping, build, tree, cleanup (planner), outcomes, history, twins, system-items, drivers, health, folders, compare
 │   ├── export.mjs                CSV, JSON, Word and print output
 │   ├── app.mjs                   Page state and wiring
-│   └── ui/                       cells, columns, latest, filters, cleanup, details, views, actions, api, dom
+│   └── ui/                       cells, columns, latest, filters, cleanup, picks (row selection), system-actions, history, details, views, actions, api, dom
 ├── css/app.css                   App layout (the shared look comes from ../../shared)
 ├── rules/                        Datasets
-├── scripts/                      lookup, enrich, catalogue, steam, inspect (each with progress and a log)
+├── scripts/                      lookup, enrich, catalogue, steam, inspect, research-system (each with progress and a log)
 ├── data/                         Profiles, scans, scripts, logs and caches (personal parts git-ignored)
-└── tests/                        rules, model (core), build (end to end), cases (from real scans), cleanup (incl. PowerShell parse), details, ui, progress, collector
+└── tests/                        rules, model, build, cases, cleanup, details, ui, progress, collector, health, drivers, twins, system-items, outcomes, powershell (runs the library for real on temp folders)
 ```
+
+**Repositories.** This app, `../../shared` (the common look and helpers every app uses) and each other app are their own
+local git repository (no remote yet). An app uses the shared files through `/shared/...` paths that its server serves
+from `../../shared`; give each repository its own remote when it is published.
+
+**The clean-up script** is made by `server/script.mjs`: the steps come from the planner (`js/core/cleanup.mjs`), and
+the functions they call are the files in `powershell/`, pasted in. Edit those as normal PowerShell; `npm test` parses
+them in Windows PowerShell 5.1 and runs them on throw-away folders in %TEMP% (a folder held by a running program is
+freed and deleted, quiet commands return their exit code, failures get the right outcome code).
+
+**Outcome codes.** Every step's result carries a code (done, dry, locked, restart, network, admin, reinstall, versions,
+other-user, uninstaller, running, not-found, disk-full, other) from one table, `js/core/outcomes.mjs`, which the script
+and the history both use. The history shows the code and gives advice by it.
+
+**Verify** (Clean-up history, first row of each run): checks now, read-only and in a few seconds, whether each step
+really worked: the folder, program, entry, service or driver is gone, or the startup item or service is switched off.
+Updates say "Rescan to check".
+
+**Installed twice: Keep this copy, remove the other.** Shows the safe order (open the copy you keep and check it, the
+program's own advice, copy out your files), asks you to tick that you checked, then adds the uninstall of the other
+copies to the plan. Nothing runs until Run.
 
 ## Limits
 

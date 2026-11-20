@@ -3,6 +3,7 @@ import { esc, badge } from "/shared/js/kit.mjs";
 import { CHEV } from "/shared/js/ui.mjs";
 import { fmtBytes } from "../core/names.mjs";
 import { historySummary, goneReason } from "../core/history.mjs";
+import { outcomeLabel } from "../core/outcomes.mjs";
 import { pathHtml } from "./cells.mjs";
 import { sortableTable } from "./table.mjs";
 
@@ -29,19 +30,25 @@ export function goneHtml(gone, runs, sort) {
   return panel("gone-panel", "Gone since the scan", `${rows.length} · ${fmtBytes(freed)} freed`, `${byUs} removed by App Inventory's clean-ups, ${rows.length - byUs} another way. Scan again to drop them from the list.`, table);
 }
 
-/** Every run, newest first, with what failed and what to do about it. Closed unless the user opened it (open). */
-export function historyHtml(runs = [], sort, open = false) {
+const CHECKED = { gone: ["Verified gone", "good"], still: ["Still there", "bad"], rescan: ["Rescan to check", "muted"], unknown: ["Not checked", "muted"] };
+const checkedBadge = (v) => (v ? `<div class="xs" title="${esc(v.why || "")}">${badge(CHECKED[v.state]?.[0] || v.state, CHECKED[v.state]?.[1] || "muted")} ${esc(v.why || "")}</div>` : "");
+
+/**
+ * Every run, newest first, with what failed and what to do about it. Closed unless the user opened it (open).
+ * verify: { [runId]: { steps: [{ step, state, why }] } } from Verify (is each target really gone now?).
+ */
+export function historyHtml(runs = [], sort, open = false, verify = {}) {
   const sum = historySummary(runs);
-  const rows = runs.flatMap((r) => r.steps.map((s) => ({ ...s, at: r.at, dryRun: r.dryRun, run: r.id })));
+  const rows = runs.flatMap((r) => r.steps.map((s, i) => ({ ...s, at: r.at, dryRun: r.dryRun, run: r.id, first: i === 0, checked: verify[r.id]?.steps?.[i] })));
   const advice = sum.open.length
     ? `<div class="notice"><strong>Still to fix (${sum.open.length}):</strong><ul class="advice-list">${sum.open.map((s) => `<li><strong>${esc(s.step)}</strong>: ${esc(s.advice)}</li>`).join("")}</ul></div>`
     : `<p class="muted">Nothing failed in the latest run of each item.</p>`;
   const table = sortableTable({
     id: "history", rows, sort, caption: "Clean-up history", minWidth: 1000, empty: "No clean-up has run yet.",
     columns: [
-      { key: "at", label: "When", width: "14%", sort: (s) => s.at, tip: "When the run started.", cell: (s) => `<span class="xs">${esc(when(s.at))}</span>${s.dryRun ? `<div>${badge("Dry run", "info")}</div>` : ""}` },
+      { key: "at", label: "When", width: "14%", sort: (s) => s.at, tip: "When the run started.", cell: (s) => `<span class="xs">${esc(when(s.at))}</span>${s.dryRun ? `<div>${badge("Dry run", "info")}</div>` : s.first ? `<div><button type="button" class="btn btn--ghost btn--sm" data-verify-run="${esc(s.run)}" title="Check now, read-only, whether each step of this run really worked: is the folder, program, entry, service or driver gone (or switched off)? Takes a few seconds; no rescan needed.">Verify</button></div>` : ""}` },
       { key: "step", label: "Step", width: "24%", sort: (s) => s.step, tip: "What the step did.", cell: (s) => `<strong>${esc(s.step)}</strong>` },
-      { key: "result", label: "Result", width: "30%", sort: (s) => (s.ok ? 0 : s.dry ? 1 : 2), tip: "What the script reported.", cell: (s) => `${s.ok ? badge("Done", "good") : s.dry ? badge("Not run", "muted") : badge("Failed", "bad")}${s.ok || s.dry ? "" : ` <span class="xs">${esc(s.result.replace(/^failed: /, ""))}</span>`}` },
+      { key: "result", label: "Result", width: "30%", sort: (s) => (s.ok ? 0 : s.dry ? 1 : 2) + (s.code || ""), tip: "What the script reported, and the kind of outcome.", cell: (s) => `${s.ok ? badge("Done", "good") : s.dry ? badge("Not run", "muted") : `${badge("Failed", "bad")} ${badge(outcomeLabel(s.code), "warn")}`}${s.ok || s.dry ? "" : ` <span class="xs">${esc(s.result.replace(/^failed: /, ""))}</span>`}${checkedBadge(s.checked)}` },
       { key: "advice", label: "What next", width: "32%", sort: (s) => s.advice, tip: "What the script tries next time, or what you do.", cell: (s) => `<span class="xs">${esc(s.advice || "")}</span>` },
     ],
   });

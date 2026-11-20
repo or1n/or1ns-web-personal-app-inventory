@@ -18,9 +18,11 @@ import { sortableTable, nextSort } from "./ui/table.mjs";
 import { aboutHtml, insideHtml, adviceRank } from "./ui/folders.mjs";
 import { goneHtml, historyHtml } from "./ui/history.mjs";
 import { programCell, statusBadge, activityBadge, sizeActivityCell, locationCell, pathHtml, foundInCell, pageLink, actionButton } from "./ui/cells.mjs";
-import { latestCell } from "./ui/latest.mjs";
+import { latestCell, initWhereLooked } from "./ui/latest.mjs";
 import { fmtBytes } from "./core/names.mjs";
 import * as actions from "./ui/actions.mjs";
+import { initPicks } from "./ui/picks.mjs";
+import { systemActions } from "./ui/system-actions.mjs";
 
 /** Groups with this many programs or fewer start open; bigger ones start closed. */
 const OPEN_BY_DEFAULT_UP_TO = 15;
@@ -257,45 +259,6 @@ function drawDetails() {
   renderDetails($("details-host"), c?.scan || null, state.detailSort, { apps: c?.apps || [], candidates: c?.candidates || [], driverRules: state.driverRules });
 }
 
-/** Installs a driver update (Windows Update, or a vendor's tool with winget) in a visible PowerShell window. */
-async function updateDriver(btn) {
-  const name = btn.dataset.driverName;
-  const wu = btn.dataset.driverKey.startsWith("driver:wu:");
-  const ok = await ask({ title: `Update ${name}?`, text: wu ? "Windows Update downloads and installs it, with administrator rights (Windows asks once). A restart may be needed." : `winget installs or updates ${name} (administrator rights; Windows asks once). Open it afterwards: it finds and installs the drivers it covers.`, ok: "Open the script" });
-  if (!ok) return;
-  await withBusy(btn, "Opening…", async () => {
-    await post("/api/cleanup/run", { profile: state.currentId, items: [{ key: btn.dataset.driverKey, action: "driver" }], noRestorePoint: false });
-    pollJobsSoon();
-    notify(`Opened in a PowerShell window: ${name}. Rescan afterwards to see the new version.`, "good", { action: { label: "Rescan now", run: () => ctx.rescan() } });
-  }).catch((e) => notify(`Could not start it: ${e.message}`, "bad"));
-}
-
-/** Turns a startup item off or on: a one-step script in a visible PowerShell window (Task Manager's switch). */
-async function switchStartup(btn) {
-  const off = btn.dataset.startupAction === "startup-off";
-  const name = btn.dataset.startupName;
-  const ok = await ask({ title: `${off ? "Turn off" : "Turn on"} ${name} at startup?`, text: off ? `${name} stays installed, but no longer starts when you sign in. You can turn it on again here or in Task Manager > Startup apps.` : `${name} starts again when you sign in.`, ok: off ? "Turn off" : "Turn on" });
-  if (!ok) return;
-  await withBusy(btn, off ? "Turning off…" : "Turning on…", async () => {
-    const res = await post("/api/cleanup/run", { profile: state.currentId, items: [{ key: btn.dataset.startupKey, action: btn.dataset.startupAction }], noRestorePoint: true });
-    pollJobsSoon();
-    notify(`Opened in a PowerShell window: ${off ? "turning off" : "turning on"} ${name}. Rescan to see it here.`, "good", { action: { label: "Rescan now", run: () => ctx.rescan() } });
-    return res;
-  }).catch((e) => notify(`Could not ${off ? "turn off" : "turn on"} ${name}: ${e.message}`, "bad"));
-}
-
-/** One script that looks for and installs the newest version of every driver (restore point first). */
-async function updateAllDrivers(btn) {
-  const infs = btn.dataset.driversAll.split(",").filter(Boolean);
-  const ok = await ask({ title: `Find and install the newest drivers (${infs.length})?`, text: "A PowerShell window opens with administrator rights (Windows asks once) and makes a restore point. For each driver: Windows Update, then the Microsoft Update Catalog, then the vendor's tool. Only versions newer than the installed one are installed; a restart may be needed.", ok: "Open the script" });
-  if (!ok) return;
-  await withBusy(btn, "Opening…", async () => {
-    await post("/api/cleanup/run", { profile: state.currentId, items: infs.map((inf) => ({ key: `driver:best:${inf}`, action: "driver" })) });
-    pollJobsSoon();
-    notify(`Opened in a PowerShell window: checking ${infs.length} drivers. Rescan afterwards to see the new versions.`, "good", { action: { label: "Rescan now", run: () => ctx.rescan() } });
-  }).catch((e) => notify(`Could not start it: ${e.message}`, "bad"));
-}
-
 /** Reads every clean-up run back from its log (server), for the history panel and the reasons things are gone. */
 async function loadHistory() {
   state.history = (await api("/api/history", { quiet: true }).catch(() => ({ runs: [] }))).runs || [];
@@ -303,7 +266,7 @@ async function loadHistory() {
 
 // The history panel opens only when the user opens it, and stays as they left it when the page redraws.
 function renderHistory() {
-  $("history-host").innerHTML = historyHtml(state.history, state.historySort, !!state.historyOpen);
+  $("history-host").innerHTML = historyHtml(state.history, state.historySort, !!state.historyOpen, state.verify || {});
 }
 document.addEventListener("toggle", (e) => { if (e.target?.id === "history-panel") state.historyOpen = e.target.open; }, true);
 
@@ -480,6 +443,8 @@ async function runScript() {
     updatePlanPanel();
   }
 }
+
+const { updateDriver, switchStartup, updateAllDrivers } = systemActions({ state, post, ask, withBusy, notify, pollJobsSoon: () => pollJobsSoon(), rescan: () => ctx.rescan() });
 
 // ---- Long jobs: the progress panel under the header ---------------------------------------------
 
@@ -677,7 +642,7 @@ $("cu-download").addEventListener("click", (e) => {
 /** Shows one tab of the clean-up window (Update, Uninstall, Remove leftovers) and keeps the keyboard focus on it. */
 function showCleanupTab(tab) {
   state.cleanupUi.tab = tab;
-  pickAnchor = null;
+  picks.resetAnchor();
   renderCleanupView();
   document.querySelector(`[data-cu-tab="${tab}"]`)?.focus();
 }
@@ -692,24 +657,6 @@ document.addEventListener("keydown", (e) => {
   e.preventDefault();
   showCleanupTab(tabs[(next + tabs.length) % tabs.length].dataset.cuTab);
 });
-
-// ---- Selecting in the clean-up lists ------------------------------------------------------------
-// Like a file manager: a click on a row selects it (or clears it), Shift+click selects everything between the last
-// row you clicked and this one, and pressing the mouse button on a row and moving over others selects them all (or
-// clears them all, when the first row was selected). The keyboard works on the check boxes (Tab, Space).
-
-/** Sets one row's choice (box, row colour and the plan) without redrawing the list. */
-function setPick(row, on) {
-  const box = row?.querySelector("[data-pick-key]");
-  if (!box) return false;
-  const id = `${box.dataset.pickAction}:${box.dataset.pickKey}`;
-  if (box.checked === on && state.picks.has(id) === on) return false;
-  box.checked = on;
-  row.classList.toggle("is-picked", on);
-  if (on) state.picks.set(id, { key: box.dataset.pickKey, action: box.dataset.pickAction });
-  else state.picks.delete(id);
-  return true;
-}
 
 /** After choices changed: the plan bar, the counts in the tabs and the toolbar, and a script that no longer fits. */
 function picksChanged() {
@@ -740,89 +687,8 @@ function picksChanged() {
   setEnabled(document.querySelector("[data-pick-none]"), chosen.length > 0, "Nothing is selected in this list.");
 }
 
-const pickRows = () => [...document.querySelectorAll(".cu-table .pick-row")];
-let pickAnchor = null;     // the row index Shift+click selects from
-let drag = null;           // { on, last, moved } while the mouse button is down on the list
-let pointerPicked = false; // the mouse already did what the following click would do
-
-document.addEventListener("pointerdown", (e) => {
-  const row = e.target.closest(".cu-table .pick-row");
-  if (!row || e.pointerType !== "mouse" || e.button !== 0) return;
-  if (e.target.closest("a, button, summary, details, select, textarea, input:not([data-pick-key])")) return;
-  const rows = pickRows();
-  const i = rows.indexOf(row);
-  const on = !row.querySelector("[data-pick-key]")?.checked;
-  e.preventDefault(); // no text selection while selecting rows
-  pointerPicked = true;
-  if (e.shiftKey && pickAnchor != null && rows[pickAnchor]) {
-    const [a, b] = pickAnchor < i ? [pickAnchor, i] : [i, pickAnchor];
-    for (let k = a; k <= b; k++) setPick(rows[k], on);
-    picksChanged();
-    return;
-  }
-  setPick(row, on);
-  pickAnchor = i;
-  drag = { on, last: i, moved: false };
-  document.body.classList.add("is-picking");
-  picksChanged();
-});
-
-document.addEventListener("pointerover", (e) => {
-  if (!drag) return;
-  if (!(e.buttons & 1)) { endDrag(); return; }
-  const row = e.target.closest(".cu-table .pick-row");
-  if (!row) return;
-  const rows = pickRows();
-  const i = rows.indexOf(row);
-  if (i < 0 || i === drag.last) return;
-  // Every row between the last one and this one, so a fast move skips none.
-  const [a, b] = drag.last < i ? [drag.last, i] : [i, drag.last];
-  let changed = false;
-  for (let k = a; k <= b; k++) changed = setPick(rows[k], drag.on) || changed;
-  drag.last = i;
-  drag.moved = true;
-  if (changed) picksChanged();
-});
-
-function endDrag() {
-  // The click that follows the release (same task) still sees pointerPicked; anything later does not.
-  if (pointerPicked) setTimeout(() => { pointerPicked = false; }, 0);
-  if (!drag) return;
-  if (drag.moved) pickAnchor = drag.last;
-  drag = null;
-  document.body.classList.remove("is-picking");
-}
-addEventListener("pointerup", endDrag);
-addEventListener("blur", endDrag);
-
-// The click that follows a mouse press is already handled; a tap (touch, pen) or Space on a box toggles here.
-document.addEventListener("click", (e) => {
-  const row = e.target.closest(".cu-table .pick-row");
-  if (!row) return;
-  if (pointerPicked) {
-    pointerPicked = false;
-    if (e.target.matches("[data-pick-key]")) e.preventDefault(); // the box keeps the state the press gave it
-    return;
-  }
-  pointerPicked = false;
-  if (e.target.matches("[data-pick-key]") || e.target.closest("a, button, summary, details, label")) return;
-  const box = row.querySelector("[data-pick-key]");
-  if (box) { setPick(row, !box.checked); pickAnchor = pickRows().indexOf(row); picksChanged(); }
-});
-
-// Space on a focused box (keyboard): the box changes by itself; the plan follows.
-document.addEventListener("change", (e) => {
-  const box = e.target.closest(".cu-table [data-pick-key]");
-  if (!box) return;
-  const row = box.closest(".pick-row");
-  const id = `${box.dataset.pickAction}:${box.dataset.pickKey}`;
-  if (box.checked) state.picks.set(id, { key: box.dataset.pickKey, action: box.dataset.pickAction });
-  else state.picks.delete(id);
-  row?.classList.toggle("is-picked", box.checked);
-  pickAnchor = pickRows().indexOf(row);
-  picksChanged();
-});
-
+const picks = initPicks({ state, changed: picksChanged });
+initWhereLooked((key) => state.current?.apps.find((a) => a.key === key));
 
 let cuTimer = 0;
 document.addEventListener("input", (e) => {
@@ -874,6 +740,44 @@ document.addEventListener("click", async (e) => {
   if (stBtn) { switchStartup(stBtn); return; }
   const allDrv = t.closest("[data-drivers-all]");
   if (allDrv) { updateAllDrivers(allDrv); return; }
+  const verifyBtn = t.closest("[data-verify-run]");
+  if (verifyBtn) {
+    await withBusy(verifyBtn, "Checking…", async () => {
+      const id = verifyBtn.dataset.verifyRun;
+      const res = await api(`/api/verify/${encodeURIComponent(id)}`);
+      (state.verify ||= {})[id] = res;
+      const still = res.steps.filter((s) => s.state === "still").length;
+      renderHistory();
+      notify(still ? `${still} step(s) of that run are not done yet: see "Still there" in the history.` : "Checked: every step that can be checked worked.", still ? "bad" : "good");
+    }).catch((err) => notify(`Could not check it: ${err.message}`, "bad"));
+    return;
+  }
+  // Installed twice: the safe order first (check the copy you keep, save what only the other holds), then the uninstall
+  // of the other copies goes into the plan. Nothing runs until Run is pressed.
+  const mergeBtn = t.closest("[data-twin-merge]");
+  if (mergeBtn) {
+    const rows = cleanupLists(state.current).twins.filter((r) => r.name === mergeBtn.dataset.twinMerge);
+    const keep = rows.find((r) => r.verdict === "keep");
+    const extra = rows.filter((r) => r.verdict === "remove" && r.action === "uninstall");
+    const files = extra.filter((r) => r.userFiles);
+    const ok = await ask({
+      title: `Keep ${keep?.copyName} (${keep?.version}), remove ${extra.length} other cop${extra.length === 1 ? "y" : "ies"}?`,
+      text: "Do these first, in this order:",
+      list: [
+        `Open ${keep?.copyName} (${keep?.kindLabel}) and check it works: signed in, your settings and data are there.`,
+        keep?.merge || "",
+        ...files.map((f) => `Copy your files out of ${f.location} (${f.userFiles} saves or mods).`),
+      ].filter(Boolean),
+      note: `Then the uninstall of ${extra.map((r) => `${r.copyName} ${r.version}`).join(", ")} goes into the plan. Nothing runs until you press Run.`,
+      check: { label: `I checked: ${keep?.copyName} works and nothing I need is only in the other copy.`, checked: false },
+      ok: "Add to the plan",
+    });
+    if (!ok?.checked) { if (ok) notify("Not added: tick the box once you have checked the copy you keep.", "bad"); return; }
+    for (const r of extra) state.picks.set(`uninstall:${r.key}`, { key: r.key, action: "uninstall" });
+    renderCleanupView();
+    notify(`Added to the plan: uninstall ${extra.map((r) => r.copyName).join(", ")}. Press Preview script or Run.`, "good");
+    return;
+  }
   const twinBtn = t.closest("[data-twin-remove]");
   if (twinBtn) { const key = twinBtn.dataset.twinRemove; state.picks.set(`uninstall:${key}`, { key, action: "uninstall" }); renderCleanupView(); setStatus("Uninstall added to the plan."); return; }
   const drvBtn = t.closest("[data-driver-key]");
