@@ -231,12 +231,10 @@ body.is-picking, body.is-picking * { user-select: none; cursor: cell !important;
 .table-wrap { overflow-x: auto; }
 .tile__sub-title { font-size: var(--text-md); margin: var(--space-4) 0 var(--space-1); }
 
-/* Footer and credits. */
-.footer__side { display: grid; gap: var(--space-2); justify-items: end; align-content: start; }
+/* Credits (the footer itself comes from shared/design/components.css). */
 .footer__note { margin: 0; }
 .credits { margin-top: var(--space-4); }
 .credits > .footer__list { margin-top: var(--space-2); }
-@media (max-width: 600px) { .footer__side { justify-items: start; } }
 
 /* ---- This scan: the hardware as cards, and the panels with the sources, services and startup items ---- */
 .spec-grid { display: grid; gap: var(--space-3); grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); }
