@@ -1,0 +1,495 @@
+{
+  "_about": "Category rules. Checked in order: publisher rules first, then keyword rules on the app name. The first match wins. Keywords are case-insensitive substrings. Edit freely.",
+  "publisherRules": [
+    {
+      "name": "Drivers and hardware",
+      "publishers": [
+        "nvidia",
+        "advanced micro devices",
+        "amd",
+        "intel",
+        "realtek",
+        "asmedia",
+        "texas instruments",
+        "logitech",
+        "corsair",
+        "razer",
+        "steelseries",
+        "synaptics",
+        "elgato",
+        "wacom",
+        "tp-link",
+        "tplink",
+        "lg electronics",
+        "dell",
+        "lenovo",
+        "hp inc",
+        "asus",
+        "msi",
+        "røde",
+        "rode microphones"
+      ]
+    },
+    {
+      "name": "Printers and scanners",
+      "publishers": [
+        "canon",
+        "epson",
+        "brother",
+        "xerox",
+        "kyocera"
+      ]
+    },
+    {
+      "name": "Cameras and imaging",
+      "publishers": [
+        "sony corporation",
+        "fujifilm",
+        "nikon",
+        "panasonic",
+        "gopro"
+      ]
+    },
+    {
+      "name": "Creative and media",
+      "publishers": [
+        "adobe",
+        "blender foundation",
+        "vector magic",
+        "audacity",
+        "videolan",
+        "obs project",
+        "spotify",
+        "handbrake",
+        "gimp",
+        "dolby"
+      ]
+    },
+    {
+      "name": "Office and documents",
+      "publishers": [
+        "foxit",
+        "libreoffice",
+        "the document foundation"
+      ]
+    },
+    {
+      "name": "Games",
+      "publishers": [
+        "valve",
+        "nexon",
+        "mojang",
+        "stunlock",
+        "iron gate",
+        "epic games",
+        "riot games",
+        "ubisoft",
+        "electronic arts",
+        "roblox",
+        "wizards of the coast",
+        "bethesda",
+        "blizzard"
+      ]
+    },
+    {
+      "name": "Security and privacy",
+      "publishers": [
+        "malwarebytes",
+        "bitdefender",
+        "kaspersky",
+        "norton",
+        "nordsec",
+        "proton",
+        "bitwarden",
+        "agilebits",
+        "avast",
+        "avg technologies",
+        "eset"
+      ]
+    },
+    {
+      "name": "Communication",
+      "publishers": [
+        "discord inc",
+        "whatsapp",
+        "telegram",
+        "signal foundation",
+        "zoom video",
+        "slack technologies",
+        "skype"
+      ]
+    },
+    {
+      "name": "Development",
+      "publishers": [
+        "jetbrains",
+        "github",
+        "git project",
+        "python software foundation",
+        "node.js",
+        "docker inc",
+        "golang",
+        "rust foundation",
+        "the qt company",
+        "coreybutler",
+        "incredibuild"
+      ]
+    },
+    {
+      "name": "Runtimes and redistributables",
+      "publishers": [
+        "microsoft visual c++",
+        "winappruntime",
+        "windows app runtime",
+        "dotnet",
+        ".net foundation",
+        "oracle",
+        "azul systems",
+        "eclipse adoptium"
+      ]
+    }
+  ],
+  "categories": [
+    {
+      "name": "Browsers",
+      "keywords": [
+        "chrome",
+        "firefox",
+        "microsoft edge",
+        "opera",
+        "brave",
+        "vivaldi",
+        "tor browser",
+        "waterfox",
+        "librewolf"
+      ]
+    },
+    {
+      "name": "Development",
+      "keywords": [
+        "visual studio",
+        "vscode",
+        "visual studio code",
+        "git",
+        "node.js",
+        "python",
+        "docker",
+        "jetbrains",
+        "postman",
+        "powershell",
+        "github",
+        "cursor",
+        "android studio",
+        "unity",
+        "godot",
+        "wsl",
+        "nvm",
+        "winui",
+        "sdk",
+        "driver kit",
+        "installer",
+        "autohotkey",
+        "cmake",
+        "claude",
+        "gsudo",
+        "cocos",
+        "ai manager",
+        "aimgr",
+        "visual code",
+        "compiler",
+        "ide "
+      ]
+    },
+    {
+      "name": "Games",
+      "keywords": [
+        "steam",
+        "epic games",
+        "ea app",
+        "origin",
+        "ubisoft",
+        "battle.net",
+        "riot",
+        "minecraft",
+        "roblox",
+        "gog galaxy",
+        "xbox",
+        "maplestory",
+        "nexon",
+        "valheim",
+        "v rising",
+        "counter-strike",
+        "dedicated server",
+        "curseforge",
+        "cocos",
+        "mecha",
+        "chameleon",
+        "game input",
+        "gameinput",
+        "nbt explorer",
+        "nbtexplorer",
+        "r2modman",
+        "mod manager"
+      ]
+    },
+    {
+      "name": "Creative and media",
+      "keywords": [
+        "vlc",
+        "spotify",
+        "obs",
+        "audacity",
+        "photoshop",
+        "premiere",
+        "lightroom",
+        "illustrator",
+        "after effects",
+        "indesign",
+        "animate",
+        "dimension",
+        "bridge",
+        "media encoder",
+        "handbrake",
+        "itunes",
+        "plex",
+        "kodi",
+        "gimp",
+        "blender",
+        "davinci",
+        "clipchamp",
+        "energy player",
+        "voicemeeter",
+        "ffmpeg",
+        "k-lite",
+        "codec",
+        "bulk rename",
+        "imaging",
+        "edge video",
+        "mpc-hc",
+        "shotcut",
+        "inkscape",
+        "krita"
+      ]
+    },
+    {
+      "name": "Communication",
+      "keywords": [
+        "discord",
+        "teams",
+        "zoom",
+        "slack",
+        "telegram",
+        "whatsapp",
+        "skype",
+        "signal",
+        "messenger",
+        "mail and calendar",
+        "phone link",
+        "your phone"
+      ]
+    },
+    {
+      "name": "Office and documents",
+      "keywords": [
+        "office",
+        "word",
+        "excel",
+        "powerpoint",
+        "outlook",
+        "acrobat",
+        "adobe reader",
+        "libreoffice",
+        "notion",
+        "onenote",
+        "foxit",
+        "sumatra",
+        "sticky notes",
+        "microsoft 365"
+      ]
+    },
+    {
+      "name": "Security and privacy",
+      "keywords": [
+        "defender",
+        "malwarebytes",
+        "norton",
+        "kaspersky",
+        "nordvpn",
+        "bitwarden",
+        "1password",
+        "protonvpn",
+        "expressvpn",
+        "avast",
+        "keepass",
+        "windows security",
+        "private internet access",
+        "simplewall",
+        "vpn",
+        "firewall"
+      ]
+    },
+    {
+      "name": "Cloud and sync",
+      "keywords": [
+        "onedrive",
+        "dropbox",
+        "google drive",
+        "icloud",
+        "sync"
+      ]
+    },
+    {
+      "name": "Networking and transfer",
+      "keywords": [
+        "filezilla",
+        "qbittorrent",
+        "transmission",
+        "putty",
+        "winscp",
+        "wireshark",
+        "nmap",
+        "bittorrent",
+        "utorrent"
+      ]
+    },
+    {
+      "name": "System and utilities",
+      "keywords": [
+        "7-zip",
+        "winrar",
+        "ccleaner",
+        "powertoys",
+        "teamviewer",
+        "everything",
+        "rufus",
+        "winmerge",
+        "notepad++",
+        "windows terminal",
+        "greenshot",
+        "sharex",
+        "calculator",
+        "camera",
+        "photos",
+        "snipping tool",
+        "clock",
+        "sound recorder",
+        "quick assist",
+        "windows advanced settings",
+        "command palette",
+        "treesize",
+        "sysinternals",
+        "nvidia control panel",
+        "icon file maker",
+        "paint",
+        "f.lux",
+        "flux",
+        "gsudo",
+        "bulk rename",
+        "diskinternals",
+        "disk",
+        "reader",
+        "uninstaller",
+        "sudo",
+        "autohotkey",
+        "monitor app",
+        "tweak",
+        "registry",
+        "speccy",
+        "winpaletter",
+        "paletter"
+      ]
+    },
+    {
+      "name": "Windows components",
+      "keywords": [
+        "windows",
+        "microsoft store",
+        "store experience",
+        "cross device",
+        "widgets",
+        "local experience",
+        "language",
+        "speech pack",
+        "ink.",
+        "update for windows",
+        "webp",
+        "heif",
+        "hevc",
+        "vp9",
+        "av1",
+        "raw image",
+        "dolby vision",
+        "mpeg-2",
+        "video extension",
+        "web media",
+        "avc encoder",
+        "iis express",
+        "package manager",
+        "ui.xaml",
+        "update health",
+        "xbox service",
+        "shell experience",
+        "microsoft.",
+        "command palette",
+        "applicationcompatibility",
+        "dolbylaboratories",
+        "dolby",
+        "gameinput",
+        "compatibility enhancements",
+        "handwriting",
+        "store purchase",
+        "screen sketch",
+        "snipping tool"
+      ]
+    },
+    {
+      "name": "Printers and scanners",
+      "keywords": [
+        "canon",
+        "printer",
+        "scanner",
+        "print assistant",
+        "epson",
+        "brother"
+      ]
+    },
+    {
+      "name": "Cameras and imaging",
+      "keywords": [
+        "imaging edge",
+        "sony",
+        "webcam"
+      ]
+    },
+    {
+      "name": "Runtimes and redistributables",
+      "keywords": [
+        "redistributable",
+        "runtime",
+        ".net",
+        "directx",
+        "vc++",
+        "visual c++",
+        "java",
+        "jre",
+        "jdk",
+        "xna",
+        "app runtime",
+        "winappruntime",
+        "experience pack",
+        "ddlm",
+        "direct x",
+        "openal",
+        "ui xaml",
+        "xaml"
+      ]
+    }
+  ],
+  "fallback": "Other",
+  "criticalCategories": [
+    "Security and privacy",
+    "Drivers and hardware",
+    "Runtimes and redistributables",
+    "Windows components"
+  ]
+}

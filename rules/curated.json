@@ -1,0 +1,237 @@
+{
+  "_about": "Details for apps that winget does not cover: a readable name for a package ID, the publisher, the homepage and a short description, each with its source. Matched by the app's key (normalised name: lower case, no version or architecture). Check the homepage before relying on it.",
+  "apps": {
+    "microsoft edge": {
+      "publisher": "Microsoft",
+      "homepage": "https://www.microsoft.com/edge",
+      "description": "Microsoft's web browser, built on Chromium."
+    },
+    "microsoft edge beta": {
+      "publisher": "Microsoft",
+      "homepage": "https://www.microsoft.com/edge/download/beta",
+      "description": "Beta channel of Microsoft Edge."
+    },
+    "onedrive": {
+      "publisher": "Microsoft",
+      "homepage": "https://www.microsoft.com/microsoft-365/onedrive/online-cloud-storage",
+      "description": "Cloud file storage and sync client built into Windows."
+    },
+    "discord": {
+      "publisher": "Discord Inc.",
+      "homepage": "https://discord.com/download",
+      "description": "Voice, video and text chat for communities and friends."
+    },
+    "whatsapp": {
+      "publisher": "WhatsApp",
+      "homepage": "https://www.whatsapp.com/download",
+      "description": "Messaging app for Windows."
+    },
+    "whatsapp beta": {
+      "publisher": "WhatsApp",
+      "homepage": "https://www.whatsapp.com/download",
+      "description": "Beta channel of the WhatsApp Windows app."
+    },
+    "visual studio code - insiders": {
+      "publisher": "Microsoft",
+      "homepage": "https://code.visualstudio.com/insiders",
+      "description": "Preview build of Visual Studio Code, the code editor."
+    },
+    "python install manager": {
+      "publisher": "Python Software Foundation",
+      "homepage": "https://www.python.org/downloads/",
+      "description": "Manages Python installations on Windows."
+    },
+    "nvidia app": {
+      "publisher": "NVIDIA",
+      "homepage": "https://www.nvidia.com/en-us/software/nvidia-app/",
+      "description": "NVIDIA graphics driver and settings app."
+    },
+    "nvidia control panel": {
+      "publisher": "NVIDIA",
+      "homepage": "https://www.nvidia.com/Download/index.aspx",
+      "description": "NVIDIA graphics settings panel."
+    },
+    "realtek audio driver": {
+      "publisher": "Realtek Semiconductor Corp.",
+      "homepage": "https://www.realtek.com/",
+      "description": "Audio driver for Realtek sound chips."
+    },
+    "realtek audio control": {
+      "publisher": "Realtek Semiconductor Corp.",
+      "homepage": "https://www.realtek.com/",
+      "description": "Audio control panel for Realtek sound chips."
+    },
+    "amd chipset software": {
+      "publisher": "AMD",
+      "homepage": "https://www.amd.com/en/support",
+      "description": "Chipset drivers and utilities for AMD platforms."
+    },
+    "minecraft launcher": {
+      "publisher": "Mojang Studios",
+      "homepage": "https://www.minecraft.net/download",
+      "description": "Launcher for Minecraft."
+    },
+    "nexon launcher": {
+      "publisher": "Nexon",
+      "homepage": "https://www.nexon.com/",
+      "description": "Nexon game launcher."
+    },
+    "counter-strike 2": {
+      "publisher": "Valve",
+      "homepage": "https://www.counter-strike.net/cs2",
+      "description": "Free-to-play competitive first-person shooter."
+    },
+    "valheim": {
+      "publisher": "Iron Gate AB",
+      "homepage": "https://www.valheimgame.com/",
+      "description": "Survival and crafting game."
+    },
+    "v rising": {
+      "publisher": "Stunlock Studios",
+      "homepage": "https://vrising.com/",
+      "description": "Vampire survival action game."
+    },
+    "adobe photoshop (beta)": {
+      "publisher": "Adobe",
+      "homepage": "https://www.adobe.com/products/photoshop.html",
+      "description": "Image editing software (beta build)."
+    },
+    "adobe lightroom classic": {
+      "publisher": "Adobe",
+      "homepage": "https://www.adobe.com/products/photoshop-lightroom-classic.html",
+      "description": "Photo editing and library management."
+    },
+    "adobe premiere pro (beta)": {
+      "publisher": "Adobe",
+      "homepage": "https://www.adobe.com/products/premiere.html",
+      "description": "Video editing software (beta build)."
+    },
+    "adobe acrobat dc": {
+      "publisher": "Adobe",
+      "homepage": "https://www.adobe.com/acrobat.html",
+      "description": "PDF reader and editor."
+    },
+    "adobe illustrator (beta)": {
+      "publisher": "Adobe",
+      "homepage": "https://www.adobe.com/products/illustrator.html",
+      "description": "Vector graphics editor (beta build)."
+    },
+    "adobe after effects (beta)": {
+      "publisher": "Adobe",
+      "homepage": "https://www.adobe.com/products/aftereffects.html",
+      "description": "Motion graphics and visual effects (beta build)."
+    },
+    "adobe indesign 2027 (beta)": {
+      "publisher": "Adobe",
+      "homepage": "https://www.adobe.com/products/indesign.html",
+      "description": "Page layout software (beta build)."
+    },
+    "adobe media encoder (beta)": {
+      "publisher": "Adobe",
+      "homepage": "https://www.adobe.com/products/media-encoder.html",
+      "description": "Encodes video for Adobe apps (beta build)."
+    },
+    "adobe animate 2024": {
+      "publisher": "Adobe",
+      "homepage": "https://www.adobe.com/products/animate.html",
+      "description": "Animation and interactive content tool."
+    },
+    "adobe bridge (beta)": {
+      "publisher": "Adobe",
+      "homepage": "https://www.adobe.com/products/bridge.html",
+      "description": "Media manager for Adobe apps (beta build)."
+    },
+    "adobe dimension": {
+      "publisher": "Adobe",
+      "homepage": "https://www.adobe.com/products/dimension.html",
+      "description": "3D rendering for graphics (discontinued by Adobe)."
+    },
+    "filezilla": {
+      "publisher": "Tim Kosse",
+      "homepage": "https://filezilla-project.org/",
+      "description": "FTP and SFTP file transfer client."
+    },
+    "qbittorrent": {
+      "publisher": "The qBittorrent project",
+      "homepage": "https://www.qbittorrent.org/",
+      "description": "Open-source BitTorrent client."
+    },
+    "malwarebytes anti-malware": {
+      "publisher": "Malwarebytes",
+      "homepage": "https://www.malwarebytes.com/",
+      "description": "Malware scanner and protection."
+    },
+    "voicemeeter, the virtual mixing console": {
+      "publisher": "VB-Audio Software",
+      "homepage": "https://vb-audio.com/Voicemeeter/",
+      "description": "Virtual audio mixer."
+    },
+    "sony imaging edge": {
+      "publisher": "Sony Corporation",
+      "homepage": "https://www.sony.net/imaging-edge/",
+      "description": "Sony camera software for transfer, editing and tethering."
+    },
+    "canon ij printer assistant tool": {
+      "publisher": "Canon",
+      "homepage": "https://www.canon.com/support/",
+      "description": "Canon printer maintenance tool."
+    },
+    "canon print assistant": {
+      "publisher": "Canon",
+      "homepage": "https://www.canon.com/support/",
+      "description": "Canon printer setup helper."
+    },
+    "nvm for windows": {
+      "publisher": "Corey Butler",
+      "homepage": "https://github.com/coreybutler/nvm-windows",
+      "description": "Node.js version manager for Windows."
+    },
+    "incredibuild": {
+      "publisher": "Incredibuild",
+      "homepage": "https://www.incredibuild.com/",
+      "description": "Build acceleration for C++ and .NET projects."
+    },
+    "vector magic": {
+      "publisher": "Vector Magic",
+      "homepage": "https://vectormagic.com/",
+      "description": "Converts bitmaps to vector images."
+    },
+    "windows software development kit - windows 10.0.26100.9457": {
+      "publisher": "Microsoft",
+      "homepage": "https://developer.microsoft.com/windows/downloads/windows-sdk/",
+      "description": "Tools and headers for building Windows apps."
+    },
+    "microsoft.windowscommunicationsapps": {
+      "name": "Mail and Calendar",
+      "publisher": "Microsoft",
+      "homepage": "https://support.microsoft.com/windows/mail-and-calendar-for-windows-10-faq-6a8f4c25-2b02-436c-a4f2-2b6a3a1c5b8c",
+      "description": "Windows' older Mail and Calendar apps. Microsoft replaced them with the new Outlook for Windows.",
+      "source": "Package Microsoft.windowscommunicationsapps is Mail and Calendar (Microsoft support FAQ)"
+    },
+    "microsoft.screensketch": {
+      "name": "Snipping Tool",
+      "publisher": "Microsoft",
+      "homepage": "https://apps.microsoft.com/detail/9mz95kl8mr0l",
+      "description": "Takes screenshots and screen recordings of the whole screen, a window or an area.",
+      "source": "Package Microsoft.ScreenSketch is Snipping Tool (Microsoft Store listing 9MZ95KL8MR0L)"
+    },
+    "microsoft .net sdk": {
+      "publisher": "Microsoft",
+      "homepage": "https://dotnet.microsoft.com/download",
+      "description": "Tools to build and run .NET programs: the compiler, the dotnet command and the runtimes. Needed only for writing .NET software.",
+      "source": "dotnet.microsoft.com/download"
+    },
+    "microsoft visual c++ 2005 redistributable": {
+      "publisher": "Microsoft",
+      "homepage": "https://learn.microsoft.com/cpp/windows/latest-supported-vc-redist",
+      "description": "Runtime files that programs built with Visual C++ 2005 need. Remove it only when no program uses it.",
+      "source": "Microsoft Learn: Visual C++ redistributable downloads"
+    },
+    "steam-228980": {
+      "publisher": "Valve",
+      "homepage": "https://steamdb.info/app/228980/",
+      "description": "Shared installers (DirectX, Visual C++, .NET) that Steam runs for a game when it is first started. Steam manages it.",
+      "source": "steamdb.info/app/228980 (Steamworks Common Redistributables)"
+    }
+  }
+}

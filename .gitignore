@@ -1,0 +1,22 @@
+node_modules/
+data/profiles/
+*.log
+.claude/
+.DS_Store
+Thumbs.db
+data/scans/
+data/scripts/
+data/logs/
+data/folder-facts.json
+data/uploads/
+
+# Caches the scripts make again after each scan (public details only, but large and changing).
+data/lookup.json
+data/enrich.json
+data/catalogue.json
+data/steam.json
+data/system-research.json
+data/imports/
+data/history.json
+data/prefs.json
+*.tmp

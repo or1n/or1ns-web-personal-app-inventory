@@ -1,0 +1,343 @@
+{
+  "_about": "Publisher fallbacks for apps that no source (winget, Store, Wikipedia, website) named. Used only when the app has no publisher yet. Prefixes match the start of the normalised name. Sources for the exact entries are noted in 'sources'.",
+  "aliases": {
+    "_about": "Spellings of one publisher merged into one name. Keys are the publisher name lower-cased with legal words (Inc, Corporation, Corp, LLC, Ltd) removed.",
+    "adobe": "Adobe",
+    "adobe systems": "Adobe",
+    "adobe systems incorporated": "Adobe",
+    "microsoft": "Microsoft",
+    "microsoft corporation": "Microsoft",
+    "nvidia": "NVIDIA",
+    "nvidia corporation": "NVIDIA",
+    "realtek semiconductor": "Realtek Semiconductor",
+    "realtek semiconductor corp": "Realtek Semiconductor",
+    "whatsapp": "WhatsApp",
+    "whatsapp llc": "WhatsApp",
+    "google": "Google",
+    "google llc": "Google",
+    "canon": "Canon",
+    "lg electronics": "LG Electronics",
+    "dolby laboratories": "Dolby Laboratories",
+    "malwarebytes": "Malwarebytes",
+    "adobe acrobat": "Adobe",
+    "telegram fz": "Telegram",
+    "telegram messenger": "Telegram",
+    "telegram": "Telegram",
+    "powertoys": "Microsoft",
+    "microsoft platform extensions": "Microsoft",
+    "microsoft studios": "Microsoft"
+  },
+  "prefixes": [
+    {
+      "prefix": "microsoft",
+      "publisher": "Microsoft"
+    },
+    {
+      "prefix": "windows",
+      "publisher": "Microsoft Corporation"
+    },
+    {
+      "prefix": "winappruntime",
+      "publisher": "Microsoft Corporation"
+    },
+    {
+      "prefix": "windows app runtime",
+      "publisher": "Microsoft Corporation"
+    },
+    {
+      "prefix": "ink.",
+      "publisher": "Microsoft Corporation"
+    },
+    {
+      "prefix": "english united states local experience pack",
+      "publisher": "Microsoft Corporation"
+    },
+    {
+      "prefix": "local experience-pakket",
+      "publisher": "Microsoft Corporation"
+    },
+    {
+      "prefix": "speech pack",
+      "publisher": "Microsoft Corporation"
+    },
+    {
+      "prefix": "update for windows",
+      "publisher": "Microsoft Corporation"
+    },
+    {
+      "prefix": "iis express",
+      "publisher": "Microsoft Corporation"
+    },
+    {
+      "prefix": "mail and calendar",
+      "publisher": "Microsoft Corporation"
+    },
+    {
+      "prefix": "app installer",
+      "publisher": "Microsoft Corporation"
+    },
+    {
+      "prefix": "store experience",
+      "publisher": "Microsoft Corporation"
+    },
+    {
+      "prefix": "cross device",
+      "publisher": "Microsoft Corporation"
+    },
+    {
+      "prefix": "command palette",
+      "publisher": "Microsoft Corporation"
+    },
+    {
+      "prefix": "hevc",
+      "publisher": "Microsoft Corporation"
+    },
+    {
+      "prefix": "office push",
+      "publisher": "Microsoft Corporation"
+    },
+    {
+      "prefix": "widgets platform",
+      "publisher": "Microsoft Corporation"
+    },
+    {
+      "prefix": "adobe",
+      "publisher": "Adobe"
+    },
+    {
+      "prefix": "realtek",
+      "publisher": "Realtek Semiconductor"
+    },
+    {
+      "prefix": "nvidia",
+      "publisher": "NVIDIA"
+    },
+    {
+      "prefix": "intel",
+      "publisher": "Intel"
+    }
+  ],
+  "exact": {
+    "aimgr": {
+      "publisher": "Microsoft Corporation",
+      "sources": [
+        "Norton community thread: Local Artificial Intelligence Manager runs as aimgr.exe under Microsoft Shared Office folders"
+      ]
+    },
+    "local ai manager for microsoft 365": {
+      "publisher": "Microsoft Corporation",
+      "sources": [
+        "Same Office AI component; Microsoft Office folder"
+      ]
+    },
+    "winapp": {
+      "publisher": "Microsoft Corporation",
+      "sources": [
+        "learn.microsoft.com winapp cli page; announced by Microsoft Jan 2026"
+      ]
+    },
+    "simple icon file maker": {
+      "publisher": "JoeFinApps",
+      "sources": [
+        "desktopinsights.com/developers/joefinapps; github.com/TheJoeFin/Simple-Icon-File-Maker"
+      ]
+    },
+    "40087joefinapps.simpleiconfilemaker": {
+      "publisher": "JoeFinApps",
+      "sources": [
+        "Store package family from JoeFinApps"
+      ]
+    },
+    "6615ivandimitrov89.energyplayer": {
+      "publisher": "Ivan Dimitrov",
+      "sources": [
+        "Store package family name contains the developer name; no listing found in search"
+      ]
+    },
+    "energy player": {
+      "publisher": "Ivan Dimitrov",
+      "sources": [
+        "Same app as the Store package 6615IvanDimitrov89.EnergyPlayer"
+      ]
+    },
+    "5319275a.whatsappdesktop": {
+      "publisher": "WhatsApp LLC",
+      "sources": [
+        "WhatsApp desktop client, owned by Meta"
+      ]
+    },
+    "telegrammessengerllp.telegramdesktop": {
+      "publisher": "Telegram FZ-LLC",
+      "sources": [
+        "Telegram Desktop developer"
+      ]
+    },
+    "telegram desktop": {
+      "publisher": "Telegram FZ-LLC",
+      "sources": [
+        "Telegram Desktop developer"
+      ]
+    },
+    "34791e63.canoninkjetsmartconnect": {
+      "publisher": "Canon Inc.",
+      "sources": [
+        "Canon printer software"
+      ]
+    },
+    "34791e63.canonprintassistant": {
+      "publisher": "Canon Inc.",
+      "sources": [
+        "Canon printer software"
+      ]
+    },
+    "lgelectronics.lgmonitorapp": {
+      "publisher": "LG Electronics",
+      "sources": [
+        "LG monitor software"
+      ]
+    },
+    "lg monitor app installer": {
+      "publisher": "LG Electronics",
+      "sources": [
+        "LG monitor software"
+      ]
+    },
+    "nvidiacorp.nvidiacontrolpanel": {
+      "publisher": "NVIDIA Corporation",
+      "sources": [
+        "NVIDIA Control Panel"
+      ]
+    },
+    "realteksemiconductorcorp.realtekaudiocontrol": {
+      "publisher": "Realtek Semiconductor Corp.",
+      "sources": [
+        "Realtek audio software"
+      ]
+    },
+    "dolbylaboratories.dolbyvisionaccess": {
+      "publisher": "Dolby Laboratories",
+      "sources": [
+        "Dolby Vision"
+      ]
+    },
+    "dolby vision extensions": {
+      "publisher": "Dolby Laboratories",
+      "sources": [
+        "Dolby Vision"
+      ]
+    },
+    "malwarebytes.antimalware": {
+      "publisher": "Malwarebytes",
+      "sources": [
+        "Malwarebytes Anti-Malware"
+      ]
+    },
+    "protonpass": {
+      "publisher": "Proton AG",
+      "sources": [
+        "Proton Pass, from Proton AG (Proton Mail's developer)"
+      ]
+    },
+    "proton pass": {
+      "publisher": "Proton AG",
+      "sources": [
+        "Proton Pass, from Proton AG"
+      ]
+    },
+    "adobe native client": {
+      "publisher": "Adobe Inc.",
+      "sources": [
+        "Adobe component"
+      ]
+    },
+    "acrobat notification client": {
+      "publisher": "Adobe Inc.",
+      "sources": [
+        "Adobe Acrobat component"
+      ]
+    },
+    "acrobatnotificationclient": {
+      "publisher": "Adobe Inc.",
+      "sources": [
+        "Adobe Acrobat component"
+      ]
+    },
+    "adobeacrobatdccoreapp": {
+      "publisher": "Adobe Inc.",
+      "sources": [
+        "Adobe Acrobat component"
+      ]
+    },
+    "adobenotificationclient": {
+      "publisher": "Adobe Inc.",
+      "sources": [
+        "Adobe component"
+      ]
+    },
+    "python install manager": {
+      "publisher": "Python Software Foundation",
+      "sources": [
+        "python.org"
+      ]
+    },
+    "pythonsoftwarefoundation.pythonmanager": {
+      "publisher": "Python Software Foundation",
+      "sources": [
+        "python.org"
+      ]
+    },
+    "v rising dedicated server": {
+      "publisher": "Stunlock Studios",
+      "sources": [
+        "V Rising developer"
+      ]
+    },
+    "dolby": {
+      "publisher": "Dolby Laboratories",
+      "sources": [
+        "Dolby"
+      ]
+    },
+    "realtek audio control": {
+      "publisher": "Realtek Semiconductor Corp.",
+      "sources": [
+        "Realtek audio software"
+      ]
+    },
+    "nvidia control panel": {
+      "publisher": "NVIDIA Corporation",
+      "sources": [
+        "NVIDIA"
+      ]
+    },
+    "directx": {
+      "publisher": "Microsoft Corporation",
+      "sources": [
+        "Microsoft DirectX runtime, part of Windows"
+      ]
+    },
+    "phone link": {
+      "publisher": "Microsoft Corporation",
+      "sources": [
+        "Microsoft Phone Link Windows app (Store package, Microsoft)"
+      ]
+    },
+    "openal": {
+      "publisher": "OpenAL Soft (open source)",
+      "sources": [
+        "OpenAL Soft project, the open source OpenAL implementation; not verified on a vendor page in this check"
+      ]
+    },
+    "steam-228980": {
+      "publisher": "Valve",
+      "sources": [
+        "Steam app 228980 (Steamworks Common Redistributables) is Valve's shared installer package for games: steamdb.info/app/228980, checked 2026-11-20"
+      ]
+    }
+  },
+  "packagePublisherIds": {
+    "_about": "Package publisher ids (the last part of a Store package full name) of companies whose packages the Store list can leave out. Source: Microsoft Learn, Package identity overview (the publisher id is a hash of the publisher), and the package family names of Microsoft's own packages on this PC, such as Microsoft.WindowsStore_8wekyb3d8bbwe and MicrosoftWindows.CrossDevice_cw5n1h2txyewy. Checked 2026-11-20.",
+    "8wekyb3d8bbwe": "Microsoft",
+    "cw5n1h2txyewy": "Microsoft"
+  }
+}

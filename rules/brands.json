@@ -1,0 +1,260 @@
+{
+  "_about": "Brands group the programs of one company, and topics group the programs of one job inside a brand (for example Canon printing). 'publisher' is a regular expression on the publisher name, 'names' on the app name (for apps with no publisher). A brand groups an app when either matches. A topic groups an app when its 'match' matches the app name. The first matching topic wins. A brand with fewer than two apps is not shown as a group. Each topic says why its programs belong together. A brand or topic may set installedVia (for example the Creative Cloud app), which replaces the generic installer name. publisherName is the publisher shown for the brand (Adobe for the Adobe Creative Cloud brand); it defaults to the brand name.",
+  "checked": "2026-11-20",
+  "brands": [
+    {
+      "id": "adobe",
+      "name": "Adobe Creative Cloud",
+      "publisher": "^Adobe",
+      "names": "^Adobe|^Acrobat|Creative Cloud",
+      "installedVia": "Adobe Creative Cloud app",
+      "topics": [
+        {
+          "id": "beta",
+          "name": "Beta apps",
+          "match": "(Beta)",
+          "installedVia": "Creative Cloud app (Beta apps)",
+          "why": "Pre-release versions you installed from the Beta apps section of the Creative Cloud desktop app. Adobe installs each one in its own folder, for example Photoshop (Beta), next to the release version."
+        },
+        {
+          "id": "acrobat",
+          "name": "Acrobat",
+          "match": "Acrobat",
+          "why": "Adobe Acrobat and its helpers. The classic installer and the Store package are separate installs; the Acrobat DC entry is the older release."
+        },
+        {
+          "id": "apps",
+          "name": "Creative Cloud apps",
+          "match": "Photoshop|Illustrator|InDesign|Premiere|After Effects|Animate|Audition|Lightroom|Media Encoder|Bridge|Dimension|Character Animator|Substance|Dreamweaver|Fresco|Incopy|XD",
+          "installedVia": "Creative Cloud app",
+          "why": "Release versions installed from the Creative Cloud desktop app. A year in the name (2024) is a separate install that the Creative Cloud app can keep after a newer one arrives."
+        },
+        {
+          "id": "platform",
+          "name": "Creative Cloud app and helpers",
+          "match": "Creative Cloud|Native Client|Notification|UXP|CEF|Genuine|Core Sync|CC Library|Experience|Desktop",
+          "why": "The Creative Cloud desktop app and the background helpers it installs (sign-in, notifications, plug-in hosts). Remove them only together with all Adobe apps."
+        }
+      ],
+      "publisherName": "Adobe"
+    },
+    {
+      "id": "microsoft",
+      "name": "Microsoft",
+      "publisher": "^Microsoft\\b",
+      "names": "^Microsoft\\.|PowerToys|Windows Terminal|Terminal Preview|Defender|Windows Security|Edge|OneDrive|Visual C\\+\\+|\\.NET|WebView2|WinAppRuntime|Windows App Runtime|UI Xaml|PowerShell|Xbox|Minecraft|GameInput|DirectX|App Installer|Phone Link|Visual Studio",
+      "topics": [
+        {
+          "id": "security",
+          "name": "Windows security (Defender and Security)",
+          "match": "Defender|Windows Security|SecHealth|Security Health|SecHealthUI",
+          "why": "Built into Windows. It protects this PC, so it is part of the operating system, not an app you installed. Do not remove it."
+        },
+        {
+          "id": "devtools",
+          "name": "Developer tools (PowerToys, Terminal, PowerShell)",
+          "match": "PowerToys|Windows Terminal|Terminal Preview|WindowsTerminal|PowerShell|Command Palette|Dev Home|App Development CLI|Subsystem for Linux|\\bWSL\\b",
+          "why": "Microsoft tools for developers and power users: PowerToys, the terminals, PowerShell and Linux on Windows. Optional: keep them if you use them."
+        },
+        {
+          "id": "visualstudio",
+          "name": "Visual Studio, VS Code and SDKs",
+          "match": "Visual Studio|VS Code|Code Insiders|\\bSDK\\b|Software Development Kit|Driver Kit|IIS Express|Build Tools",
+          "why": "Microsoft's programming tools and the kits they build with. Needed only for writing software; the Visual Studio Installer removes its own parts."
+        },
+        {
+          "id": "winget",
+          "name": "winget and App Installer",
+          "match": "App Installer|Package Manager|\\bwinget\\b|DesktopAppInstaller",
+          "why": "App Installer is how Windows installs packages, and winget's sources are its catalogue. Windows keeps them up to date; keep them."
+        },
+        {
+          "id": "office",
+          "name": "Microsoft 365 and Office",
+          "match": "Microsoft 365|\\bOffice\\b|Outlook|OneNote|\\bTeams\\b|Local AI Manager|aimgr",
+          "why": "Microsoft 365 (Office) and the helpers it installs. Remove Office with its own uninstaller or Settings > Apps, which removes the helpers too."
+        },
+        {
+          "id": "onedrive",
+          "name": "OneDrive",
+          "match": "OneDrive",
+          "why": "OneDrive and the Windows package that connects it to File Explorer. They come and go together."
+        },
+        {
+          "id": "media",
+          "name": "Photo and video formats",
+          "match": "(Video|Image|Media) Extensions?$|Extensions? \\(",
+          "why": "Codecs from the Microsoft Store that let Windows open photo and video formats (AV1, HEVC, HEIF, WebP, VP9, raw photos). Photos, the Media Player and other apps use them."
+        },
+        {
+          "id": "language",
+          "name": "Languages, speech and handwriting",
+          "match": "Local Experience|Experience-pakket|Speech Pack|Language Pack|Handwriting|\\bInk\\b",
+          "why": "Windows display languages, speech recognition and handwriting packs. Remove a language in Settings > Time & language, not here."
+        },
+        {
+          "id": "updates",
+          "name": "Windows updates and health tools",
+          "match": "Update Health|Update for Windows|\\(KB\\d+\\)|PC Health Check",
+          "why": "Installed by Windows Update to check and repair updates. Windows manages them."
+        },
+        {
+          "id": "gaming",
+          "name": "Gaming (Xbox, GameInput, DirectX)",
+          "match": "Xbox|GameInput|Minecraft|DirectX|Gaming",
+          "why": "Microsoft's game services and runtimes. Games and the Xbox app need them."
+        },
+        {
+          "id": "winapps",
+          "name": "Windows apps and helpers",
+          "match": "Phone Link|Your Phone|Cross Device|Widgets|Alarms|Sticky Notes|Store Purchase|Compatibility|communicationsapps|Mail and Calendar|HDR Calibration|Quick Assist|Edge",
+          "why": "Apps and helpers that come with Windows. Most are optional; remove them in Settings > Apps if you never use them."
+        }
+      ]
+    },
+    {
+      "id": "proton",
+      "name": "Proton",
+      "publisher": "^Proton",
+      "names": "^Proton",
+      "topics": [
+        {
+          "id": "privacy",
+          "name": "Privacy apps (Mail, VPN, Drive, Pass, Calendar)",
+          "match": ".",
+          "why": "Apps from Proton AG, the company behind Proton Mail, VPN, Drive, Pass and Calendar."
+        }
+      ]
+    },
+    {
+      "id": "canon",
+      "name": "Canon",
+      "publisher": "^Canon",
+      "names": "^Canon|Inkjet|PIXMA|IJ |Solution Menu|Quick Menu|IJPLM",
+      "topics": [
+        {
+          "id": "printing",
+          "name": "Printing and scanning",
+          "match": "Print|Scan|Inkjet|\\bIJ\\b|Fax|PIXMA|Quick Menu|Solution Menu|IJPLM|TS\\d{4}|Driver",
+          "why": "Canon printer and scanner software. A printer needs its driver and utilities together; remove them only with the printer."
+        },
+        {
+          "id": "camera",
+          "name": "Camera and imaging",
+          "match": "EOS|Camera|Imaging|Remote",
+          "why": "Canon camera tools."
+        }
+      ]
+    },
+    {
+      "id": "github",
+      "name": "GitHub",
+      "publisher": "^GitHub",
+      "names": "^GitHub",
+      "topics": [
+        {
+          "id": "devtools",
+          "name": "GitHub developer tools (CLI and Desktop)",
+          "match": ".",
+          "why": "GitHub's command-line tool (gh) and desktop client. They work together with GitHub accounts."
+        }
+      ]
+    },
+    {
+      "id": "intel",
+      "name": "Intel",
+      "publisher": "^Intel",
+      "names": "^Intel|Intel\\(R\\)",
+      "topics": [
+        {
+          "id": "runtimes",
+          "name": "Runtimes (C++ redistributables)",
+          "match": "Redistributable|C\\+\\+",
+          "why": "Runtime files that Intel software needs. Keep while Intel programs are installed."
+        },
+        {
+          "id": "drivers",
+          "name": "Drivers and graphics",
+          "match": ".",
+          "why": "Intel hardware drivers and control software for this PC's chips."
+        }
+      ]
+    },
+    {
+      "id": "amd",
+      "name": "AMD",
+      "publisher": "^(Advanced Micro Devices|AMD)",
+      "names": "^AMD|Radeon|StoreMI|Adrenalin",
+      "topics": [
+        {
+          "id": "drivers",
+          "name": "Drivers, chipset and graphics",
+          "match": ".",
+          "why": "AMD chipset and graphics software for this PC."
+        }
+      ]
+    },
+    {
+      "id": "nvidia",
+      "name": "NVIDIA",
+      "publisher": "^NVIDIA",
+      "names": "^NVIDIA|PhysX|FrameView|ShadowPlay",
+      "topics": [
+        {
+          "id": "gpu",
+          "name": "Graphics driver and tools",
+          "match": "Driver|App$|Control|FrameView|ShadowPlay|Telemetry|Container|Installer|HD Audio|Graphics",
+          "why": "NVIDIA graphics driver, control software and tools for this graphics card."
+        },
+        {
+          "id": "physx",
+          "name": "PhysX",
+          "match": "PhysX",
+          "why": "Physics engine software used by some games. Keep while those games are installed."
+        }
+      ]
+    },
+    {
+      "id": "realtek",
+      "name": "Realtek",
+      "publisher": "^Realtek",
+      "names": "^Realtek",
+      "topics": [
+        {
+          "id": "audio-net",
+          "name": "Audio and network drivers",
+          "match": ".",
+          "why": "Realtek audio and network drivers for this PC's built-in hardware."
+        }
+      ]
+    },
+    {
+      "id": "python",
+      "name": "Python",
+      "publisher": "^Python Software Foundation",
+      "names": "^Python",
+      "topics": [
+        {
+          "id": "runtimes",
+          "name": "Python versions and tools",
+          "match": ".",
+          "why": "Python versions and their tools. Several versions can be installed together; remove the ones you no longer use."
+        }
+      ]
+    },
+    {
+      "id": "sony",
+      "name": "Sony",
+      "publisher": "^Sony",
+      "names": "Imaging Edge|PlayMemories|^Sony",
+      "topics": [
+        {
+          "id": "imaging",
+          "name": "Imaging Edge (cameras)",
+          "match": ".",
+          "why": "Sony camera software (Imaging Edge and its webcam tool)."
+        }
+      ]
+    }
+  ]
+}

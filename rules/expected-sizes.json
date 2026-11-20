@@ -1,0 +1,30 @@
+{
+  "_about": "Typical installed size of an app, in megabytes, used to judge whether a folder looks like a working install or a leftover. 'match' is a regular expression tested on the app name. 'confidence' is high (measured by several sources), medium (a few sources agree roughly) or low (estimate). Low-confidence entries never mark an app as 'Check size'. Each source is a page checked on 2026-11-19. Values vary with version, options and language packs, so they are guides, not limits.",
+  "checked": "2026-11-19",
+  "entries": [
+    {
+      "id": "7zip",
+      "match": "^7-Zip",
+      "minMB": 2,
+      "maxMB": 10,
+      "confidence": "medium",
+      "source": "Package metadata for 7-Zip 25.0 lists 5.77 MB installed (techloris/wapt listing); other listings give 2 to 6 MB. https://wapt.tranquil.it/store/en/details/tis-7zip_25.0-45_x86_windows_5.0_PROD.wapt"
+    },
+    {
+      "id": "chrome",
+      "match": "^Google Chrome$",
+      "minMB": 300,
+      "maxMB": 700,
+      "confidence": "medium",
+      "source": "PortableApps lists 323 MB installed for the current Windows build; a Wilder Security user reported about 610 MB. https://portableapps.com/apps/internet/google_Chrome_portable https://www.wilderssecurity.com/goto/post?id=2615242"
+    },
+    {
+      "id": "photoshop",
+      "match": "^Adobe Photoshop",
+      "minMB": 3000,
+      "maxMB": 12000,
+      "confidence": "low",
+      "source": "No official installed size for full Photoshop was found; Adobe's page for Photoshop Elements (a different product) lists 9 GB of disk space to install. Estimate only. https://helpx.adobe.com/th_th/photoshop-elements/desktop/introduction-to-photoshop-elements/system-requirements.html"
+    }
+  ]
+}
