@@ -1,0 +1,102 @@
+{
+  "_about": "Latest versions checked by hand or by reading a vendor page, for apps that winget and the winget catalogue do not cover. 'version' null means no verified value. Every entry names the page it came from and the date it was checked. Update an entry when you check again; the app shows 'Update to X' only when the installed version is older.",
+  "checked": "2026-11-20",
+  "entries": [
+    {
+      "id": "7zip",
+      "match": "^7-Zip",
+      "version": "26.06",
+      "source": "https://www.7-zip.org/ shows 'Download 7-Zip 26.06 (2026-11-06)'.",
+      "confidence": "high"
+    },
+    {
+      "id": "photoshop",
+      "match": "^Adobe Photoshop",
+      "version": "28.0",
+      "source": "https://helpx.adobe.com/photoshop/desktop/whats-new/photoshop-on-desktop-release-notes.html: 'November 2026 (version 28.0)'. The current LTS version is 27.11.1. Beta installs can be newer than the release.",
+      "confidence": "high"
+    },
+    {
+      "id": "animate",
+      "match": "^Adobe Animate",
+      "version": "27.0",
+      "source": "https://helpx.adobe.com/animate/desktop/introduction-to-animate/whats-new.html: 'November 2026 (version 27.0)', page updated Nov 10, 2026.",
+      "confidence": "high"
+    },
+    {
+      "id": "creative-cloud",
+      "match": "^Adobe Creative Cloud",
+      "version": "6.11.0.478.6",
+      "source": "https://helpx.adobe.com/creative-cloud/apps/whats-new/release-notes.html: 'October 2026 (version 6.11.0.478.6)', page updated Oct 22, 2026. This is the Creative Cloud app itself, not each program.",
+      "confidence": "high"
+    },
+    {
+      "id": "onedrive",
+      "match": "^(Microsoft )?OneDrive",
+      "version": "26.212.1029.0006",
+      "source": "https://learn.microsoft.com/sharepoint/sync-release-notes (page dated 2026-11-16): newest Windows Production-ring build 26.212.1029.0006, dated Nov 13, 2026, still rolling out. The support.microsoft.com address redirects to this page.",
+      "confidence": "high"
+    },
+    {
+      "id": "vscode",
+      "match": "^Visual Studio Code$",
+      "version": "1.147.0",
+      "source": "https://code.visualstudio.com/updates: stable 1.147.0, release date Nov 18, 2026. Insiders builds are a separate product.",
+      "confidence": "high"
+    },
+    {
+      "id": "voicemeeter",
+      "match": "^Voicemeeter",
+      "version": null,
+      "source": "https://voicemeeter.com/ lists Standard 1.1.3.0, Banana 2.1.3.0 and Potato 3.1.3.0 (September 2026). The installed edition is not identified in the scan, so no single version is shown.",
+      "confidence": "none"
+    },
+    {
+      "id": "adobe-other",
+      "match": "^Adobe (Illustrator|InDesign|Premiere|After Effects|Acrobat|Lightroom|Media Encoder|Audition|Bridge|Dimension)",
+      "version": null,
+      "source": "Not verified yet. Their release-note pages were not checked in this pass.",
+      "confidence": "none"
+    },
+    {
+      "id": "acrobat",
+      "match": "^Adobe Acrobat( DC)?$",
+      "version": "26.003.22110",
+      "source": "https://www.adobe.com/devnet-docs/acrobatetk/tools/ReleaseNotesDC/continuous/dccontinuousnov2026qfe.html: \"26.003.22110 Planned update, Nov 16, 2026\" (Continuous track).",
+      "confidence": "high",
+      "checked": "2026-11-20"
+    },
+    {
+      "id": "imaging-edge-desktop",
+      "match": "^Imaging Edge Desktop \\(Remote/Viewer/Edit\\)",
+      "version": "4.1.01",
+      "source": "https://support.d-imaging.sony.co.jp/app/imagingedge/l/: version 4.1.01 released June 18, 2026.",
+      "confidence": "medium",
+      "checked": "2026-11-20"
+    },
+    {
+      "id": "amd-chipset",
+      "match": "^AMD Chipset Software",
+      "version": "8.09.28.1124",
+      "source": "https://www.amd.com/en/support/downloads/drivers.html/chipsets/am4/x570.html: AMD Chipset Drivers 8.09.28.1124, 2026-10-21.",
+      "confidence": "high",
+      "checked": "2026-11-20"
+    },
+    {
+      "id": "intel-network",
+      "match": "^Intel(\\(R\\))? Network Connections",
+      "version": "31.3",
+      "source": "https://www.intel.com/content/www/us/en/download/15084/intel-ethernet-adapter-complete-driver-pack.html: version 31.3, 2026-10-16.",
+      "confidence": "high",
+      "checked": "2026-11-20"
+    },
+    {
+      "id": "nvidia-driver",
+      "match": "^NVIDIA Graphics Driver",
+      "version": "621.24",
+      "source": "https://www.dsogaming.com/news/nvidia-geforce-game-ready-621-24-whql-driver-released/: Game Ready 621.24 WHQL, November 12, 2026.",
+      "confidence": "high",
+      "checked": "2026-11-20"
+    }
+  ]
+}

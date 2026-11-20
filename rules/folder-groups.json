@@ -1,0 +1,14 @@
+{
+  "_about": "Programs that live in the same top folder (the first folder under Program Files, Program Files (x86), ProgramData, AppData Local, Local\\Programs or Roaming) belong together: they came from one launcher or vendor. This step runs after families and brands, only for programs that are still loose. 'match' is a regular expression on that top folder's name. Known launchers get a clear name, a category and the launcher as 'installed via'. Any other shared top folder with two or more programs becomes a group named after the folder.",
+  "checked": "2026-11-19",
+  "known": [
+    { "match": "^Steam$", "name": "Steam games", "category": "Games", "installedVia": "Steam", "why": "Games and tools installed through Steam. Steam keeps them in its library folder (steamapps\\common); uninstall them from Steam so it can clean up." },
+    { "match": "^Epic Games$", "name": "Epic Games", "category": "Games", "installedVia": "Epic Games Launcher", "why": "Games installed through the Epic Games Launcher." },
+    { "match": "^GOG( Galaxy)?$", "name": "GOG games", "category": "Games", "installedVia": "GOG Galaxy", "why": "Games installed through GOG Galaxy." },
+    { "match": "^(Ubisoft|Ubisoft Game Launcher)$", "name": "Ubisoft games", "category": "Games", "installedVia": "Ubisoft Connect", "why": "Games installed through Ubisoft Connect." },
+    { "match": "^(EA Games|Electronic Arts)$", "name": "EA games", "category": "Games", "installedVia": "EA app", "why": "Games installed through the EA app." },
+    { "match": "^Riot Games$", "name": "Riot games", "category": "Games", "installedVia": "Riot Client", "why": "Games installed through the Riot Client." },
+    { "match": "^(Battle\\.net|Blizzard)", "name": "Battle.net games", "category": "Games", "installedVia": "Battle.net", "why": "Games installed through Battle.net." },
+    { "match": "^XboxGames$", "name": "Xbox games", "category": "Games", "installedVia": "Xbox app", "why": "Games installed through the Xbox app." }
+  ]
+}

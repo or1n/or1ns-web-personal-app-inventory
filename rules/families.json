@@ -1,0 +1,65 @@
+{
+  "_about": "Families group related installs (for example every Visual C++ runtime) under one row. First matching family wins. 'match' is tested against the cleaned name and the raw package/registry name. 'strip' is removed from each child's label. 'supersede' marks older years of the same app as older releases. 'staleAfterYears' flags a year-named release that is older than this many years. 'superseded' marks an old app once a newer app is installed. A family with \"group\": false is used for its checks (older releases) but does not group: a brand groups those apps instead.",
+  "families": [
+    {
+      "id": "vcredist",
+      "name": "Microsoft Visual C++ Redistributables",
+      "match": "visual c\\+\\+|vcredist|vc\\+\\+ ?20\\d\\d",
+      "strip": "^Microsoft Visual C\\+\\+\\s*",
+      "why": "Each Visual C++ runtime year (2005 to 2022) and each processor type (x86, x64) is a separate package. Programs ask for the exact runtime they were built with, so keep all of them. Remove one only when no installed program needs it."
+    },
+    {
+      "id": "winappsdk",
+      "name": "Windows App SDK runtime (WinAppRuntime, UI Xaml)",
+      "match": "WinAppRuntime|Windows ?App ?Runtime|Microsoft\\.UI\\.Xaml|UI Xaml|WinUI|DDLM",
+      "strip": "^(Windows ?App ?Runtime|WinAppRuntime|WinUI|UI Xaml)\\s*",
+      "why": "Windows App SDK runtime packages. Each major version (1.4, 1.5, 1.7, 1.8, 2.x) is installed side by side because apps are built against one version, so they are not duplicates. DDLM and UI Xaml are components the runtime needs. Keep them while an app that uses WinUI 3 is installed."
+    },
+    {
+      "id": "adobe",
+      "name": "Adobe Creative Cloud and Acrobat",
+      "match": "adobe|acrobat|photoshop|illustrator|indesign|premiere|after effects|animate|audition|lightroom|media encoder|dreamweaver|character animator|prelude|substance|firefly|fresco|creative cloud",
+      "publisher": "^Adobe$",
+      "strip": "^Adobe\\s+",
+      "supersede": true,
+      "staleAfterYears": 1,
+      "why": "Adobe programs. Used for older-release checks only; grouping comes from the Adobe Creative Cloud brand in brands.json.",
+      "group": false
+    },
+    {
+      "id": "windowscore",
+      "name": "Windows core apps",
+      "match": "^(Windows |Microsoft )?(Camera|Calculator|Clock|Alarms|Alarms & Clock|Photos|Paint|Notepad|Snipping Tool|Mail and Calendar|Mail|Microsoft Store|Store|Xbox|Weather|Maps|Media Player|Movies & TV|Sticky Notes|Feedback Hub|Get Help|Tips|Voice Recorder|Sound Recorder|Phone Link|Your Phone|Screen Sketch|Quick Assist|Cortana|Microsoft Edge|Widgets|HDR Calibration|Clipchamp|To Do|News|Solitaire Collection|Family|Copilot|Outlook for Windows)$",
+      "requireBuiltIn": true,
+      "why": "Built-in Windows apps from Microsoft. Most can be uninstalled from Settings > Apps, but they are optional. The Store is used by other Windows features, so keep it unless you know you do not need it."
+    },
+    {
+      "id": "dotnet",
+      "name": "Microsoft .NET runtimes and SDKs",
+      "match": "\\.NET|Windows Desktop Runtime|ASP\\.NET|NetCore",
+      "publisher": "^Microsoft",
+      "strip": "^Microsoft\\s+",
+      "why": "Runtimes and SDKs for .NET. A program built for one .NET version needs that exact runtime, and several versions can be installed together safely. Remove an old one only when no program needs it."
+    },
+    {
+      "id": "webview2",
+      "name": "Microsoft Edge WebView2",
+      "match": "WebView2",
+      "why": "A component that lets other apps show web pages inside their windows. Apps install it for themselves. Keep it while those apps are installed."
+    },
+    {
+      "id": "java",
+      "name": "Java runtimes",
+      "match": "\\bJava\\b|OpenJDK|\\bJDK\\b|\\bJRE\\b",
+      "strip": "^(Oracle |Microsoft |Eclipse )?",
+      "why": "Java runtime versions. Old versions can be removed once no program needs them."
+    }
+  ],
+  "superseded": [
+    {
+      "old": "^Adobe Acrobat DC$",
+      "new": "^Adobe Acrobat( \\(64-bit\\))?$",
+      "why": "Acrobat DC is the older Acrobat release (version 22 here). Acrobat (version 26) is installed as its replacement."
+    }
+  ]
+}

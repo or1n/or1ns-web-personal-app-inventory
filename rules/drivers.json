@@ -1,0 +1,166 @@
+{
+  "_about": "How to update each kind of driver, the BIOS, and where to find memory settings. Read by js/core/drivers.mjs. vendors: matched in order against a driver's provider, maker and device name (regex, case-insensitive). how: the ways to update, best first: windows-update (scripted), winget (a vendor tool or the package itself, scripted), page (a download page), board (the motherboard maker's support page, for onboard devices). latest: the newest release known, with its source and check date; package: the program list entry the vendor installs with the driver (its version is compared with latest). Unknown values stay empty, so they never drive a decision.",
+  "checked": "2026-11-20",
+  "vendors": [
+    {
+      "id": "nvidia-display", "vendor": "NVIDIA", "match": { "provider": "^NVIDIA", "class": "^DISPLAY$" },
+      "what": "NVIDIA graphics driver (Game Ready)",
+      "versionFrom": "nvidia", "package": "^NVIDIA Graphics Driver",
+      "latest": { "version": "621.24", "date": "2026-11-12", "src": "https://www.dsogaming.com/news/nvidia-geforce-game-ready-621-24-whql-driver-released/", "checked": "2026-11-20" },
+      "how": ["windows-update", "page"],
+      "tool": { "name": "NVIDIA App", "url": "https://www.nvidia.com/en-us/software/nvidia-app/" },
+      "page": "https://www.nvidia.com/en-us/drivers/",
+      "steps": "Open the NVIDIA App > Drivers > Download, then Express installation. Without the app: nvidia.com/drivers, pick the card, download, run it."
+    },
+    {
+      "id": "nvidia-audio", "vendor": "NVIDIA", "match": { "provider": "^NVIDIA", "class": "^MEDIA$" },
+      "what": "Part of the NVIDIA graphics driver (sound over HDMI/DisplayPort, Broadcast)",
+      "bundledWith": "nvidia-display", "how": ["page"], "page": "https://www.nvidia.com/en-us/drivers/",
+      "steps": "Updated together with the graphics driver."
+    },
+    {
+      "id": "amd-display", "vendor": "AMD", "match": { "provider": "^(AMD|Advanced Micro Devices)", "class": "^DISPLAY$" },
+      "what": "AMD Radeon graphics driver (Adrenalin)",
+      "how": ["windows-update", "page"], "tool": { "name": "AMD Software: Adrenalin Edition", "url": "https://www.amd.com/en/support/download/drivers.html" },
+      "page": "https://www.amd.com/en/support/download/drivers.html",
+      "steps": "Open AMD Software > System > Updates > Check for updates. Without it: amd.com/support, auto-detect tool or pick the card."
+    },
+    {
+      "id": "amd-chipset", "vendor": "AMD", "match": { "provider": "^(AMD|Advanced Micro Devices)", "class": "^(SYSTEM|HDC|SCSIADAPTER|USB)$" },
+      "what": "AMD chipset drivers (PCI, SMBus, GPIO, PSP, power plans)",
+      "package": "^AMD Chipset Software",
+      "latestBy": "chipset",
+      "latestPerChipset": {
+        "X570": { "version": "8.09.28.1124", "date": "2026-10-21", "src": "https://www.amd.com/en/support/downloads/drivers.html/chipsets/am4/x570.html", "checked": "2026-11-20" }
+      },
+      "how": ["page"],
+      "page": "https://www.amd.com/en/support/download/drivers.html",
+      "pageByChipset": { "X570": "https://www.amd.com/en/support/downloads/drivers.html/chipsets/am4/x570.html", "B550": "https://www.amd.com/en/support/downloads/drivers.html/chipsets/am4/b550.html", "X670": "https://www.amd.com/en/support/downloads/drivers.html/chipsets/am5/x670.html", "B650": "https://www.amd.com/en/support/downloads/drivers.html/chipsets/am5/b650.html", "X870": "https://www.amd.com/en/support/downloads/drivers.html/chipsets/am5/x870.html" },
+      "steps": "Download AMD Chipset Software from AMD's page for your chipset, run it, keep every component ticked, restart."
+    },
+    {
+      "id": "intel-ethernet", "vendor": "Intel", "match": { "provider": "^Intel", "class": "^NET$", "device": "Ethernet|Gigabit|I21\\d|I22\\d|X5\\d\\d|E8\\d\\d" },
+      "what": "Intel Ethernet driver (Complete Driver Pack / PROSet)",
+      "package": "^Intel(\\(R\\))? Network Connections",
+      "latest": { "version": "31.3", "date": "2026-10-16", "src": "https://www.intel.com/content/www/us/en/download/15084/intel-ethernet-adapter-complete-driver-pack.html", "checked": "2026-11-20" },
+      "how": ["winget", "windows-update", "page"],
+      "winget": { "id": "Intel.IntelDriverAndSupportAssistant", "name": "Intel Driver & Support Assistant" },
+      "page": "https://www.intel.com/content/www/us/en/download/15084/intel-ethernet-adapter-complete-driver-pack.html",
+      "steps": "Intel Driver & Support Assistant finds and installs it (it opens in the browser). Or download the Complete Driver Pack, open Release_31.x, run APPS\\SETUP\\SETUPBD\\Winx64\\SetupBD.exe."
+    },
+    {
+      "id": "intel-other", "vendor": "Intel", "match": { "provider": "^Intel" },
+      "what": "Intel driver (Wi-Fi, Bluetooth, graphics, chipset, storage)",
+      "how": ["winget", "windows-update", "page"],
+      "winget": { "id": "Intel.IntelDriverAndSupportAssistant", "name": "Intel Driver & Support Assistant" },
+      "page": "https://www.intel.com/content/www/us/en/support/detect.html",
+      "steps": "Intel Driver & Support Assistant (installed by the script) lists every Intel driver that has a newer version, in the browser."
+    },
+    {
+      "id": "realtek-onboard", "vendor": "Realtek", "match": { "provider": "^Realtek" },
+      "what": "Realtek onboard sound or network chip",
+      "how": ["windows-update", "board", "page"],
+      "page": "https://www.realtek.com/",
+      "steps": "Use the motherboard maker's version first (it has the board's sound settings and fixes); Realtek's own downloads are generic."
+    },
+    {
+      "id": "logitech", "vendor": "Logitech", "match": { "provider": "^Logitech" },
+      "what": "Part of Logitech G HUB",
+      "comesWith": "G HUB", "how": ["winget"], "winget": { "id": "Logitech.GHUB", "name": "Logitech G HUB" },
+      "page": "https://www.logitechg.com/innovation/g-hub.html",
+      "steps": "G HUB updates its own drivers: G HUB > Settings > Check for updates. The script updates G HUB with winget."
+    },
+    {
+      "id": "vb-audio", "vendor": "VB-Audio", "match": { "provider": "^VB-Audio" },
+      "what": "Virtual audio cable of Voicemeeter",
+      "comesWith": "Voicemeeter", "how": ["winget", "page"], "winget": { "id": "VB-Audio.Voicemeeter.Potato", "name": "Voicemeeter Potato" },
+      "page": "https://vb-audio.com/Voicemeeter/",
+      "steps": "Installed with Voicemeeter (Banana or Potato): updating Voicemeeter updates it. Restart after installing. Not used any more? Uninstall Voicemeeter."
+    },
+    {
+      "id": "pia-wireguard", "vendor": "Private Internet Access", "match": { "provider": "Private Internet Access" },
+      "what": "VPN adapter of the PIA app",
+      "comesWith": "Private Internet Access|^PIA", "how": ["page"], "page": "https://www.privateinternetaccess.com/download",
+      "steps": "Updated by the PIA app (it asks when a new version is out), or download it again from PIA. Not using PIA any more? Uninstall it, which removes this adapter."
+    },
+    {
+      "id": "synology", "vendor": "Synology", "match": { "provider": "^Synology" },
+      "what": "Virtual USB hub of Synology's USB-over-network tools",
+      "how": ["page"], "page": "https://www.synology.com/support/download",
+      "redundantIfOlderThanYears": 8,
+      "steps": "Dates from 2012: only needed for an old Synology tool that shares USB devices over the network. Not used? Remove it in Device Manager (View > Devices by connection, right-click > Uninstall device, tick Attempt to remove the driver)."
+    },
+    {
+      "id": "barrot-bt", "vendor": "Barrot", "match": { "provider": "^Barrot" },
+      "what": "Bluetooth chip of a USB Bluetooth adapter (sold under many brands, for example TP-Link UB500/UB5A, UGREEN)",
+      "how": ["windows-update", "page"], "page": "https://www.tp-link.com/support/download/",
+      "steps": "Barrot has no public downloads: look up the adapter's own brand and model (on the stick or its box) and download from that brand. Windows Update also carries it."
+    },
+    {
+      "id": "microsoft", "vendor": "Microsoft", "match": { "provider": "^Microsoft" },
+      "what": "Part of Windows", "how": ["windows-update"], "steps": "Updated by Windows Update."
+    }
+  ],
+  "fallback": {
+    "how": ["windows-update", "board", "search"],
+    "search": "https://duckduckgo.com/?q={query}",
+    "steps": "Look up the device's maker (Device Manager > the device > Properties > Details > Hardware Ids: VEN_xxxx is the maker) and download from the maker of the PC, the motherboard or the device."
+  },
+  "boards": [
+    {
+      "id": "asus", "match": "^ASUS", "vendor": "ASUS",
+      "support": "https://www.asus.com/supportonly/{model}/helpdesk_bios/",
+      "drivers": "https://www.asus.com/supportonly/{model}/helpdesk_download/",
+      "latest": {
+        "Pro WS X570-ACE": { "version": "5601", "date": "2026-08-21", "src": "https://www.asus.com/motherboards-components/motherboards/workstation/pro-ws-x570-ace/helpdesk_bios?model2Name=Pro-WS-X570-ACE", "checked": "2026-11-20", "note": "AGESA ComboV2 PI 1.2.0.12" }
+      },
+      "enter": "Press Delete (or F2) right after switching on.",
+      "flash": "Download the BIOS from the support page, unzip it to a FAT32 USB stick, enter the BIOS, press F7 for Advanced Mode, Tool > ASUS EZ Flash 3 Utility, choose the file on the stick. Do not switch off while it flashes. Boards with a BIOS FlashBack button can also flash from the stick without entering the BIOS (see the manual).",
+      "memory": { "AMD": "Advanced Mode (F7) > Ai Tweaker > Ai Overclock Tuner > D.O.C.P. (newer boards: EXPO), then F10 to save.", "Intel": "Advanced Mode (F7) > Ai Tweaker > Ai Overclock Tuner > XMP I, then F10 to save." }
+    },
+    {
+      "id": "msi", "match": "^Micro-Star|^MSI", "vendor": "MSI",
+      "support": "https://www.msi.com/search/{model}",
+      "enter": "Press Delete right after switching on.",
+      "flash": "Download the BIOS from the board's support page, unzip it to a FAT32 USB stick, enter the BIOS, M-FLASH, choose the file. Boards with Flash BIOS Button can flash without a processor (see the manual).",
+      "memory": { "AMD": "EZ Mode: switch on A-XMP or EXPO at the top left (or OC > Extreme Memory Profile), then F10.", "Intel": "EZ Mode: switch on XMP at the top left (or OC > Extreme Memory Profile (XMP)), then F10." }
+    },
+    {
+      "id": "gigabyte", "match": "^Gigabyte", "vendor": "GIGABYTE",
+      "support": "https://www.gigabyte.com/Search?kw={model}",
+      "enter": "Press Delete right after switching on.",
+      "flash": "Download the BIOS, unzip it to a FAT32 USB stick, enter the BIOS, press F8 (Q-Flash) or Q-Flash in the bottom bar, Update BIOS, choose the file. Boards with a Q-Flash Plus button can flash without entering the BIOS.",
+      "memory": { "AMD": "Tweaker > Extreme Memory Profile (X.M.P.) or EXPO > Profile 1, then F10.", "Intel": "Tweaker > Extreme Memory Profile (X.M.P.) > Profile 1, then F10." }
+    },
+    {
+      "id": "asrock", "match": "^ASRock", "vendor": "ASRock",
+      "support": "https://www.asrock.com/support/index.asp?cat=BIOS&Model={model}",
+      "enter": "Press F2 or Delete right after switching on.",
+      "flash": "Download the BIOS, unzip it to a FAT32 USB stick, enter the BIOS, Tool > Instant Flash, choose the file.",
+      "memory": { "AMD": "OC Tweaker > DRAM Configuration > Load XMP Setting (or Load EXPO), then F10.", "Intel": "OC Tweaker > DRAM Configuration > Load XMP Setting, then F10." }
+    },
+    {
+      "id": "dell", "match": "^Dell", "vendor": "Dell",
+      "support": "https://www.dell.com/support/home/",
+      "winget": { "id": "Dell.CommandUpdate", "name": "Dell Command | Update" },
+      "flash": "Dell Command | Update (or SupportAssist) installs the BIOS and every driver for this model.",
+      "memory": { "AMD": "Dell PCs set memory speed themselves; most models have no XMP setting.", "Intel": "Dell PCs set memory speed themselves; Alienware: BIOS > Overclocking > XMP." }
+    },
+    {
+      "id": "hp", "match": "^HP|^Hewlett", "vendor": "HP",
+      "support": "https://support.hp.com/drivers",
+      "flash": "HP Support Assistant (preinstalled) or HP Image Assistant installs the BIOS and drivers for this model.",
+      "memory": { "AMD": "Most HP PCs have no XMP setting; OMEN: BIOS > Advanced > Memory > XMP.", "Intel": "Most HP PCs have no XMP setting; OMEN: BIOS > Advanced > Memory > XMP." }
+    },
+    {
+      "id": "lenovo", "match": "^Lenovo", "vendor": "Lenovo",
+      "support": "https://pcsupport.lenovo.com/",
+      "winget": { "id": "Lenovo.SystemUpdate", "name": "Lenovo System Update" },
+      "flash": "Lenovo Vantage or Lenovo System Update installs the BIOS and drivers for this model.",
+      "memory": { "AMD": "Most Lenovo PCs have no XMP setting; Legion: BIOS > Advanced > Memory > XMP/EXPO.", "Intel": "Most Lenovo PCs have no XMP setting; Legion: BIOS > Advanced > Memory > XMP." }
+    }
+  ],
+  "chipsets": [
+    { "match": "X570", "name": "X570" }, { "match": "B550", "name": "B550" }, { "match": "X670", "name": "X670" }, { "match": "B650", "name": "B650" }, { "match": "X870", "name": "X870" }
+  ]
+}

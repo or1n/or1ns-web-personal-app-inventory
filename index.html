@@ -1,0 +1,250 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="App Inventory: installed programs on each PC, folder sizes and leftovers, updates, and profile comparison.">
+<meta name="color-scheme" content="dark light">
+<title>App Inventory</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%23f2c94c'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="/shared/design/tokens.css">
+<link rel="stylesheet" href="/shared/design/layout.css">
+<link rel="stylesheet" href="/shared/design/components.css">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+<div class="frame" id="top">
+
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand__mark" aria-hidden="true">▣</span>
+      <div>
+        <h1>App Inventory</h1>
+        <p class="brand__sub">Installed programs, folders and updates</p>
+      </div>
+    </div>
+
+    <nav class="tabs" role="tablist" aria-label="Sections" id="nav">
+      <button class="tab" id="tab-apps" data-view="apps" role="tab" aria-selected="true" aria-controls="view-apps" title="Every installed program, grouped by company and job, with sizes, versions and updates">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h8v8H3zM13 3h8v8h-8zM3 13h8v8H3zM13 13h8v8h-8z"/></svg><span>Programs</span>
+      </button>
+      <button class="tab" id="tab-compare" data-view="compare" role="tab" aria-selected="false" aria-controls="view-compare" title="Compare two PCs: what is missing on each, and which versions differ">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h7v16H4zM13 4h7v16h-7zM6 8h3v2H6zM15 8h3v2h-3z"/></svg><span>Compare</span>
+      </button>
+      <button class="tab" id="tab-profiles" data-view="profiles" role="tab" aria-selected="false" aria-controls="view-profiles" title="This scan's computer, hardware and sources, and every saved profile">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zm-8 9a8 8 0 0 1 16 0z"/></svg><span>Profiles</span>
+      </button>
+      <button class="tab" id="tab-cleanup" data-view="cleanup" role="tab" aria-selected="false" aria-controls="view-cleanup" title="Clean up and update: choose programs to update or uninstall and leftovers to remove. You see the script before anything runs.">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6l1 2h4v2H4V5h4zM6 9h12l-1 12H7zm3 2v8h2v-8zm4 0v8h2v-8z"/></svg><span>Clean up</span>
+      </button>
+    </nav>
+
+    <div class="topbar__actions">
+      <button id="top-btn" class="icon-btn--soft" type="button" aria-label="Back to top" title="Back to the top of the page (Ctrl+Home)">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5 5 12l1.4 1.4L11 8.8V20h2V8.8l4.6 4.6L19 12z"/></svg>
+      </button>
+      <button id="bottom-btn" class="icon-btn--soft" type="button" aria-label="Go to the bottom" title="Go to the bottom of the page (Ctrl+End)">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19 5 12l1.4-1.4 4.6 4.6V4h2v11.2l4.6-4.6L19 12z"/></svg>
+      </button>
+      <button id="theme-btn" class="icon-btn" type="button" aria-label="Switch to light mode">
+        <span id="theme-icon" aria-hidden="true">☾</span>
+      </button>
+      <button id="scan-btn" class="btn btn--primary" type="button" title="Scan this PC. The scan runs in its own PowerShell window and takes about 2 minutes; this page shows how far it is.">Scan this PC</button>
+    </div>
+  </header>
+
+  <div class="infobar">
+    <span id="profile-text">Loading…</span>
+    <span id="sources" class="xs muted"></span>
+    <span id="status" class="status"></span>
+    <span id="mode-note" class="mode-note xs" hidden></span>
+  </div>
+
+  <div id="offline" class="offline" role="alert" hidden>
+    <span><strong>The App Inventory server is not running.</strong> Buttons that scan, update or clean up need it.
+      Start it again: double-click <code>Start App Inventory.cmd</code> in the app folder (or run <code>npm start</code> there).
+      This page notices when it is back.</span>
+    <button id="offline-retry" class="btn btn--ghost btn--sm" type="button" title="Check now whether the server answers">Check again</button>
+  </div>
+
+  <!-- Long jobs (scan, updates, lookups) with their step, a progress bar and the time; filled by js/app.mjs. -->
+  <div id="jobs" class="jobs" role="region" aria-label="What is running now"></div>
+
+  <main class="stack main">
+
+    <section id="view-apps" class="view is-active" role="tabpanel" aria-labelledby="tab-apps">
+      <div class="stack">
+
+        <section class="filterbar" aria-label="Search and filters">
+          <div class="filterbar__search">
+            <label class="field search">
+              <span class="field__label">Search programs, publishers, folders and locations</span>
+              <span class="search-box">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg>
+                <input id="q" class="input" type="search" placeholder="Type to search, for example canon printer or adobe beta" autocomplete="off" aria-keyshortcuts="/" title="Every word must match: a name, publisher, description, group, folder or winget ID. Press / anywhere to come back here; Esc clears it.">
+                <kbd class="kbd" aria-hidden="true">/</kbd>
+              </span>
+            </label>
+            <div class="cluster">
+              <button id="rescan-btn" class="btn btn--ghost" type="button" title="Scan this PC again to refresh every program, size and version (about 2 minutes, in its own window).">Rescan this PC</button>
+              <button id="enrich-btn" class="btn btn--ghost" type="button" title="Look up the publisher, description and website of each winget program online. Runs in its own window; this page shows how far it is.">Refresh online details</button>
+              <details id="export-menu" class="menu">
+                <summary class="btn btn--ghost" title="Save the list as it is shown (filters and sort applied).">Export list</summary>
+                <div class="menu__list" role="group" aria-label="Export format">
+                  <button type="button" class="btn btn--ghost btn--sm" data-export="csv" title="Comma-separated values for Excel, Google Sheets and databases">CSV (Excel)</button>
+                  <button type="button" class="btn btn--ghost btn--sm" data-export="json" title="JSON with every field">JSON</button>
+                  <button type="button" class="btn btn--ghost btn--sm" data-export="word" title="Opens in Microsoft Word">Word (.doc)</button>
+                  <button type="button" class="btn btn--ghost btn--sm" data-export="print" title="Print dialog: choose Save as PDF">Print or PDF</button>
+                </div>
+              </details>
+              <button id="update-all" class="btn btn--primary" type="button" aria-disabled="true" title="Update every program that winget can update. You see the list and confirm first.">Update all (0)</button>
+            </div>
+          </div>
+          <div id="filters" class="filters-host"></div>
+        </section>
+
+        <p id="summary" class="summary" aria-live="polite"></p>
+
+        <details class="tile-surface panel" id="apps-tile" open>
+          <summary class="tile__head panel__head" title="Open or close the list of installed programs"><span class="chev" aria-hidden="true"><svg viewBox="0 0 16 16" focusable="false"><path d="M6 3.5 10.5 8 6 12.5"/></svg></span>
+            <div class="panel__title">
+              <h2 id="apps-title" class="tile__title">Installed programs</h2>
+              <p class="tile__sub">Grouped by company and job. Click a group's arrow to open or close it. Click a column title to sort. Click a ? to see where we looked for a latest version.</p>
+            </div>
+            <div class="list-tools panel__tools" role="group" aria-label="How the list is shown">
+              <div class="seg" role="group" aria-label="Grouping">
+                <button type="button" class="seg__btn" data-group-mode="on" aria-pressed="true" title="Programs sit under their company and job.">Grouped</button>
+                <button type="button" class="seg__btn" data-group-mode="off" aria-pressed="false" title="One flat list, without groups.">Flat list</button>
+              </div>
+              <button type="button" class="btn btn--ghost btn--sm" id="expand-all" title="Open every group in the list">
+                <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 6 8 10.5 12.5 6"/></svg>Open all groups</button>
+              <button type="button" class="btn btn--ghost btn--sm" id="collapse-all" title="Close every group in the list">
+                <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3.5 10.5 8 6 12.5"/></svg>Close all groups</button>
+            </div>
+          </summary>
+          <div class="tile__body data-host" id="table-host"><p class="empty">Loading the last scan…</p></div>
+        </details>
+
+        <details class="tile-surface panel" id="candidates-tile">
+          <summary class="tile__head panel__head" title="Folders on this PC that no installed program claims, with what each one is and what removing it deletes. Open to check them."><span class="chev" aria-hidden="true"><svg viewBox="0 0 16 16" focusable="false"><path d="M6 3.5 10.5 8 6 12.5"/></svg></span><span class="tile__title panel__title">Leftovers and caches (<span id="candidates-count">0</span>)</span></summary>
+          <div class="cand-tools">
+            <p class="tile__sub">Folders and entries no installed program uses. Program data and Windows parts are listed with their programs above; what is left here is a leftover, a cache, or your own files to check. Remove them in Clean up.</p>
+            <div class="cluster">
+              <div id="cand-filter" class="tabs" role="tablist" aria-label="Show"></div>
+              <button type="button" class="btn btn--ghost btn--sm" id="inspect-btn" title="Look inside every folder again (read-only, in its own window): its files, when it last changed, and who made its programs.">Look inside again</button>
+            </div>
+          </div>
+          <div class="tile__body" id="candidates-host"></div>
+          <div class="tile__body" id="gone-host"></div>
+        </details>
+      </div>
+    </section>
+
+    <section id="view-cleanup" class="view" role="tabpanel" aria-labelledby="tab-cleanup">
+      <div class="stack">
+        <div class="stack" id="cleanup-host"></div>
+        <div id="history-host"></div>
+
+        <section class="tile-surface" id="cu-script-tile" aria-labelledby="cu-script-title" hidden>
+          <div class="tile__head"><div><h2 class="tile__title" id="cu-script-title">The script</h2><p class="tile__sub">Read every step before you run it. Removals run first, with administrator rights after a restore point; updates run after them, as you.</p></div></div>
+          <div class="tile__body stack">
+            <p id="cu-msg" class="small" role="status" aria-live="polite"></p>
+            <ul id="cu-rejected" class="xs muted cu-rejected"></ul>
+            <pre id="cu-script" class="cu-script" tabindex="0" aria-label="The clean-up script"></pre>
+          </div>
+        </section>
+
+        <!-- Your plan: always at the bottom of the window while you choose. -->
+        <div class="plan-bar" role="region" aria-labelledby="cu-plan-title">
+          <div class="plan-bar__info">
+            <h2 class="sr-only" id="cu-plan-title">Your plan</h2>
+            <strong id="cu-count">Nothing chosen yet.</strong>
+            <span id="cu-size" class="xs muted"></span>
+          </div>
+          <div class="plan-bar__opts">
+            <label class="check" title="Windows makes a restore point first, so you can undo the changes (Windows allows one every 24 hours). It needs administrator rights."><input id="cu-restore" type="checkbox" checked> Restore point first</label>
+            <label class="check" title="Show every step in the PowerShell window without changing anything."><input id="cu-dry" type="checkbox"> Dry run</label>
+            <label class="check" title="When a newer version installs in a different way than the installed one (winget says so), uninstall the old one and install the new one. Your settings in AppData stay."><input id="cu-reinstall" type="checkbox"> Reinstall when an update needs it</label>
+          </div>
+          <div class="plan-bar__actions">
+            <button id="cu-preview" class="btn btn--ghost" type="button" aria-disabled="true" title="Build the script and show it below. Nothing runs.">Preview script</button>
+            <button id="cu-copy" class="btn btn--ghost" type="button" aria-disabled="true" title="Copy the script to paste it somewhere else.">Copy</button>
+            <button id="cu-download" class="btn btn--ghost" type="button" aria-disabled="true" title="Save the script as a .ps1 file to read or run later (right-click it, Run with PowerShell).">Download .ps1</button>
+            <button id="cu-run" class="btn btn--primary" type="button" aria-disabled="true" title="Open the script in a PowerShell window. Removals ask once for administrator rights. You confirm first.">Run in PowerShell</button>
+          </div>
+        </div>
+        <p class="xs muted">How it stays safe: folders go to the Recycle Bin, registry entries are backed up to a .reg file first, every step is logged, and the plan is rebuilt by the server from its own scan.</p>
+      </div>
+    </section>
+
+    <section id="view-compare" class="view" role="tabpanel" aria-labelledby="tab-compare">
+      <div class="stack">
+        <div class="filters">
+          <label class="field"><span class="field__label">Profile A</span><select id="pa" class="select"></select></label>
+          <label class="field"><span class="field__label">Profile B</span><select id="pb" class="select"></select></label>
+        </div>
+        <div id="compare-summary" class="cluster"></div>
+        <div id="compare-body" class="stack"></div>
+      </div>
+    </section>
+
+    <section id="view-profiles" class="view" role="tabpanel" aria-labelledby="tab-profiles">
+      <div class="stack">
+        <details class="tile-surface panel" id="scan-tile" open>
+          <summary class="tile__head panel__head" title="Open or close the details of this scan"><span class="chev" aria-hidden="true"><svg viewBox="0 0 16 16" focusable="false"><path d="M6 3.5 10.5 8 6 12.5"/></svg></span>
+            <div class="panel__title"><h2 class="tile__title">This scan</h2><p class="tile__sub">The computer and its hardware, every source the scan read, and what runs on it.</p></div>
+          </summary>
+          <div class="tile__body" id="details-host"></div>
+        </details>
+        <details class="tile-surface panel" id="profiles-tile" open>
+          <summary class="tile__head panel__head" title="Open or close the list of profiles"><span class="chev" aria-hidden="true"><svg viewBox="0 0 16 16" focusable="false"><path d="M6 3.5 10.5 8 6 12.5"/></svg></span>
+            <div class="panel__title"><h2 class="tile__title">Profiles</h2><p class="tile__sub">One profile per PC. Each scan is also kept in history. Scan each machine, or import a scan file made on another PC.</p></div>
+            <div class="cluster panel__tools">
+              <button id="import-btn" class="btn btn--ghost" type="button" title="Add a scan made on another PC (the JSON file from its scan or its export)">Import JSON</button>
+              <input id="import" type="file" accept=".json,application/json" hidden>
+            </div>
+          </summary>
+          <div class="tile__body data-host" id="profiles-host"></div>
+        </details>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="footer__grid">
+      <div>
+        <p class="strong small">Sources of data</p>
+        <ul class="footer__list">
+          <li>Windows uninstall registry (Programs and Features)</li>
+          <li>Microsoft Store (Appx) packages and their manifests</li>
+          <li>winget list, winget upgrade and winget's public catalogue (versions)</li>
+          <li>Start menu shortcuts, program folders, services, startup items, and folder sizes</li>
+          <li>Winget manifests, Wikipedia, publisher websites and vendor pages in rules/ (online details and latest versions)</li>
+        </ul>
+      </div>
+      <div class="footer__side">
+        <p class="strong small">Created by or1n</p>
+        <a class="gh-link" href="https://github.com/or1n" target="_blank" rel="noopener" aria-label="GitHub profile of or1n" title="Opens github.com/or1n in a new tab">
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8a8 8 0 0 0 5.47 7.59c.4.07.55-.17.55-.38v-1.34c-2.23.48-2.7-.95-2.7-.95-.36-.92-.89-1.17-.89-1.17-.73-.5.06-.49.06-.49.8.06 1.23.83 1.23.83.72 1.23 1.88.87 2.34.67.07-.52.28-.87.5-1.07-1.78-.2-3.65-.89-3.65-3.96 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.6 7.6 0 0 1 4 0c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.08-1.87 3.75-3.66 3.95.29.25.54.73.54 1.48v2.2c0 .21.15.46.55.38A8 8 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>
+          <span>github.com/or1n</span>
+        </a>
+      </div>
+    </div>
+    <details class="credits">
+      <summary class="small strong disclose" title="Projects and pages this app learned from or reads data from">Credits and sources of inspiration</summary>
+      <ul class="footer__list small">
+        <li><a href="https://github.com/microsoft/winget-cli" target="_blank" rel="noopener">winget (microsoft/winget-cli)</a>: package IDs, versions and upgrades.</li>
+        <li><a href="https://github.com/windirstat/windirstat" target="_blank" rel="noopener">WinDirStat</a> (GPL-2.0): the idea of showing how much space each folder takes.</li>
+        <li><a href="https://github.com/Klocman/Bulk-Crap-Uninstaller" target="_blank" rel="noopener">Bulk Crap Uninstaller</a> (Apache-2.0): the idea of finding leftovers after an uninstall, with a confidence for each.</li>
+        <li>Revo Uninstaller (commercial): the idea of searching for leftover files and registry entries after an uninstall. Not used, not copied.</li>
+        <li><a href="https://www.7-zip.org/" target="_blank" rel="noopener">7-Zip</a>, <a href="https://www.python.org/downloads/" target="_blank" rel="noopener">python.org</a>, <a href="https://code.visualstudio.com/updates" target="_blank" rel="noopener">Visual Studio Code</a>, <a href="https://voicemeeter.com/" target="_blank" rel="noopener">Voicemeeter</a>, <a href="https://learn.microsoft.com/sharepoint/sync-release-notes" target="_blank" rel="noopener">OneDrive</a>, <a href="https://helpx.adobe.com/" target="_blank" rel="noopener">Adobe Help</a>, <a href="https://portableapps.com/" target="_blank" rel="noopener">PortableApps</a>: version and size data. rules/*.json gives the page and date for each value.</li>
+        <li>Reddit: no thread found in this check recommends a method this app uses. Credit to be added when one is found.</li>
+      </ul>
+    </details>
+    <p class="small muted footer__note">Read-only scan. Nothing is installed, changed or uploaded by the scan. Updates run only when you confirm them.</p>
+  </footer>
+</div>
+
+<script type="module" src="js/app.mjs"></script>
+</body>
+</html>

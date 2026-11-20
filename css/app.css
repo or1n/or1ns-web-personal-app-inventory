@@ -1,0 +1,290 @@
+/* App Inventory: only what is specific to this app. The shared look (tokens, components, grouped table) comes from /shared. */
+
+/* The table has eight columns and needs about 1100px. Below that, the same programs show as cards (see the container query). */
+:root { --frame-max: 1840px; --table-min: 1100px; --row-min: 44px; }
+
+.view { display: none; }
+.view.is-active { display: block; }
+.main { margin-top: var(--space-4); }
+/* A little more air between the page's blocks than the shared default. */
+.main .stack { gap: var(--space-4); }
+
+/* Shown when the local server cannot be reached (js/ui/api.mjs), instead of the browser's bare "Failed to fetch". */
+.offline { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-4); align-items: center; justify-content: space-between; margin-top: var(--space-3); padding: var(--space-3) var(--space-4); color: var(--fg); background: var(--bad-bg); border: var(--border-w) solid var(--bad); }
+.offline[hidden] { display: none; }
+.offline strong { color: var(--bad); }
+.offline code { font-family: var(--font-mono); font-size: var(--text-sm); }
+.summary { margin: 0; font-size: var(--text-sm); color: var(--muted); }
+/* "Back to top" and in-page links glide, unless the system asks for less motion (components.css). */
+html { scroll-behavior: smooth; }
+/* Long jobs (scan, updates, lookups) sit right under the status bar, where the page's news is. */
+#jobs:not(:empty) { margin-top: var(--space-3); }
+
+/* ---- Filter bar: search across the full width, then one-click segments and toggles ---- */
+.filterbar { display: grid; gap: var(--space-4); padding: var(--space-4) var(--space-5); background: var(--panel); border: var(--border-w) solid var(--border); }
+@media (max-width: 600px) { .filterbar { padding: var(--space-3); } }
+.filterbar__search { display: flex; flex-wrap: wrap; gap: var(--space-3); align-items: end; }
+.filterbar__search .search { flex: 1 1 28rem; min-width: 0; }
+.filterbar__search .search .input { width: 100%; font-size: var(--text-base); }
+.filterbar__search .search-box { width: 100%; }
+.filters-host { display: grid; gap: var(--space-3); }
+.filter-row { display: flex; flex-wrap: wrap; gap: var(--space-3); align-items: end; }
+.filter-row > .filter-group { flex: 1 1 auto; }
+.filter-row--end { justify-content: space-between; }
+.filter-group { display: grid; gap: var(--space-1); min-width: 0; }
+.filter-group--actions { display: flex; flex-wrap: wrap; gap: var(--space-2); justify-content: flex-end; flex: 0 0 auto; }
+.filter-label { font-size: var(--text-xs); font-weight: 800; letter-spacing: 0.04em; text-transform: uppercase; color: var(--muted); }
+.seg--wide { display: flex; width: 100%; }
+.seg--wide .seg__btn { flex: 1 1 auto; white-space: nowrap; }
+/* A count beside each filter: how many programs it would show. A segment that would show none is quieter. */
+.seg__count { display: inline-block; min-width: 2ch; font-variant-numeric: tabular-nums; font-weight: 800; color: var(--muted); transition: color var(--dur-hover) var(--ease); }
+.seg__btn:hover .seg__count { color: var(--fg); }
+:is(.seg__btn, .chip-toggle)[aria-pressed="true"] .seg__count { color: var(--accent-ink); }
+:is(.seg__btn, .chip-toggle).is-empty:not([aria-pressed="true"]) { opacity: 0.55; }
+.chip-toggle .seg__count { margin-left: calc(-1 * var(--space-1)); }
+.toggles { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+
+/* ---- The programs tile: room around the table, and tools for the whole list at its top ---- */
+#apps-tile > .tile__head { padding: var(--space-4) var(--space-5); align-items: center; }
+#table-host { padding: var(--space-4) var(--space-5) var(--space-5); }
+.list-tools { display: flex; flex-wrap: wrap; gap: var(--space-2); align-items: center; }
+.list-tools .seg__btn { min-height: 2rem; }
+.list-tools .btn { gap: var(--space-2); }
+.list-tools .btn svg { width: 0.9rem; height: 0.9rem; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+
+/* ---- Table cells ---- */
+.data-table th { white-space: normal; line-height: 1.2; }
+/* The column titles stay at the top of the window while you scroll through the programs. The table never needs
+   to scroll sideways (cards replace it below its width), so it can let the titles stick to the window. */
+#table-host .data-table { overflow: visible; }
+#table-host .tree-table > thead th { position: sticky; top: var(--stick-top, 0px); z-index: 3; box-shadow: 0 1px 0 var(--tt-frame); }
+
+/* The header stays at the top of a wide window (tabs, Back to top, theme and Scan always one click away), with a
+   shadow once the page has scrolled under it. js/app.mjs puts its height in --stick-top for the column titles. */
+@media (min-width: 761px) {
+  .topbar { position: sticky; top: 0; z-index: 40; background: var(--bg); transition: box-shadow var(--dur-hover) var(--ease); }
+  .topbar.is-scrolled { box-shadow: 0 10px 18px -12px rgb(0 0 0 / 0.55); }
+}
+:is(#top-btn, #bottom-btn) svg { width: 1.1rem; height: 1.1rem; fill: currentColor; }
+/* Roomier cells, with extra space before the first column and after the last. */
+#table-host .data-table th, #table-host .data-table td { padding: 0.6rem 0.7rem; }
+#table-host .data-table th:first-child, #table-host .data-table td:first-child { padding-left: var(--space-4); }
+#table-host .data-table th:last-child, #table-host .data-table td:last-child { padding-right: var(--space-4); }
+#table-host .cell { gap: 3px; }
+.ver, .ver-num { font-variant-numeric: tabular-nums; }
+.desc { margin-top: 2px; line-height: 1.35; }
+/* A group's count, subtitle and reason line up under its name (after the arrow). */
+.tt-meta { display: flex; flex-wrap: wrap; gap: 4px var(--space-2); align-items: center; margin-left: var(--tt-indent); }
+.group-why { margin-top: 2px; margin-left: var(--tt-indent); line-height: 1.35; font-weight: 400; }
+.latest-line { display: flex; flex-wrap: wrap; gap: var(--space-1); align-items: center; }
+.action-line { margin-top: var(--space-1); }
+.tags { display: flex; flex-wrap: wrap; gap: 2px; margin-top: 2px; }
+.tags .badge { font-size: 0.68rem; }
+
+/* Locations: the full path in a small monospace font. Each folder name (with its \) is one unbreakable unit, so a
+   line ends at a \ and the next folder starts the next line. Only a folder name wider than the whole column wraps
+   inside itself, so nothing is ever cut off (js/ui/cells.mjs pathHtml). */
+.loc-path { font-family: var(--font-mono); font-size: 0.7rem; line-height: 1.45; overflow-wrap: anywhere; }
+.loc-seg { display: inline-block; max-width: 100%; vertical-align: top; }
+.loc-from { font-size: 0.66rem; line-height: 1.3; color: var(--muted); margin-top: 2px; }
+
+/* Size and activity: the size on top, the activity pill under it, everything aligned left (programs and groups). */
+.size-act { display: grid; gap: 4px; justify-items: start; align-content: start; }
+.size-val { font-weight: 800; font-size: var(--text-sm); font-variant-numeric: tabular-nums; }
+.act-list { display: flex; flex-wrap: wrap; gap: 4px; }
+/* An activity pill: a coloured dot and a label with an outline of the same colour. */
+/* In a narrow column a long label wraps inside the pill, with the dot staying beside its first line. */
+.act {
+  display: inline-flex; align-items: flex-start; gap: 0.38em; max-width: 100%;
+  padding: 0.12rem 0.45rem 0.12rem 0.38rem; font-size: var(--text-xs); font-weight: 700; line-height: 1.3;
+  color: var(--muted); background: color-mix(in srgb, var(--muted) 10%, transparent);
+  border: var(--border-w) solid color-mix(in srgb, currentColor 55%, transparent);
+}
+.act::before { content: ""; flex: 0 0 auto; width: 0.5rem; height: 0.5rem; margin-top: 0.22em; background: currentColor; }
+/* Values that explain themselves on hover (activity, size source) show the help cursor. */
+:is(.act, .size-val, .loc-from, .ver-num):is([title], [data-tip]) { cursor: help; }
+.act--good { color: var(--good); background: var(--good-bg); }
+.act--warn { color: var(--warn); background: var(--warn-bg); }
+.act--bad { color: var(--bad); background: var(--bad-bg); }
+.act--info { color: var(--info); background: var(--info-bg); }
+
+/* Where a program was found: a short label that opens to list the evidence. */
+details.evidence summary { color: var(--link); font-size: var(--text-xs); align-items: baseline; }
+details.evidence summary:hover { color: var(--link); text-decoration: underline; text-underline-offset: 2px; }
+details.evidence ul { margin: var(--space-1) 0 0; padding-left: 1rem; font-size: 0.68rem; color: var(--muted); }
+details.evidence li { overflow-wrap: anywhere; }
+
+/* Narrow windows: cards instead of the table, so every value stays readable. */
+@container data (max-width: 1099px) {
+  #table-host .data-table { display: none; }
+  #table-host .data-cards { display: grid; }
+}
+/* Cards have no group rows, so Open/Close all groups would do nothing there (the tile is the table host plus its
+   padding: 1100px + 2 x 24px). Phones get less padding around the list. */
+@container tile (max-width: 1147px) {
+  #expand-all, #collapse-all { display: none; }
+}
+@container tile (max-width: 600px) {
+  #apps-tile > .tile__head { padding: var(--space-3); }
+  #table-host { padding: var(--space-3); }
+}
+
+/* The "?" for an unknown latest version, and its popover with the search trail and the form. */
+.qbtn { --c-bd: var(--muted); display: inline-grid; place-items: center; width: 1.5rem; height: 1.5rem; min-height: 0; padding: 0; font-weight: 900; }
+.where { width: min(34rem, 92vw); max-height: 80vh; overflow: auto; padding: var(--space-4); background: var(--panel); color: var(--fg); border: var(--border-w) solid var(--border); box-shadow: var(--shadow-pop); }
+.where:popover-open { animation: pop-in var(--dur-enter) var(--ease-out); }
+.where::backdrop { background: rgb(0 0 0 / 0.35); }
+.where h3 { margin: 0 0 var(--space-2); font-size: var(--text-md); }
+.trail { margin: 0 0 var(--space-3); padding-left: 1.25rem; display: grid; gap: var(--space-1); font-size: var(--text-sm); }
+.where__form { display: grid; gap: var(--space-2); }
+.form-msg { min-height: 1em; margin: 0; }
+.form-msg.status--error { color: var(--bad); }
+
+
+/* ---- Clean-up window: wide, sortable lists and the plan bar at the bottom of the window ---- */
+/* The clean-up window's own header: its three tabs, then search, filters and selection, staying right under the
+   page's header while you scroll a long list (wide windows). The list's column titles stick under it. */
+.cu-head { display: grid; gap: var(--space-3); padding: var(--space-3) 0; background: var(--bg); }
+@media (min-width: 761px) {
+  .cu-head { position: sticky; top: var(--stick-top, 0px); z-index: 20; box-shadow: 0 8px 14px -12px rgb(0 0 0 / 0.5); }
+}
+.cu-tabs { justify-self: start; }
+.cu-tab { gap: var(--space-2); }
+.cu-tab .seg__count { color: inherit; opacity: 0.75; }
+.cu-tab__chosen { padding: 0 0.4em; font-size: var(--text-xs); font-weight: 800; color: var(--accent-ink); background: var(--accent); }
+.cu-tab[aria-selected="true"] .cu-tab__chosen { color: var(--accent); background: var(--accent-ink); }
+.cu-toolbar { display: flex; flex-wrap: wrap; gap: var(--space-3) var(--space-4); align-items: end; }
+.cu-toolbar .search { flex: 1 1 16rem; }
+.cu-toolbar .search .input { width: 100%; }
+.cu-select { display: flex; flex-wrap: wrap; gap: var(--space-2); align-items: center; margin-left: auto; }
+/* A small check box drawn in the Select all / Select none buttons, so their meaning reads at a glance. */
+.cu-select__box { display: inline-grid; place-items: center; width: 0.95rem; height: 0.95rem; border: 1.5px solid currentColor; font-size: 0.7rem; font-weight: 900; line-height: 1; }
+.cu-select__box.is-on::before { content: "\2713"; }
+.cu-chosen { font-size: var(--text-sm); color: var(--muted); font-variant-numeric: tabular-nums; min-width: 8rem; }
+.cu-help { margin: 0; }
+.cu-tip { color: var(--fg); opacity: 0.75; }
+.cu-panel { padding: var(--space-3) var(--space-4) var(--space-4); }
+.cu-table .data-table { overflow-x: auto; }
+@media (min-width: 1100px) {
+  .cu-table .data-table { overflow: visible; }
+  .cu-table .sort-table > thead th { position: sticky; top: calc(var(--stick-top, 0px) + var(--cu-head-h, 0px)); z-index: 3; box-shadow: 0 1px 0 var(--border); }
+}
+/* While the mouse selects rows by dragging, no text gets selected and the cursor says so. */
+body.is-picking, body.is-picking * { user-select: none; cursor: cell !important; }
+.sort-table th:first-child, .sort-table td:first-child { padding-left: var(--space-4); }
+.sort-table th:last-child, .sort-table td:last-child { padding-right: var(--space-4); }
+.sort-table th, .sort-table td { padding: 0.6rem 0.7rem; }
+/* A row to tick: hover lifts it, a click anywhere on it ticks it, and a ticked row keeps an accent fill and a bar on
+   its left, so the choices stand out while you scroll. */
+.pick-row { cursor: pointer; }
+.pick-row > td { transition: background-color var(--dur-hover) var(--ease); }
+.data-table tbody tr.pick-row.is-picked > td { background: color-mix(in srgb, var(--panel), var(--accent) 12%); }
+.data-table tbody tr.pick-row.is-picked:hover > td { background: color-mix(in srgb, var(--panel), var(--accent) 18%); }
+.data-table tbody tr.pick-row.is-picked > td:first-child { box-shadow: inset 3px 0 0 var(--accent); }
+.pick-box { width: 1.15rem; height: 1.15rem; margin: 0.15rem 0 0; accent-color: var(--accent); cursor: pointer; }
+.pick__method { max-width: 100%; white-space: normal; text-align: left; }
+.cu-script { max-height: 28rem; overflow: auto; margin: 0; padding: var(--space-3); background: var(--bg); border: var(--border-w) solid var(--border); font-family: var(--font-mono); font-size: 0.7rem; white-space: pre; }
+.cu-rejected { margin: 0; padding-left: 1rem; }
+.cu-rejected:empty, #cu-msg:empty { display: none; }
+/* Your plan: stays at the bottom of the window while you choose, so its buttons are always one click away. */
+.plan-bar {
+  position: sticky; bottom: 0; z-index: 30; display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-5); align-items: center; justify-content: space-between;
+  padding: var(--space-3) var(--space-5); background: color-mix(in srgb, var(--panel-2) 94%, transparent); backdrop-filter: blur(6px);
+  border: var(--border-w) solid var(--border); border-top: 2px solid var(--accent); box-shadow: 0 -6px 18px rgb(0 0 0 / 0.25);
+}
+.plan-bar__info { display: grid; gap: 2px; min-width: 14rem; }
+.plan-bar__opts { display: flex; flex-wrap: wrap; gap: 0 var(--space-4); }
+.plan-bar__opts .check { min-height: 2rem; font-size: var(--text-sm); }
+.plan-bar__actions { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+@media (max-width: 760px) { .plan-bar { position: static; } }
+
+/* ---- What a folder is (rules/folders.json) and what is inside it (scripts/inspect.mjs) ---- */
+.about { display: grid; gap: 4px; justify-items: start; }
+.about__head { display: flex; flex-wrap: wrap; gap: 4px var(--space-2); align-items: center; }
+.about__owner { font-size: var(--text-sm); }
+.about__what, .about__remove, .about__src { margin: 0; line-height: 1.4; }
+.about__remove { font-size: var(--text-sm); }
+.about__label { font-weight: 800; color: var(--warn); }
+.inside { display: grid; gap: 3px; }
+.cand-tools { display: grid; gap: var(--space-2); padding: var(--space-3) var(--space-5) 0; }
+.cand-tools .tile__sub { margin: 0; }
+#candidates-host { padding: var(--space-3) var(--space-5) var(--space-5); }
+#candidates-host .data-table { overflow-x: auto; }
+
+/* ---- Hosted mode: the scan command, and where the page says it is hosted ---- */
+.mode-note { flex-basis: 100%; color: var(--info); }
+.kit-steps { margin: 0; padding-left: 1.2rem; display: grid; gap: var(--space-2); }
+.kit-command { display: flex; gap: var(--space-2); align-items: center; margin-top: var(--space-1); padding: var(--space-2); background: var(--bg); border: var(--border-w) solid var(--border); }
+.kit-command code { flex: 1; min-width: 0; overflow-wrap: anywhere; font-family: var(--font-mono); font-size: var(--text-sm); }
+.link-btn { all: unset; color: var(--link); text-decoration: underline; text-underline-offset: 2px; cursor: pointer; }
+.link-btn:hover { text-decoration-thickness: 2px; }
+.link-btn:focus-visible { outline: var(--focus-w) solid var(--accent); outline-offset: 2px; }
+
+/* Scan details: hardware, sources and services. */
+.details { display: grid; gap: var(--space-4); }
+.spec { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: var(--space-2) var(--space-4); margin: 0; }
+.spec > div { min-width: 0; }
+.spec dt { font-size: var(--text-xs); color: var(--muted); }
+.spec dd { margin: 0; overflow-wrap: anywhere; }
+.sources-table { width: 100%; border-collapse: collapse; }
+.sources-table th, .sources-table td { text-align: left; padding: var(--space-1) var(--space-2); border-bottom: var(--border-w) solid var(--border); vertical-align: top; }
+.table-wrap { overflow-x: auto; }
+.tile__sub-title { font-size: var(--text-md); margin: var(--space-4) 0 var(--space-1); }
+
+/* Footer and credits. */
+.footer__side { display: grid; gap: var(--space-2); justify-items: end; align-content: start; }
+.footer__note { margin: 0; }
+.credits { margin-top: var(--space-4); }
+.credits > .footer__list { margin-top: var(--space-2); }
+@media (max-width: 600px) { .footer__side { justify-items: start; } }
+
+/* ---- This scan: the hardware as cards, and the panels with the sources, services and startup items ---- */
+.spec-grid { display: grid; gap: var(--space-3); grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); }
+.spec-card--wide { grid-column: 1 / -1; }
+.spec-card .spec > div.spec__wide { grid-template-columns: 1fr; }
+.spec-card { padding: var(--space-3) var(--space-4); background: var(--bg-2); border: var(--border-w) solid var(--border); }
+.spec-card__title { margin: 0 0 var(--space-2); font-size: var(--text-xs); font-weight: 800; letter-spacing: 0.05em; text-transform: uppercase; color: var(--accent); }
+.spec-card .spec { grid-template-columns: 1fr; gap: 6px; }
+.spec-card .spec > div { display: grid; grid-template-columns: 7.5rem minmax(0, 1fr); gap: var(--space-2); }
+.vol { display: grid; gap: 3px; margin-bottom: 4px; }
+.vol__bar, .share { display: block; height: 5px; background: var(--panel-2); border: var(--border-w) solid var(--border); }
+.vol__bar > span, .share > span { display: block; height: 100%; background: color-mix(in srgb, var(--accent) 60%, transparent); }
+.share { margin-top: 4px; max-width: 8rem; }
+.details-panels { margin-top: var(--space-4); }
+.sub-panel { box-shadow: none; }
+.sub-panel .data-table { overflow-x: auto; }
+/* Install dates over two years old read as old at a glance. */
+.date--old { color: var(--warn); font-weight: 700; }
+
+/* Clean-up history: what is still to fix, and the Gone table under the folder list. */
+.notice { border-left: 3px solid var(--warn, currentColor); padding: var(--space-2, 8px) var(--space-3, 12px); margin-bottom: var(--space-3, 12px); background: color-mix(in srgb, var(--warn, #c90) 8%, transparent); }
+.advice-list { margin: 6px 0 0; padding-left: 18px; display: grid; gap: 4px; font-size: var(--text-sm, 0.9em); }
+#gone-host:empty, #history-host:empty { display: none; }
+
+/* Profiles: health checks (worst first) in columns that use the width, and one stacked bar per drive. */
+.health { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-2); grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); }
+.health__item { padding: var(--space-2) var(--space-3); background: var(--bg-2); border: var(--border-w) solid var(--border); border-left-width: 3px; }
+.health__item--bad { border-left-color: var(--bad); }
+.health__item--warn { border-left-color: var(--warn); }
+.health__item--good { border-left-color: var(--good); }
+.health__item--info { border-left-color: var(--info); }
+.health__head { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-2); }
+.health__text, .health__fix { margin: 4px 0 0; }
+.drives { display: grid; gap: var(--space-3); grid-template-columns: repeat(auto-fill, minmax(min(100%, 380px), 1fr)); margin-top: 4px; }
+.drive__head { display: flex; gap: var(--space-2); align-items: baseline; flex-wrap: wrap; }
+.stack-bar { display: flex; height: 12px; margin: 6px 0; background: var(--bg-3, var(--border)); overflow: hidden; }
+.stack-bar__seg { display: block; height: 100%; }
+.stack-bar__seg--programs, .dot--programs { background: var(--info); }
+.stack-bar__seg--caches, .dot--caches { background: var(--warn); }
+.stack-bar__seg--leftovers, .dot--leftovers { background: var(--bad); }
+.stack-bar__seg--check, .dot--check { background: var(--accent); }
+.stack-bar__seg--other, .dot--other { background: var(--muted); opacity: 0.55; }
+.stack-bar__seg--free, .dot--free { background: transparent; }
+.dot--free { outline: 1px solid var(--muted); }
+.drive__legend { display: flex; flex-wrap: wrap; gap: 4px var(--space-3); }
+.dot { display: inline-block; width: 8px; height: 8px; margin-right: 4px; vertical-align: baseline; }
+
+/* Drivers and BIOS: how to update (buttons and links), numbered BIOS steps. */
+.how { display: flex; flex-wrap: wrap; gap: 4px var(--space-2); align-items: center; }
+.how__text { margin: 4px 0 0; }
+.steps { margin: var(--space-2) 0; padding-left: 20px; display: grid; gap: 6px; }
