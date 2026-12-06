@@ -4,6 +4,7 @@
 //   or:  node server.mjs [--open]      then open http://localhost:8790
 // No dependencies beyond Node's built-in modules. Scanning needs Windows and PowerShell.
 import { createServer } from "node:http";
+import { shield } from "../../shared/node/guard.mjs";
 import { spawn } from "node:child_process";
 import { HOST, PORT, ROOT, SHARED, HOSTED, PUBLIC_URL, configProblem } from "./server/config.mjs";
 import { send, serveFile } from "./server/http.mjs";
@@ -42,6 +43,7 @@ if (problem) {
 }
 
 const server = createServer(async (req, res) => {
+  if (shield(req, res)) return;   // privacy headers, robots.txt, no scrapers, human-pace limit for anyone but this PC
   try {
     const url = new URL(req.url, "http://localhost");
     let path;
