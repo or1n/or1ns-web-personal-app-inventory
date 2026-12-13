@@ -2,7 +2,8 @@
 // run the script. Each list is a wide table that sorts by any column title, like the programs list. The choices come
 // from the same planner the server uses (js/core/cleanup.mjs), and leftover folders say what they are and what
 // removing them deletes (rules/folders.json, scripts/inspect.mjs).
-import { esc } from "/shared/js/kit.mjs";
+import { html, nothing, fresh } from "/shared/js/view.mjs";
+import { attrs } from "./parts.mjs";
 import { fmtBytes } from "../core/names.mjs";
 import { optionsFor, optionsForCandidate } from "../core/cleanup.mjs";
 import { pathHtml, activityPill, versionHtml, installDateHtml } from "./cells.mjs";
@@ -18,13 +19,13 @@ const VERDICT = { keep: ["badge--ok", "Keep"], optional: ["badge--info", "Option
 function systemAboutHtml(e) {
   const a = e.about || {};
   const [cls, label] = VERDICT[a.verdict] || VERDICT.check;
-  return `<p class="about__what"><span class="badge ${cls}">${label}</span> <span class="badge badge--muted">${esc(a.kindLabel || "")}</span> ${esc(a.what || "No description in the file or in Windows.")}</p>
-    ${a.ownerText ? `<p class="xs">${esc(a.ownerText)}</p>` : ""}
-    ${e.why ? `<p class="xs muted">${esc(e.why)}</p>` : ""}
-    ${a.off ? `<p class="xs"><strong>If turned off:</strong> ${esc(a.off)}</p>` : ""}
-    ${a.facts?.length ? `<p class="xs muted">${a.facts.map(esc).join(" · ")}</p>` : ""}
-    ${a.src ? `<p class="xs"><a href="${esc(a.src)}" target="_blank" rel="noopener">Source</a></p>` : ""}
-    ${a.known ? "" : `<p class="xs muted">Not in the database yet (rules/system-items.json): described from the scan${a.researched ? " and looked up online" : ""}.</p>`}`;
+  return html`<p class="about__what"><span class="badge ${cls}">${label}</span> <span class="badge badge--muted">${a.kindLabel || ""}</span> ${a.what || "No description in the file or in Windows."}</p>
+    ${a.ownerText ? html`<p class="xs">${a.ownerText}</p>` : ""}
+    ${e.why ? html`<p class="xs muted">${e.why}</p>` : ""}
+    ${a.off ? html`<p class="xs"><strong>If turned off:</strong> ${a.off}</p>` : ""}
+    ${a.facts?.length ? html`<p class="xs muted">${a.facts.join(" · ")}</p>` : ""}
+    ${a.src ? html`<p class="xs"><a href="${a.src}" target="_blank" rel="noopener">Source</a></p>` : ""}
+    ${a.known ? "" : html`<p class="xs muted">Not in the database yet (rules/system-items.json): described from the scan${a.researched ? " and looked up online" : ""}.</p>`}`;
 }
 
 const GB = 1024 ** 3;
@@ -152,10 +153,10 @@ export const LEFTOVER_FILTERS = [
 ];
 
 const pickId = (e) => `${e.action}:${e.key}`;
-const sizeCell = (e) => (e.sizeBytes != null ? `<span class="size-val">${esc(fmtBytes(e.sizeBytes))}</span>` : `<span class="muted" title="No size known.">—</span>`);
-const checkCell = (picks) => (e) => `<input type="checkbox" class="pick-box" data-pick-key="${esc(e.key)}" data-pick-action="${esc(e.action)}"${e.risky ? ' data-risky="1"' : ""}${picks.has(pickId(e)) ? " checked" : ""} aria-label="Choose ${esc(e.name)}">`;
-const methodCell = (e) => `<span class="badge ${e.risky ? "badge--warn" : "badge--muted"} pick__method" title="${esc(e.note)}">${esc(e.note)}</span>`;
-const nameCell = (e) => `<strong>${esc(e.name)}</strong>${e.variant ? ` <span class="xs muted">(${esc(e.variant)})</span>` : ""}${e.group ? `<div class="xs muted">${esc(e.group)}</div>` : ""}`;
+const sizeCell = (e) => (e.sizeBytes != null ? html`<span class="size-val">${fmtBytes(e.sizeBytes)}</span>` : html`<span class="muted" title="No size known.">—</span>`);
+const checkCell = (picks) => (e) => html`<input type="checkbox" class="pick-box" data-pick-key="${e.key}" data-pick-action="${e.action}" data-risky=${e.risky ? "1" : nothing} ?checked=${picks.has(pickId(e))} aria-label="Choose ${e.name}">`;
+const methodCell = (e) => html`<span class="badge ${e.risky ? "badge--warn" : "badge--muted"} pick__method" title="${e.note}">${e.note}</span>`;
+const nameCell = (e) => html`<strong>${e.name}</strong>${e.variant ? html` <span class="xs muted">(${e.variant})</span>` : ""}${e.group ? html`<div class="xs muted">${e.group}</div>` : ""}`;
 const sizeSort = (e) => e.sizeBytes ?? -1;
 const nameSort = (e) => e.name;
 
@@ -163,25 +164,25 @@ const COLUMNS = {
   updates: (picks) => [
     { key: "pick", label: "", width: "3%", cell: checkCell(picks) },
     { key: "name", label: "Program", width: "27%", sort: nameSort, tip: "The program and its group.", cell: nameCell },
-    { key: "version", label: "Installed → latest", width: "20%", sort: (e) => e.latest, tip: "The version on this PC and the newest one.", cell: (e) => `<span class="ver-num">${versionHtml(e.version || "?")}</span> → <span class="ver-num is-new">${versionHtml(e.latest)}</span>` },
+    { key: "version", label: "Installed → latest", width: "20%", sort: (e) => e.latest, tip: "The version on this PC and the newest one.", cell: (e) => html`<span class="ver-num">${versionHtml(e.version || "?")}</span> → <span class="ver-num is-new">${versionHtml(e.latest)}</span>` },
     { key: "size", label: "Size", width: "10%", sort: sizeSort, tip: "How much space it takes now.", cell: sizeCell },
     { key: "installedOn", label: "Installed on", width: "10%", sort: (e) => e.installedOn || "", tip: "When it was installed, or when its folder was made. Sorts oldest first.", cell: installDateHtml },
-    { key: "method", label: "How", width: "30%", sort: (e) => e.note, tip: "How the update runs.", cell: (e) => `${methodCell(e)}<div class="xs muted">Runs as you, in a visible PowerShell window; winget asks for administrator rights only when the installer needs them.</div>` },
+    { key: "method", label: "How", width: "30%", sort: (e) => e.note, tip: "How the update runs.", cell: (e) => html`${methodCell(e)}<div class="xs muted">Runs as you, in a visible PowerShell window; winget asks for administrator rights only when the installer needs them.</div>` },
   ],
   uninstall: (picks) => [
     { key: "pick", label: "", width: "3%", cell: checkCell(picks) },
     { key: "name", label: "Program", width: "19%", sort: nameSort, tip: "The program and its group.", cell: nameCell },
-    { key: "category", label: "Category", width: "10%", sort: (e) => e.category, tip: "What kind of program it is.", cell: (e) => `${esc(e.category || "—")}${e.older ? `<div><span class="badge badge--warn" title="${esc(e.why)}">Older release</span></div>` : ""}${e.twice ? `<div><span class="badge badge--warn">Installed twice</span></div>` : ""}` },
-    { key: "version", label: "Version", width: "8%", sort: (e) => e.version, tip: "The version on this PC.", cell: (e) => (e.version ? `<span class="ver-num">${versionHtml(e.version)}</span>` : `<span class="muted">—</span>`) },
-    { key: "size", label: "Size and activity", width: "12%", sort: sizeSort, tip: "How much space it takes, and whether it looks in use or left over.", cell: (e) => `<div class="size-act">${sizeCell(e)}${activityPill(e.activity, null, e.activityWhy)}</div>` },
+    { key: "category", label: "Category", width: "10%", sort: (e) => e.category, tip: "What kind of program it is.", cell: (e) => html`${(e.category || "—")}${e.older ? html`<div><span class="badge badge--warn" title="${e.why}">Older release</span></div>` : ""}${e.twice ? html`<div><span class="badge badge--warn">Installed twice</span></div>` : ""}` },
+    { key: "version", label: "Version", width: "8%", sort: (e) => e.version, tip: "The version on this PC.", cell: (e) => (e.version ? html`<span class="ver-num">${versionHtml(e.version)}</span>` : html`<span class="muted">—</span>`) },
+    { key: "size", label: "Size and activity", width: "12%", sort: sizeSort, tip: "How much space it takes, and whether it looks in use or left over.", cell: (e) => html`<div class="size-act">${sizeCell(e)}${activityPill(e.activity, null, e.activityWhy)}</div>` },
     { key: "method", label: "How it is removed", width: "20%", sort: (e) => e.method, tip: "The best uninstall method for this program.", cell: methodCell },
     { key: "installedOn", label: "Installed on", width: "9%", sort: (e) => e.installedOn || "", tip: "When it was installed, or when its folder was made. Sorts oldest first.", cell: installDateHtml },
-    { key: "location", label: "Location", width: "19%", sort: (e) => e.location, tip: "The program's folder.", cell: (e) => (e.location ? pathHtml(e.location) : `<span class="muted xs">Not recorded</span>`) },
+    { key: "location", label: "Location", width: "19%", sort: (e) => e.location, tip: "The program's folder.", cell: (e) => (e.location ? pathHtml(e.location) : html`<span class="muted xs">Not recorded</span>`) },
   ],
   leftovers: (picks) => [
     { key: "pick", label: "", width: "3%", cell: checkCell(picks) },
-    { key: "name", label: "Folder or entry", width: "15%", sort: nameSort, tip: "The folder's name and where it is (AppData, ProgramData, Program Files).", cell: (e) => `<strong>${esc(e.name)}</strong><div class="xs muted">${esc(e.group || "")}</div>` },
-    { key: "advice", label: "What it is, and what removing it deletes", width: "34%", sort: (e) => adviceRank(e), tip: "From the folder database (rules/folders.json), with its source. Sorted: safe to remove first.", cell: (e) => (e.kind === "orphan-key" && !e.about ? `<p class="about__what">${esc(e.why)}</p>` : aboutHtml(e)) },
+    { key: "name", label: "Folder or entry", width: "15%", sort: nameSort, tip: "The folder's name and where it is (AppData, ProgramData, Program Files).", cell: (e) => html`<strong>${e.name}</strong><div class="xs muted">${e.group || ""}</div>` },
+    { key: "advice", label: "What it is, and what removing it deletes", width: "34%", sort: (e) => adviceRank(e), tip: "From the folder database (rules/folders.json), with its source. Sorted: safe to remove first.", cell: (e) => (e.kind === "orphan-key" && !e.about ? html`<p class="about__what">${e.why}</p>` : aboutHtml(e)) },
     { key: "installedOn", label: "Made on", width: "9%", sort: (e) => e.installedOn || "", tip: "When the folder was made. Sorts oldest first.", cell: installDateHtml },
     { key: "inside", label: "Inside", width: "16%", sort: (e) => e.inside?.newest || "", tip: "What the folder holds now, and when anything in it last changed. Sorted by that date.", cell: insideHtml },
     { key: "size", label: "Size", width: "8%", sort: sizeSort, tip: "How much space it takes.", cell: sizeCell },
@@ -189,22 +190,22 @@ const COLUMNS = {
   ],
   system: (picks) => [
     { key: "pick", label: "", width: "3%", cell: checkCell(picks) },
-    { key: "name", label: "Driver or service", width: "17%", sort: nameSort, tip: "The device or service, its kind and its maker.", cell: (e) => `<strong>${esc(e.name)}</strong><div class="xs muted">${esc(e.group)}</div>${e.unused ? `<div><span class="badge badge--warn">Not needed?</span></div>` : e.status === "update" ? `<div><span class="badge badge--info">Newer version</span></div>` : ""}` },
+    { key: "name", label: "Driver or service", width: "17%", sort: nameSort, tip: "The device or service, its kind and its maker.", cell: (e) => html`<strong>${e.name}</strong><div class="xs muted">${e.group}</div>${e.unused ? html`<div><span class="badge badge--warn">Not needed?</span></div>` : e.status === "update" ? html`<div><span class="badge badge--info">Newer version</span></div>` : ""}` },
     { key: "about", label: "What it is, and what removing it changes", width: "32%", sort: (e) => ["leftover", "optional", "check", "keep"].indexOf(e.about?.verdict), tip: "From the database (rules/system-items.json), Windows' description and the file itself. Sorted: not needed first.", cell: systemAboutHtml },
-    { key: "version", label: "Version", width: "9%", sort: (e) => e.version, tip: "Installed, and the newest known (Update Catalog, vendor, or the program it comes with).", cell: (e) => `<span class="mono xs">${esc(e.version || "—")}</span>${e.latest ? `<div class="xs">newest ${esc(e.latest)}</div>` : ""}` },
-    { key: "size", label: "Size", width: "8%", sort: sizeSort, tip: "The driver package in the driver store, or the service's folder.", cell: (e) => `${sizeCell(e)}${e.sizeNote ? `<div class="xs muted">${esc(e.sizeNote)}</div>` : ""}` },
+    { key: "version", label: "Version", width: "9%", sort: (e) => e.version, tip: "Installed, and the newest known (Update Catalog, vendor, or the program it comes with).", cell: (e) => html`<span class="mono xs">${e.version || "—"}</span>${e.latest ? html`<div class="xs">newest ${e.latest}</div>` : ""}` },
+    { key: "size", label: "Size", width: "8%", sort: sizeSort, tip: "The driver package in the driver store, or the service's folder.", cell: (e) => html`${sizeCell(e)}${e.sizeNote ? html`<div class="xs muted">${e.sizeNote}</div>` : ""}` },
     { key: "method", label: "What it does", width: "11%", sort: (e) => e.action, tip: "What the script does for this row.", cell: methodCell },
     { key: "installedOn", label: "Date", width: "7%", sort: (e) => e.installedOn || "", tip: "The driver's date, or when the service's program file was put on this PC.", cell: installDateHtml },
-    { key: "location", label: "Files", width: "13%", sort: (e) => e.location, tip: "The driver package's folder (or oemNN.inf) and its .sys file, or the service's program file.", cell: (e) => `${pathHtml(e.location || "")}${e.file ? `<div class="xs">${pathHtml(e.file)}</div>` : ""}` },
+    { key: "location", label: "Files", width: "13%", sort: (e) => e.location, tip: "The driver package's folder (or oemNN.inf) and its .sys file, or the service's program file.", cell: (e) => html`${pathHtml(e.location || "")}${e.file ? html`<div class="xs">${pathHtml(e.file)}</div>` : ""}` },
   ],
   twins: (picks) => [
-    { key: "pick", label: "", width: "3%", cell: (e) => (e.action === "keep" ? `<span class="muted" title="${esc(e.verdict === "keep" ? "The copy to keep." : "No uninstall method found for this copy.")}">—</span>` : checkCell(picks)(e)) },
-    { key: "name", label: "Program and copy", width: "17%", sort: (e) => `${e.name} ${String(e.order).padStart(4, "0")}`, tip: "The program, and which copy of it this row is.", cell: (e) => `<strong>${esc(e.copyName)}</strong><div class="xs muted">${esc(e.name)} · copy ${esc(e.group)}</div><div><span class="badge ${e.verdict === "keep" ? "badge--ok" : e.verdict === "maybe" ? "badge--info" : "badge--warn"}">${e.verdict === "keep" ? "Keep" : e.verdict === "maybe" ? "Check first" : "Remove"}</span></div>` },
-    { key: "version", label: "Version", width: "8%", sort: (e) => e.version, tip: "The version of this copy.", cell: (e) => (e.version ? `<span class="ver-num">${versionHtml(e.version)}</span>` : `<span class="muted">—</span>`) },
-    { key: "kind", label: "Kind and use", width: "17%", sort: (e) => e.kindLabel, tip: "Store, per user or for everyone; and what uses this copy (Start menu, startup, services).", cell: (e) => `${esc(e.kindLabel)}<div class="xs" title="${esc(e.links.join("\n"))}">${e.links.length ? `${esc(e.links.slice(0, 3).join("; "))}${e.links.length > 3 ? ` <span class="muted">+${e.links.length - 3} more</span>` : ""}` : `<span class="muted">Nothing links to it</span>`}</div>${e.reasons.length ? `<div class="xs muted">${esc(e.reasons.map((r) => (r.length > 90 ? `${r.slice(0, 90)}…` : r)).join(", "))}</div>` : ""}` },
-    { key: "data", label: "Your data, and the safe order", width: "30%", tip: "Where your data lives and how to get to one copy without losing anything (rules/twins.json).", cell: (e) => `<p class="xs">${esc(e.why)}</p><p class="xs"><strong>Data:</strong> ${esc(e.data)}${e.userFiles ? ` <span class="badge badge--warn">${e.userFiles} of your files in this copy</span>` : ""}</p><p class="xs"><strong>Order:</strong> ${esc(e.merge)}${e.src ? ` <a href="${esc(e.src)}" target="_blank" rel="noopener">source</a>` : ""}</p>${e.first && e.extra ? `<button type="button" class="btn btn--sm" data-twin-merge="${esc(e.name)}" title="Walks you through the safe order, then adds the uninstall of the other copies to the plan.">Keep this copy, remove the other${e.extra > 1 ? "s" : ""}</button>` : ""}` },
+    { key: "pick", label: "", width: "3%", cell: (e) => (e.action === "keep" ? html`<span class="muted" title="${e.verdict === "keep" ? "The copy to keep." : "No uninstall method found for this copy."}">—</span>` : checkCell(picks)(e)) },
+    { key: "name", label: "Program and copy", width: "17%", sort: (e) => `${e.name} ${String(e.order).padStart(4, "0")}`, tip: "The program, and which copy of it this row is.", cell: (e) => html`<strong>${e.copyName}</strong><div class="xs muted">${e.name} · copy ${e.group}</div><div><span class="badge ${e.verdict === "keep" ? "badge--ok" : e.verdict === "maybe" ? "badge--info" : "badge--warn"}">${e.verdict === "keep" ? "Keep" : e.verdict === "maybe" ? "Check first" : "Remove"}</span></div>` },
+    { key: "version", label: "Version", width: "8%", sort: (e) => e.version, tip: "The version of this copy.", cell: (e) => (e.version ? html`<span class="ver-num">${versionHtml(e.version)}</span>` : html`<span class="muted">—</span>`) },
+    { key: "kind", label: "Kind and use", width: "17%", sort: (e) => e.kindLabel, tip: "Store, per user or for everyone; and what uses this copy (Start menu, startup, services).", cell: (e) => html`${e.kindLabel}<div class="xs" title="${e.links.join("\n")}">${e.links.length ? html`${(e.links.slice(0, 3).join("; "))}${e.links.length > 3 ? html` <span class="muted">+${e.links.length - 3} more</span>` : ""}` : html`<span class="muted">Nothing links to it</span>`}</div>${e.reasons.length ? html`<div class="xs muted">${e.reasons.map((r) => (r.length > 90 ? `${r.slice(0, 90)}…` : r)).join(", ")}</div>` : ""}` },
+    { key: "data", label: "Your data, and the safe order", width: "30%", tip: "Where your data lives and how to get to one copy without losing anything (rules/twins.json).", cell: (e) => html`<p class="xs">${e.why}</p><p class="xs"><strong>Data:</strong> ${e.data}${e.userFiles ? html` <span class="badge badge--warn">${e.userFiles} of your files in this copy</span>` : ""}</p><p class="xs"><strong>Order:</strong> ${e.merge}${e.src ? html` <a href="${e.src}" target="_blank" rel="noopener">source</a>` : ""}</p>${e.first && e.extra ? html`<button type="button" class="btn btn--sm" data-twin-merge="${e.name}" title="Walks you through the safe order, then adds the uninstall of the other copies to the plan.">Keep this copy, remove the other${e.extra > 1 ? "s" : ""}</button>` : ""}` },
     { key: "size", label: "Size", width: "8%", sort: sizeSort, tip: "How much space this copy takes.", cell: sizeCell },
-    { key: "location", label: "Location", width: "17%", sort: (e) => e.location, tip: "This copy's folder.", cell: (e) => (e.location ? pathHtml(e.location) : `<span class="muted xs">Not recorded</span>`) },
+    { key: "location", label: "Location", width: "17%", sort: (e) => e.location, tip: "This copy's folder.", cell: (e) => (e.location ? pathHtml(e.location) : html`<span class="muted xs">Not recorded</span>`) },
   ],
 };
 
@@ -235,7 +236,7 @@ const FILTER_NOUN = {
   leftovers: { all: ["leftover", "leftovers"], leftover: ["safe-to-remove item", "safe-to-remove items"], cache: ["cache", "caches"], check: ["check-first item", "check-first items"], entries: ["uninstall entry", "uninstall entries"], unknown: ["undescribed item", "undescribed items"] },
 };
 
-const segHtml = (attr, items, value) => `<div class="seg" role="group" aria-label="Show">${items.map(([v, label, tip, n]) => `<button type="button" class="seg__btn${n === 0 ? " is-empty" : ""}" ${attr}="${v}" aria-pressed="${(value || "all") === v}" title="${esc(tip)}">${esc(label)}${n != null ? ` <span class="seg__count">${n}</span>` : ""}</button>`).join("")}</div>`;
+const segHtml = (attr, items, value) => html`<div class="seg" role="group" aria-label="Show">${items.map(([v, label, tip, n]) => html`<button type="button" class="seg__btn${n === 0 ? " is-empty" : ""}" ${attrs({ [attr]: v })} aria-pressed="${(value || "all") === v}" title="${tip}">${label}${n != null ? html` <span class="seg__count">${n}</span>` : ""}</button>`)}</div>`;
 
 /**
  * The whole window: three tabs (Update, Uninstall, Remove leftovers), a toolbar that stays under the page's header
@@ -243,7 +244,7 @@ const segHtml = (attr, items, value) => `<div class="seg" role="group" aria-labe
  * ui: { tab, q, filter, lq, lfilter, sort: { updates, uninstall, leftovers } }.
  */
 export function renderCleanup(host, current, picks, ui) {
-  if (!current) { host.innerHTML = `<p class="empty">Scan this PC or open a profile first.</p>`; return { updates: [], uninstall: [], leftovers: [], system: [], twins: [] }; }
+  if (!current) { fresh(html`<p class="empty">Scan this PC or open a profile first.</p>`, host); return { updates: [], uninstall: [], leftovers: [], system: [], twins: [] }; }
   const lists = cleanupLists(current);
   const q = (ui.q || "").toLowerCase();
   const shownUninstall = lists.uninstall.filter((e) =>
@@ -260,21 +261,21 @@ export function renderCleanup(host, current, picks, ui) {
 
   const tabs = Object.entries(TABS).map(([id, t]) => {
     const chosen = chosenIn(lists[id]).length;
-    return `<button type="button" class="tab cu-tab" role="tab" id="cu-tab-${id}" data-cu-tab="${id}" aria-selected="${id === tab}" aria-controls="cu-panel" tabindex="${id === tab ? 0 : -1}"
-      title="${esc(t.help)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${t.icon}"/></svg><span>${esc(t.label)}</span>
-      <span class="seg__count" title="${lists[id].length} in this list">${lists[id].length}</span>${chosen ? `<span class="cu-tab__chosen" title="${chosen} chosen in this list">${chosen} chosen</span>` : ""}</button>`;
-  }).join("");
+    return html`<button type="button" class="tab cu-tab" role="tab" id="cu-tab-${id}" data-cu-tab="${id}" aria-selected="${id === tab}" aria-controls="cu-panel" tabindex="${id === tab ? 0 : -1}"
+      title="${t.help}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${t.icon}"/></svg><span>${t.label}</span>
+      <span class="seg__count" title="${lists[id].length} in this list">${lists[id].length}</span>${chosen ? html`<span class="cu-tab__chosen" title="${chosen} chosen in this list">${chosen} chosen</span>` : ""}</button>`;
+  });
 
   // Search and filters for the lists that have them.
   let tools = "";
   if (tab === "uninstall") {
-    tools = `<label class="field search"><span class="field__label">Search the programs</span>
-        <input id="cu-q" class="input" type="search" value="${esc(ui.q || "")}" placeholder="Name, group, publisher or folder" autocomplete="off"></label>
+    tools = html`<label class="field search"><span class="field__label">Search the programs</span>
+        <input id="cu-q" class="input" type="search" value="${ui.q || ""}" placeholder="Name, group, publisher or folder" autocomplete="off"></label>
       ${segHtml("data-cu-filter", UNINSTALL_FILTERS.map(([v, l, t]) => [v, l, t, lists.uninstall.filter((e) => (v === "older" ? e.older : v === "remnant" ? e.remnant : v === "twice" ? e.twice : v === "steam" ? e.method === "steam" : v === "large" ? (e.sizeBytes || 0) > GB : true)).length]), ui.filter)}`;
   } else if (tab === "leftovers") {
     const counts = Object.fromEntries(LEFTOVER_FILTERS.map(([v]) => [v, lists.leftovers.filter((e) => matchesLeftover(e, v)).length]));
-    tools = `<label class="field search"><span class="field__label">Search the leftovers</span>
-        <input id="cu-lq" class="input" type="search" value="${esc(ui.lq || "")}" placeholder="Folder, program or game, for example Larian" autocomplete="off"></label>
+    tools = html`<label class="field search"><span class="field__label">Search the leftovers</span>
+        <input id="cu-lq" class="input" type="search" value="${ui.lq || ""}" placeholder="Folder, program or game, for example Larian" autocomplete="off"></label>
       ${segHtml("data-cu-lfilter", LEFTOVER_FILTERS.map(([v, l, t]) => [v, l, t, counts[v]]), ui.lfilter)}`;
   }
 
@@ -285,33 +286,33 @@ export function renderCleanup(host, current, picks, ui) {
   const unpicked = rows.filter((e) => !picks.has(pickId(e))).length;
   const chosen = chosenIn(items);
   const chosenBytes = chosen.reduce((t, e) => t + (e.sizeBytes || 0), 0);
-  const select = `<div class="cu-select">
-      <button type="button" class="btn btn--ghost cu-select__all" data-pick-all="${tab}" ${rows.length && unpicked ? "" : 'aria-disabled="true"'}
-        title="${esc(rows.length ? (unpicked ? `Select every one of the ${rows.length} ${rows.length === 1 ? noun[0] : noun[1]} in this list as it is shown now.` : "Everything shown is selected already.") : "Nothing is shown.")}">
-        <span class="cu-select__box is-on" aria-hidden="true"></span>Select all ${rows.length} ${esc(rows.length === 1 ? noun[0] : noun[1])}</button>
-      <button type="button" class="btn btn--ghost" data-pick-none="${tab}" ${chosen.length ? "" : 'aria-disabled="true"'}
-        title="${esc(chosen.length ? "Clear every choice in this list, also those the search or filter hides." : "Nothing is selected in this list.")}">
+  const select = html`<div class="cu-select">
+      <button type="button" class="btn btn--ghost cu-select__all" data-pick-all="${tab}" aria-disabled=${rows.length && unpicked ? nothing : "true"}
+        title="${rows.length ? (unpicked ? `Select every one of the ${rows.length} ${rows.length === 1 ? noun[0] : noun[1]} in this list as it is shown now.` : "Everything shown is selected already.") : "Nothing is shown."}">
+        <span class="cu-select__box is-on" aria-hidden="true"></span>Select all ${rows.length} ${rows.length === 1 ? noun[0] : noun[1]}</button>
+      <button type="button" class="btn btn--ghost" data-pick-none="${tab}" aria-disabled=${chosen.length ? nothing : "true"}
+        title="${chosen.length ? "Clear every choice in this list, also those the search or filter hides." : "Nothing is selected in this list."}">
         <span class="cu-select__box" aria-hidden="true"></span>Select none</button>
-      <span class="cu-chosen" aria-live="polite">${chosen.length ? `${chosen.length} selected${chosenBytes ? ` · ${esc(fmtBytes(chosenBytes))}` : ""}` : "Nothing selected"}</span>
+      <span class="cu-chosen" aria-live="polite">${chosen.length ? `${chosen.length} selected${chosenBytes ? ` · ${(fmtBytes(chosenBytes))}` : ""}` : "Nothing selected"}</span>
     </div>`;
 
   const table = sortableTable({
     id: tab, columns: COLUMNS[tab](picks), rows, sort: ui.sort?.[tab] || null, caption: TABS[tab].title,
-    rowAttrs: (e) => `class="pick-row${picks.has(pickId(e)) ? " is-picked" : ""}" data-row-pick="${esc(pickId(e))}"`,
+    rowAttrs: (e) => ({ class: `pick-row${picks.has(pickId(e)) ? " is-picked" : ""}`, "data-row-pick": pickId(e) }),
     empty: items.length ? "Nothing matches the search or filter." : "Nothing here.", minWidth: tab === "updates" ? 760 : 1000,
   });
   const windowsParts = current.apps.filter((a) => a.activity === "system" || (a.builtIn && a.critical)).length;
-  const extraHelp = tab === "uninstall" ? ` ${windowsParts} Windows parts are not listed: remove those in Settings &gt; Apps.` : tab === "leftovers" ? " Folders the database marks as Windows' or in use are not listed." : "";
+  const extraHelp = tab === "uninstall" ? ` ${windowsParts} Windows parts are not listed: remove those in Settings > Apps.` : tab === "leftovers" ? " Folders the database marks as Windows' or in use are not listed." : "";
 
-  host.innerHTML = `
+  fresh(html`
     <div class="cu-head" id="cu-head">
       <div class="tabs cu-tabs" role="tablist" aria-label="Clean up and update">${tabs}</div>
       <div class="cu-toolbar">${tools}${select}</div>
     </div>
-    <p class="cu-help xs muted">${esc(TABS[tab].help)}${extraHelp} <span class="cu-tip">Tip: click a row to select it, Shift+click to select everything between, or drag over rows to select several.</span></p>
+    <p class="cu-help xs muted">${TABS[tab].help}${extraHelp} <span class="cu-tip">Tip: click a row to select it, Shift+click to select everything between, or drag over rows to select several.</span></p>
     <section class="tile-surface cu-panel" id="cu-panel" role="tabpanel" aria-labelledby="cu-tab-${tab}">
       <div class="cu-table" data-list="${tab}">${table}</div>
-    </section>`;
+    </section>`, host);
   return { ...lists, uninstall: shownUninstall, leftovers: shownLeft, system: lists.system, twins: lists.twins, tab };
 }
 

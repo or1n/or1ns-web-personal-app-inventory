@@ -1,6 +1,7 @@
 // Filters: search, status and activity as one-click segments with counts, and toggles for the flags.
 // Every control applies at once; nothing is hidden behind a dropdown.
 import { $ } from "./dom.mjs";
+import { html } from "/shared/js/view.mjs";
 
 // [value, label, tooltip]. The tooltip says in a few words what the button shows.
 export const STATUS_SEGMENTS = [
@@ -95,15 +96,15 @@ export const activeFilterCount = (f) => [f.q, f.status, f.activity, ...TOGGLES.m
 
 /** Segmented control for one group, drawn once; the counts are filled by updateCounts. */
 export function segmentHtml(name, label, items) {
-  const buttons = items.map(([value, text, tip]) => `
+  const buttons = items.map(([value, text, tip]) => html`
     <button type="button" class="seg__btn" data-value="${value}" aria-pressed="${value === "" ? "true" : "false"}" title="${tip}">
       ${text} <span class="seg__count" data-count="${name}:${value}">0</span>
-    </button>`).join("");
-  return `<div class="filter-group"><span class="filter-label" id="lbl-${name}">${label}</span>
+    </button>`);
+  return html`<div class="filter-group"><span class="filter-label" id="lbl-${name}">${label}</span>
     <div class="seg seg--wide" role="group" aria-labelledby="lbl-${name}" data-seg="${name}">${buttons}</div></div>`;
 }
 
 export function toggleHtml() {
-  return TOGGLES.map(([key, label, tip]) => `
-    <button type="button" class="chip-toggle" data-toggle="${key}" aria-pressed="false" title="${tip} Click again to show all.">${label} <span class="seg__count" data-count="${key}">0</span></button>`).join("");
+  return TOGGLES.map(([key, label, tip]) => html`
+    <button type="button" class="chip-toggle" data-toggle="${key}" aria-pressed="false" title="${tip} Click again to show all.">${label} <span class="seg__count" data-count="${key}">0</span></button>`);
 }
