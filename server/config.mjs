@@ -8,7 +8,7 @@
 //     script you run on it (it uploads its scan with a one-time code); updates and clean-ups are scripts you download
 //     and run on the PC, which report their results back.
 // Settings (environment variables):
-//   PORT             port to listen on (default 8790)
+//   PORT             port when run alone for testing (default 8781; normally it runs inside the Personal suite on 8780)
 //   APP_HOST         address to bind (default 127.0.0.1; behind a reverse proxy keep 127.0.0.1)
 //   APP_PUBLIC_URL   the address people use, for example https://inventory.example.com (turns hosted mode on)
 //   APP_ACCESS_KEY   the key the page asks for in hosted mode (at least 16 characters)
@@ -22,7 +22,7 @@ export const PROFILES = join(DATA, "profiles");
 export const SCANS = join(DATA, "scans");
 export const COLLECTOR = join(ROOT, "collector", "Collect-Inventory.ps1");
 export const SHARED = resolve(ROOT, "..", "..", "shared");
-export const PORT = Number(process.env.PORT) || 8790;
+export const PORT = Number(process.env.SUITE_PORT || process.env.PORT) || 8781;   // inside the Personal suite: its port (8780)
 export const HOST = process.env.APP_HOST || "127.0.0.1";
 export const BODY_LIMIT = 20 * 1024 * 1024;
 export const SCAN_TIMEOUT_MS = 20 * 60 * 1000;
