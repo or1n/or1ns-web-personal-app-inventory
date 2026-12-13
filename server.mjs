@@ -15,7 +15,7 @@ import { log, LOG_DIR } from "./server/log.mjs";
 // Only these files and folders are served as static files. Profiles, scans, scripts and server code never are.
 const PUBLIC = /^(index\.html|css\/[\w.-]+\.css|js\/[\w./-]+\.mjs|rules\/[\w.-]+\.json)$/;
 const SHARED_PUBLIC = /^(design\/[\w.-]+\.css|js\/[\w./-]+\.mjs|vendor\/lit-html\/[\w/-]+\.js)$/;
-const PAGE = HOSTED ? PUBLIC_URL : `http://localhost:${PORT}`;
+const PAGE = HOSTED ? PUBLIC_URL : `http://${HOST}:${PORT}/`;   // the bind address from server/config.mjs
 // Calls the page makes on its own every few seconds; only their failures are logged.
 const QUIET = new Set(["/api/health", "/api/progress"]);
 // Exit codes the launcher reads: 0 = stopped on purpose, 1 = crashed (restart), 3 = another server already runs.
