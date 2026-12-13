@@ -14,8 +14,13 @@ nodeModule.registerHooks({
   },
 });
 
-const { pathHtml, versionHtml, sizeActivitySummary, activityPill } = await import("../js/ui/cells.mjs");
-const { toggleHtml } = await import("/shared/js/tree-table.mjs");
+const cells = await import("../js/ui/cells.mjs");
+const tree = await import("/shared/js/tree-table.mjs");
+// the helpers return lit templates: flat() writes one out as the markup it stands for (values as they are)
+const esc = (x) => String(x).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+const flat = (v) => Array.isArray(v) ? v.map(flat).join("") : v && v.strings ? v.strings.reduce((out, x, k) => { if (k >= v.values.length) return out + x; const val = flat(v.values[k]); return out + x + (/=$/.test(x) ? `"${val}"` : val); }, "") : typeof v === "symbol" || v == null || v === false ? "" : esc(v);
+const wrap = (fn) => (...a) => flat(fn(...a));
+const pathHtml = wrap(cells.pathHtml), versionHtml = wrap(cells.versionHtml), sizeActivitySummary = wrap(cells.sizeActivitySummary), activityPill = wrap(cells.activityPill), toggleHtml = wrap(tree.toggleView);
 
 const text = (html) => html.replace(/<[^>]+>/g, "").replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&#39;/g, "'");
 const segments = (html) => [...html.matchAll(/<span class="loc-seg">(.*?)<\/span>/g)].map((m) => text(m[1]));

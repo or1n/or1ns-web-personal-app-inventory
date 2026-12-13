@@ -4,6 +4,7 @@
 // Every action shows that it is working (the button is busy; long jobs appear in the progress panel under the
 // header) and ends with a message that says what happened (shared/js/feedback.mjs).
 import { ask } from "/shared/js/dialog.mjs";
+import { html } from "/shared/js/view.mjs";
 import { busy, withBusy } from "/shared/js/feedback.mjs";
 import { exportRows, toCsv, toJson, reportHtml } from "../export.mjs";
 import { download, notify, setStatus, localStamp } from "./dom.mjs";
@@ -125,7 +126,7 @@ export async function scanKit(ctx) {
   ctx.jobsChanged();
   await ask({
     title: "Run this on the PC to scan", ok: "Done", cancel: "Close",
-    html: `<ol class="kit-steps">
+    html: html`<ol class="kit-steps">
       <li>On the PC, open <strong>PowerShell</strong> (Start menu, type PowerShell, Enter). No administrator rights needed.</li>
       <li>Paste this command and press Enter:
         <div class="kit-command"><code>${escHtml(kit.command)}</code>
@@ -164,12 +165,12 @@ export function exportShown(ctx, kind) {
   const stamp = localStamp();
   const base = `app-inventory-${(meta.profile || "profile").toLowerCase().replace(/[^a-z0-9]+/g, "-")}-${stamp}`;
   if (kind === "print") {
-    const w = window.open("", "_blank");
-    if (!w) return notify("The browser blocked the print window. Allow pop-ups for this page, then try again.", "bad");
-    w.document.write(reportHtml(rows, meta));
-    w.document.close();
-    w.focus();
-    setTimeout(() => w.print(), 300);
+    // the report is its own page (a file in memory), so nothing is written into a window as markup
+    const url = URL.createObjectURL(new Blob([reportHtml(rows, meta)], { type: "text/html" }));
+    const w = window.open(url, "_blank");
+    if (!w) { URL.revokeObjectURL(url); return notify("The browser blocked the print window. Allow pop-ups for this page, then try again.", "bad"); }
+    w.addEventListener("load", () => { w.focus(); setTimeout(() => w.print(), 300); });
+    setTimeout(() => URL.revokeObjectURL(url), 120000);
     notify(`Opened ${rows.length} program(s) for printing. Choose Save as PDF in the print dialog for a PDF.`, "info");
     return;
   }

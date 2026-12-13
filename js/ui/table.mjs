@@ -1,7 +1,9 @@
 // A plain sortable table for lists that are not grouped (the clean-up lists, the unclaimed folders).
 // Column titles are buttons (keyboard works), the sorted column shows its direction, and every title has a tooltip.
 // columns: [{ key, label, width?, cls?, tip?, sort?: (row) => value, cell: (row) => html }]
-import { esc, sortRows } from "/shared/js/kit.mjs";
+import { sortRows } from "/shared/js/kit.mjs";
+import { html, nothing } from "/shared/js/view.mjs";
+import { attrs } from "./parts.mjs";
 
 /** Sorts rows by the column key and direction in sort ({ key, dir }); unknown keys keep the order. */
 export function sortBy(rows, columns, sort) {
@@ -10,21 +12,21 @@ export function sortBy(rows, columns, sort) {
 }
 
 /**
- * The table's HTML. id names the table for the sort clicks (data-table-sort="id"); rowAttrs(row) adds attributes to
+ * The table's HTML. id names the table for the sort clicks (data-table-sort="id"); rowAttrs(row) gives an object of attributes for
  * each row; minWidth keeps columns readable (the table scrolls sideways in a narrow window instead of squeezing).
  */
-export function sortableTable({ id, columns, rows, sort = null, rowAttrs = () => "", empty = "Nothing here.", minWidth = 900, caption = "" }) {
-  if (!rows.length) return `<p class="empty">${esc(empty)}</p>`;
+export function sortableTable({ id, columns, rows, sort = null, rowAttrs = () => ({}), empty = "Nothing here.", minWidth = 900, caption = "" }) {
+  if (!rows.length) return html`<p class="empty">${empty}</p>`;
   const head = columns.map((c) => {
     const aria = sort?.key === c.key ? (sort.dir > 0 ? "ascending" : "descending") : "none";
     const label = c.sort
-      ? `<button type="button" class="tt-sort" data-table-sort="${esc(id)}" data-key="${esc(c.key)}" title="${esc(`${c.tip ? `${c.tip} ` : ""}Click to sort${aria === "ascending" ? " the other way" : ""}.`)}">${esc(c.label)}</button>`
-      : `<span${c.tip ? ` title="${esc(c.tip)}"` : ""}>${esc(c.label)}</span>`;
-    return `<th scope="col" class="${esc(c.cls || "")}"${c.sort ? ` aria-sort="${aria}"` : ""}>${label}</th>`;
-  }).join("");
-  const body = sortBy(rows, columns, sort).map((r) => `<tr ${rowAttrs(r)}>${columns.map((c) => `<td class="${esc(c.cls || "")}"><div class="cell">${c.cell(r)}</div></td>`).join("")}</tr>`).join("");
-  return `<div class="data-table sort-host"><table class="sort-table" style="--table-min:${Number(minWidth) || 900}px"${caption ? ` aria-label="${esc(caption)}"` : ""}>
-    <colgroup>${columns.map((c) => `<col${c.width ? ` style="width:${esc(c.width)}"` : ""}>`).join("")}</colgroup>
+      ? html`<button type="button" class="tt-sort" data-table-sort=${id} data-key=${c.key} title=${`${c.tip ? `${c.tip} ` : ""}Click to sort${aria === "ascending" ? " the other way" : ""}.`}>${c.label}</button>`
+      : html`<span title=${c.tip || nothing}>${c.label}</span>`;
+    return html`<th scope="col" class=${c.cls || ""} aria-sort=${c.sort ? aria : nothing}>${label}</th>`;
+  });
+  const body = sortBy(rows, columns, sort).map((r) => html`<tr ${attrs(rowAttrs(r))}>${columns.map((c) => html`<td class=${c.cls || ""}><div class="cell">${c.cell(r)}</div></td>`)}</tr>`);
+  return html`<div class="data-table sort-host"><table class="sort-table" style=${`--table-min:${Number(minWidth) || 900}px`} aria-label=${caption || nothing}>
+    <colgroup>${columns.map((c) => html`<col style=${c.width ? `width:${c.width}` : nothing}>`)}</colgroup>
     <thead><tr>${head}</tr></thead><tbody>${body}</tbody></table></div>`;
 }
 
