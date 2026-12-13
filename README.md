@@ -8,7 +8,7 @@ See what is installed on your PC, what each program takes up, and which ones hav
 
 ## Quick start
 1. Requires Windows 11, Node.js 18+ (PowerShell and winget are built in).
-2. Double-click **`Start App Inventory.cmd`**. The page opens at http://localhost:8790.
+2. Double-click **`Start App Inventory.cmd`**. The page opens at http://localhost:8780/app-inventory/ (App Inventory is part of the Personal suite).
 3. Press **Scan this PC** (about 2 minutes).
 
 ## Features

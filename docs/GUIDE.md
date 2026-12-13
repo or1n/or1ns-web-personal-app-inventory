@@ -13,7 +13,7 @@ with a script you can read before it runs.
 Requires Windows, Node.js 18 or newer, PowerShell and winget (both built into Windows 11). No packages are installed.
 
 Double-click **`Start App Inventory.cmd`**. It starts the local server in its own window (titled "App Inventory server")
-and opens http://localhost:8790. Keep that window open while you use the page: every button that scans, updates or
+and opens http://localhost:8780/app-inventory/ (the Personal suite). Keep that window open while you use the page: every button that scans, updates or
 cleans up talks to it. If the server stops unexpectedly, the window starts it again after 3 seconds (up to 5 times) and
 the reason is in `data/logs/server-*.log`. If App Inventory already runs, the launcher just opens the page.
 `"Start App Inventory.cmd" /noopen` starts the server without opening the page (when the page is already open).
@@ -58,14 +58,14 @@ Settings (environment variables; the server refuses to start with settings that 
 | --- | --- |
 | `APP_PUBLIC_URL` | The address people use, for example `https://inventory.example.com`. Turns hosted mode on. |
 | `APP_ACCESS_KEY` | The key the page asks for once (kept on that device). At least 16 characters. Every API call needs it; ten wrong keys from one address block it for ten minutes. |
-| `APP_HOST`, `PORT` | Where the server listens (default `127.0.0.1:8790`). Behind a reverse proxy keep `127.0.0.1`. |
+| `APP_HOST`, `PORT` | Where the server listens (alone for testing: default `127.0.0.1:8781`; normally inside the Personal suite on 8780). Behind a reverse proxy keep `127.0.0.1`. |
 | `APP_DATA` | Where profiles, scans, scripts and logs are kept (default `./data`). |
 
 ```bash
 APP_PUBLIC_URL=https://inventory.example.com APP_ACCESS_KEY=<a long random key> node server.mjs
 ```
 
-Put a reverse proxy with HTTPS in front of it (Caddy, nginx, IIS) that forwards the domain to `127.0.0.1:8790` and
+Put a reverse proxy with HTTPS in front of it (Caddy, nginx, IIS) that forwards the domain to the Personal suite, `127.0.0.1:8780`, and
 keeps the `Host` header; let the proxy add `Strict-Transport-Security`. Only requests for the public host name are
 answered, and changes must come from the page's own origin with its request header.
 

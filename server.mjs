@@ -1,7 +1,7 @@
-// App Inventory: local server entry point.
-// Serves the web app and the shared design folder, and the JSON API. Binds to 127.0.0.1 only.
+// App Inventory: part of the Personal suite, served at /app-inventory/ on port 8780 (personal/tray/server.mjs mounts `handler`).
+// Serves the web app and the shared design folder, and the JSON API. Run alone (below) only for testing.
 // Run:   double-click "Start App Inventory.cmd" (its own window, restarts after a crash, opens the page)
-//   or:  node server.mjs [--open]      then open http://localhost:8790
+//   or:  node server.mjs [--open]      alone, for testing (port 8781)
 // No dependencies beyond Node's built-in modules. Scanning needs Windows and PowerShell.
 import { createServer } from "node:http";
 import { shield } from "../../shared/node/guard.mjs";
@@ -14,7 +14,7 @@ import { log, LOG_DIR } from "./server/log.mjs";
 
 // Only these files and folders are served as static files. Profiles, scans, scripts and server code never are.
 const PUBLIC = /^(index\.html|css\/[\w.-]+\.css|js\/[\w./-]+\.mjs|rules\/[\w.-]+\.json)$/;
-const SHARED_PUBLIC = /^(design\/[\w.-]+\.css|js\/[\w./-]+\.mjs)$/;
+const SHARED_PUBLIC = /^(design\/[\w.-]+\.css|js\/[\w./-]+\.mjs|vendor\/lit-html\/[\w/-]+\.js)$/;
 const PAGE = HOSTED ? PUBLIC_URL : `http://localhost:${PORT}`;
 // Calls the page makes on its own every few seconds; only their failures are logged.
 const QUIET = new Set(["/api/health", "/api/progress"]);
@@ -23,11 +23,6 @@ const EXIT_ALREADY_RUNNING = 3;
 
 // A crash is written to the log before the process ends, so the reason can be read back later.
 // The launcher ("Start App Inventory.cmd") starts the server again after a crash.
-process.on("uncaughtException", (err) => {
-  log(`crash: ${err.stack || err.message}`, "error");
-  process.exit(1);
-});
-process.on("unhandledRejection", (err) => log(`unhandled promise rejection: ${err?.stack || err}`, "error"));
 
 /** Opens the page in the default browser (only with --open, which the launcher passes). */
 function openPage() {
@@ -36,16 +31,10 @@ function openPage() {
 }
 
 // Settings that cannot work (for example a domain without an access key) stop the server before it listens.
-const problem = configProblem();
-if (problem) {
-  log(`not started: ${problem}`, "error");
-  process.exit(2);
-}
-
-const server = createServer(async (req, res) => {
+export const handler = async (req, res) => {
   if (shield(req, res)) return;   // privacy headers, robots.txt, no scrapers, human-pace limit for anyone but this PC
   try {
-    const url = new URL(req.url, "http://localhost");
+    const url = new URL(req.url, "http://x");
     let path;
     try { path = decodeURIComponent(url.pathname); } catch { return send(res, 400, { error: "Bad address" }); }
     const blocked = checkAccess(req, path);
@@ -80,11 +69,25 @@ const server = createServer(async (req, res) => {
     return PUBLIC.test(p) ? await serveFile(res, ROOT, p) : send(res, 404, "Not found", "text/plain; charset=utf-8");
   } catch (err) {
     if (err.status) { if (!res.headersSent) send(res, err.status, { error: err.message }); return; }
-    if (!res.headersSent) send(res, err.code === "ENOENT" ? 404 : 500, { error: err.code === "ENOENT" ? "Not found" : `Something went wrong on the server: ${err.message}` });
+    if (!res.headersSent) send(res, err.code === "ENOENT" ? 404 : 500, { error: err.code === "ENOENT" ? "Not found" : "Something went wrong on the server; it is in the log." });
     if (err.code !== "ENOENT") log(`error: ${err.stack || err.message}`, "error");
   }
-});
+};
 
+if (import.meta.main) standalone();
+
+function standalone() {
+const problem = configProblem();
+if (problem) {
+  log(`not started: ${problem}`, "error");
+  process.exit(2);
+}
+process.on("uncaughtException", (err) => {
+  log(`crash: ${err.stack || err.message}`, "error");
+  process.exit(1);
+});
+process.on("unhandledRejection", (err) => log(`unhandled promise rejection: ${err?.stack || err}`, "error"));
+const server = createServer(handler);
 server.on("error", (err) => {
   if (err.code === "EADDRINUSE") {
     // Usually App Inventory is already running in another window: use that one.
@@ -102,3 +105,4 @@ server.listen(PORT, HOST, () => {
   else log(`App Inventory is running: ${PAGE} (this PC only). Keep this window open while you use the page. Logs: ${LOG_DIR}`, "ok");
   openPage();
 });
+}

@@ -5,7 +5,7 @@ Thanks for helping. Please keep changes small and tested.
 ## Setup
 1. Install Node.js 18 or newer.
 2. Run `npm test`. All tests must pass before you open a pull request.
-3. Run `npm start` and open http://127.0.0.1:8790 to check the page.
+3. Start the Personal suite and open http://localhost:8780/app-inventory/ to check the page.
 
 ## Rules
 - No build step and no runtime dependencies. Use plain HTML, CSS and ES modules.
