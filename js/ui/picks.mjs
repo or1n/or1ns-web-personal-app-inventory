@@ -26,9 +26,9 @@ export function initPicks({ state, changed: picksChanged }) {
   let pointerPicked = false; // the mouse already did what the following click would do
   
   document.addEventListener("pointerdown", (e) => {
-    const row = e.target.closest(".cu-table .pick-row");
+    const row = /** @type {any} */ (e.target).closest(".cu-table .pick-row");
     if (!row || e.pointerType !== "mouse" || e.button !== 0) return;
-    if (e.target.closest("a, button, summary, details, select, textarea, input:not([data-pick-key])")) return;
+    if (/** @type {any} */ (e.target).closest("a, button, summary, details, select, textarea, input:not([data-pick-key])")) return;
     const rows = pickRows();
     const i = rows.indexOf(row);
     const on = !row.querySelector("[data-pick-key]")?.checked;
@@ -50,7 +50,7 @@ export function initPicks({ state, changed: picksChanged }) {
   document.addEventListener("pointerover", (e) => {
     if (!drag) return;
     if (!(e.buttons & 1)) { endDrag(); return; }
-    const row = e.target.closest(".cu-table .pick-row");
+    const row = /** @type {any} */ (e.target).closest(".cu-table .pick-row");
     if (!row) return;
     const rows = pickRows();
     const i = rows.indexOf(row);
@@ -77,22 +77,22 @@ export function initPicks({ state, changed: picksChanged }) {
   
   // The click that follows a mouse press is already handled; a tap (touch, pen) or Space on a box toggles here.
   document.addEventListener("click", (e) => {
-    const row = e.target.closest(".cu-table .pick-row");
+    const row = /** @type {any} */ (e.target).closest(".cu-table .pick-row");
     if (!row) return;
     if (pointerPicked) {
       pointerPicked = false;
-      if (e.target.matches("[data-pick-key]")) e.preventDefault(); // the box keeps the state the press gave it
+      if (/** @type {any} */ (e.target).matches("[data-pick-key]")) e.preventDefault(); // the box keeps the state the press gave it
       return;
     }
     pointerPicked = false;
-    if (e.target.matches("[data-pick-key]") || e.target.closest("a, button, summary, details, label")) return;
+    if (/** @type {any} */ (e.target).matches("[data-pick-key]") || /** @type {any} */ (e.target).closest("a, button, summary, details, label")) return;
     const box = row.querySelector("[data-pick-key]");
     if (box) { setPick(row, !box.checked); pickAnchor = pickRows().indexOf(row); picksChanged(); }
   });
   
   // Space on a focused box (keyboard): the box changes by itself; the plan follows.
   document.addEventListener("change", (e) => {
-    const box = e.target.closest(".cu-table [data-pick-key]");
+    const box = /** @type {any} */ (e.target).closest(".cu-table [data-pick-key]");
     if (!box) return;
     const row = box.closest(".pick-row");
     const id = `${box.dataset.pickAction}:${box.dataset.pickKey}`;

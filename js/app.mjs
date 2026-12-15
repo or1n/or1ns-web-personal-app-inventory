@@ -178,7 +178,7 @@ function render() {
 
 /** The tools at the top of the list: grouped or flat, and open or close every group (only while grouped). */
 function renderListTools() {
-  document.querySelectorAll("[data-group-mode]").forEach((b) => b.setAttribute("aria-pressed", String((b.dataset.groupMode === "on") === state.group)));
+  document.querySelectorAll("[data-group-mode]").forEach((b) => b.setAttribute("aria-pressed", String((/** @type {any} */ (b).dataset.groupMode === "on") === state.group)));
   const ids = state.group ? containerIds(state.tree) : [];
   const openCount = ids.filter((id) => state.open.has(id)).length;
   const none = !state.group ? "The flat list has no groups. Choose Grouped first." : "No groups in what is shown now.";
@@ -269,7 +269,7 @@ async function loadHistory() {
 function renderHistory() {
   fresh(historyHtml(state.history, state.historySort, !!state.historyOpen, state.verify || {}), $("history-host"));
 }
-document.addEventListener("toggle", (e) => { if (e.target?.id === "history-panel") state.historyOpen = e.target.open; }, true);
+document.addEventListener("toggle", (e) => { if (/** @type {any} */ (e.target)?.id === "history-panel") state.historyOpen = /** @type {any} */ (e.target).open; }, true);
 
 function renderFilterControls() {
   fresh(html`
@@ -496,9 +496,9 @@ async function pollJobs() {
   // Every second while an update or clean-up runs (its numbers change every second), every 1.5 s for other jobs.
   const busyNow = list?.some((j) => j.state === "running");
   const live = list?.some((j) => j.state === "running" && j.kind === "cleanup");
-  jobsTimer = setTimeout(pollJobs, live ? 1000 : busyNow ? 1500 : 8000);
+  jobsTimer = /** @type {any} */ (setTimeout)(pollJobs, live ? 1000 : busyNow ? 1500 : 8000);
 }
-function pollJobsSoon() { clearTimeout(jobsTimer); jobsTimer = setTimeout(pollJobs, 400); }
+function pollJobsSoon() { clearTimeout(jobsTimer); jobsTimer = /** @type {any} */ (setTimeout)(pollJobs, 400); }
 
 /** When a background job ends, the page fetches what it found, so the list is current without a reload. */
 async function onJobFinished(j) {
@@ -545,11 +545,11 @@ initTabs($("nav"), (view) => showView(view));
 let searchTimer = 0;
 $("q").addEventListener("input", (e) => {
   clearTimeout(searchTimer);
-  searchTimer = setTimeout(() => { state.filters.q = e.target.value.trim(); render(); }, 120);
+  searchTimer = /** @type {any} */ (setTimeout)(() => { state.filters.q = /** @type {any} */ (e.target).value.trim(); render(); }, 120);
 });
 // "/" anywhere jumps to the search box (as on GitHub and most sites); not while typing in another field.
 document.addEventListener("keydown", (e) => {
-  if (e.key !== "/" || e.ctrlKey || e.metaKey || e.altKey || e.target.closest?.("input, textarea, select, [contenteditable]")) return;
+  if (e.key !== "/" || e.ctrlKey || e.metaKey || e.altKey || /** @type {any} */ (e.target).closest?.("input, textarea, select, [contenteditable]")) return;
   if (document.querySelector("dialog[open]") || state.view !== "apps") return;
   e.preventDefault();
   $("q").focus();
@@ -575,7 +575,7 @@ $("inspect-btn").addEventListener("click", (e) => withBusy(e.currentTarget, "Loo
 const header = document.querySelector(".topbar");
 const syncHeader = () => {
   const sticky = getComputedStyle(header).position === "sticky";
-  document.documentElement.style.setProperty("--stick-top", `${sticky ? header.offsetHeight : 0}px`);
+  document.documentElement.style.setProperty("--stick-top", `${sticky ? /** @type {any} */ (header).offsetHeight : 0}px`);
 };
 new ResizeObserver(syncHeader).observe(header);
 addEventListener("resize", syncHeader);
@@ -597,13 +597,13 @@ const toBottom = () => scrollTo({ top: document.documentElement.scrollHeight });
 $("top-btn").addEventListener("click", toTop);
 $("bottom-btn").addEventListener("click", toBottom);
 document.addEventListener("keydown", (e) => {
-  if (!e.ctrlKey || e.target.closest?.("input, textarea, select, [contenteditable]")) return;
+  if (!e.ctrlKey || /** @type {any} */ (e.target).closest?.("input, textarea, select, [contenteditable]")) return;
   if (e.key === "Home") { e.preventDefault(); toTop(); }
   if (e.key === "End") { e.preventDefault(); toBottom(); }
 });
 $("import-btn").addEventListener("click", () => $("import").click());
 $("import").addEventListener("change", async (e) => {
-  const file = e.target.files?.[0];
+  const file = /** @type {any} */ (e.target).files?.[0];
   if (!file) return;
   await withBusy($("import-btn"), "Importing…", async () => {
     try {
@@ -615,10 +615,10 @@ $("import").addEventListener("change", async (e) => {
       notify(err instanceof SyntaxError ? `${file.name} is not a JSON file from App Inventory.` : err.message, "bad");
     }
   });
-  e.target.value = "";
+  /** @type {any} */ (e.target).value = "";
 });
-$("pa").addEventListener("change", (e) => { state.compareA = e.target.value; renderCompareView(); });
-$("pb").addEventListener("change", (e) => { state.compareB = e.target.value; renderCompareView(); });
+$("pa").addEventListener("change", (e) => { state.compareA = /** @type {any} */ (e.target).value; renderCompareView(); });
+$("pb").addEventListener("change", (e) => { state.compareB = /** @type {any} */ (e.target).value; renderCompareView(); });
 
 $("cu-preview").addEventListener("click", () => previewScript().catch((err) => { $("cu-msg").textContent = err.message; notify(err.message, "bad"); }));
 $("cu-run").addEventListener("click", () => runScript().catch((err) => { $("cu-msg").textContent = err.message; notify(err.message, "bad"); }));
@@ -645,11 +645,11 @@ function showCleanupTab(tab) {
   state.cleanupUi.tab = tab;
   picks.resetAnchor();
   renderCleanupView();
-  document.querySelector(`[data-cu-tab="${tab}"]`)?.focus();
+  /** @type {any} */ (document).querySelector(`[data-cu-tab="${tab}"]`)?.focus();
 }
 // The arrow keys, Home and End move between the clean-up tabs (as in the page's main tabs).
 document.addEventListener("keydown", (e) => {
-  const btn = e.target.closest?.("[data-cu-tab]");
+  const btn = /** @type {any} */ (e.target).closest?.("[data-cu-tab]");
   if (!btn) return;
   const tabs = [...document.querySelectorAll("[data-cu-tab]")];
   const i = tabs.indexOf(btn);
@@ -676,7 +676,7 @@ function picksChanged() {
     if (!badge) { badge = document.createElement("span"); badge.className = "cu-tab__chosen"; btn.append(badge); }
     badge.textContent = `${n} chosen`;
   }
-  const tab = document.querySelector(".cu-table")?.dataset.list;
+  const tab = /** @type {any} */ (document).querySelector(".cu-table")?.dataset.list;
   if (!tab) return;
   const chosen = chosenIn(lists[tab]);
   const bytes = chosen.reduce((t, e) => t + (e.sizeBytes || 0), 0);
@@ -693,18 +693,18 @@ initWhereLooked((key) => state.current?.apps.find((a) => a.key === key));
 
 let cuTimer = 0;
 document.addEventListener("input", (e) => {
-  const field = { "cu-q": "q", "cu-lq": "lq" }[e.target.id];
+  const field = { "cu-q": "q", "cu-lq": "lq" }[/** @type {any} */ (e.target).id];
   if (!field) return;
   clearTimeout(cuTimer);
-  cuTimer = setTimeout(() => {
-    state.cleanupUi[field] = e.target.value;
+  cuTimer = /** @type {any} */ (setTimeout)(() => {
+    state.cleanupUi[field] = /** @type {any} */ (e.target).value;
     renderCleanupView();
-    const q = $(e.target.id); q.focus(); q.setSelectionRange(q.value.length, q.value.length);
+    const q = $(/** @type {any} */ (e.target).id); q.focus(); /** @type {any} */ (q).setSelectionRange(/** @type {any} */ (q).value.length, /** @type {any} */ (q).value.length);
   }, 200);
 });
 
 document.addEventListener("submit", (e) => {
-  const form = e.target.closest("[data-latest-form]");
+  const form = /** @type {any} */ (e.target).closest("[data-latest-form]");
   if (!form) return;
   e.preventDefault();
   actions.saveLatestSource(ctx, form);
@@ -712,18 +712,18 @@ document.addEventListener("submit", (e) => {
 
 document.addEventListener("click", async (e) => {
   const t = e.target;
-  const sort = t.closest("[data-sort]");
+  const sort = /** @type {any} */ (t).closest("[data-sort]");
   if (sort) {
     const col = sort.dataset.sort;
     state.sort = state.sort.column === col ? { column: col, dir: -state.sort.dir } : { column: col, dir: 1 };
     render();
     return;
   }
-  const seg = t.closest("[data-seg] .seg__btn");
+  const seg = /** @type {any} */ (t).closest("[data-seg] .seg__btn");
   if (seg) { state.filters[seg.closest("[data-seg]").dataset.seg] = seg.dataset.value; render(); return; }
-  const tog = t.closest("[data-toggle]");
+  const tog = /** @type {any} */ (t).closest("[data-toggle]");
   if (tog) { const k = tog.dataset.toggle; state.filters[k] = !state.filters[k]; render(); return; }
-  const node = t.closest("[data-toggle-node]");
+  const node = /** @type {any} */ (t).closest("[data-toggle-node]");
   if (node) {
     const id = node.dataset.toggleNode;
     if (state.open.has(id)) { state.userClosed.add(id); state.userOpen.delete(id); }
@@ -731,17 +731,17 @@ document.addEventListener("click", async (e) => {
     render();
     return;
   }
-  const cuTab = t.closest("[data-cu-tab]");
+  const cuTab = /** @type {any} */ (t).closest("[data-cu-tab]");
   if (cuTab) { showCleanupTab(cuTab.dataset.cuTab); return; }
-  const cuFilter = t.closest("[data-cu-filter]");
+  const cuFilter = /** @type {any} */ (t).closest("[data-cu-filter]");
   if (cuFilter) { state.cleanupUi.filter = cuFilter.dataset.cuFilter; renderCleanupView(); return; }
-  const lFilter = t.closest("[data-cu-lfilter]");
+  const lFilter = /** @type {any} */ (t).closest("[data-cu-lfilter]");
   if (lFilter) { state.cleanupUi.lfilter = lFilter.dataset.cuLfilter; renderCleanupView(); return; }
-  const stBtn = t.closest("[data-startup-key]");
+  const stBtn = /** @type {any} */ (t).closest("[data-startup-key]");
   if (stBtn) { switchStartup(stBtn); return; }
-  const allDrv = t.closest("[data-drivers-all]");
+  const allDrv = /** @type {any} */ (t).closest("[data-drivers-all]");
   if (allDrv) { updateAllDrivers(allDrv); return; }
-  const verifyBtn = t.closest("[data-verify-run]");
+  const verifyBtn = /** @type {any} */ (t).closest("[data-verify-run]");
   if (verifyBtn) {
     await withBusy(verifyBtn, "Checking…", async () => {
       const id = verifyBtn.dataset.verifyRun;
@@ -755,7 +755,7 @@ document.addEventListener("click", async (e) => {
   }
   // Installed twice: the safe order first (check the copy you keep, save what only the other holds), then the uninstall
   // of the other copies goes into the plan. Nothing runs until Run is pressed.
-  const mergeBtn = t.closest("[data-twin-merge]");
+  const mergeBtn = /** @type {any} */ (t).closest("[data-twin-merge]");
   if (mergeBtn) {
     const rows = cleanupLists(state.current).twins.filter((r) => r.name === mergeBtn.dataset.twinMerge);
     const keep = rows.find((r) => r.verdict === "keep");
@@ -779,14 +779,14 @@ document.addEventListener("click", async (e) => {
     notify(`Added to the plan: uninstall ${extra.map((r) => r.copyName).join(", ")}. Press Preview script or Run.`, "good");
     return;
   }
-  const twinBtn = t.closest("[data-twin-remove]");
+  const twinBtn = /** @type {any} */ (t).closest("[data-twin-remove]");
   if (twinBtn) { const key = twinBtn.dataset.twinRemove; state.picks.set(`uninstall:${key}`, { key, action: "uninstall" }); renderCleanupView(); setStatus("Uninstall added to the plan."); return; }
-  const drvBtn = t.closest("[data-driver-key]");
+  const drvBtn = /** @type {any} */ (t).closest("[data-driver-key]");
   if (drvBtn) { updateDriver(drvBtn); return; }
-  const candFilter = t.closest("[data-cand-filter]");
+  const candFilter = /** @type {any} */ (t).closest("[data-cand-filter]");
   if (candFilter) { state.candUi.filter = candFilter.dataset.candFilter; renderCandidates(); return; }
   // Column titles of the clean-up lists and the folder list (sizes start with the largest).
-  const tsort = t.closest("[data-table-sort]");
+  const tsort = /** @type {any} */ (t).closest("[data-table-sort]");
   if (tsort) {
     const table = tsort.dataset.tableSort;
     const key = tsort.dataset.key;
@@ -795,16 +795,16 @@ document.addEventListener("click", async (e) => {
     else if (table === "history") { state.historySort = nextSort(state.historySort, key, { descFirst: ["at", "result"] }); renderHistory(); }
     else if (table === "candidates") { state.candUi.sort = nextSort(state.candUi.sort, key, { descFirst: ["size", "inside"] }); renderCandidates(); }
     else { state.cleanupUi.sort[table] = nextSort(state.cleanupUi.sort[table], key, { descFirst: ["size", "inside"] }); renderCleanupView(); }
-    document.querySelector(`[data-table-sort="${table}"][data-key="${key}"]`)?.focus();
+    /** @type {any} */ (document).querySelector(`[data-table-sort="${table}"][data-key="${key}"]`)?.focus();
     return;
   }
-  const all = t.closest("[data-pick-all], [data-pick-none]");
+  const all = /** @type {any} */ (t).closest("[data-pick-all], [data-pick-none]");
   if (all) {
     if (all.dataset.pickAll) {
       // Choose all: every item shown now (the search and filter apply).
       // Rows marked Careful (a driver or service the PC needs) are never chosen in bulk: tick those one by one.
       document.querySelector(`[data-list="${all.dataset.pickAll}"]`)?.querySelectorAll("[data-pick-key]:not([data-risky])").forEach((box) => {
-        state.picks.set(`${box.dataset.pickAction}:${box.dataset.pickKey}`, { key: box.dataset.pickKey, action: box.dataset.pickAction });
+        state.picks.set(`${/** @type {any} */ (box).dataset.pickAction}:${/** @type {any} */ (box).dataset.pickKey}`, { key: /** @type {any} */ (box).dataset.pickKey, action: /** @type {any} */ (box).dataset.pickAction });
       });
     } else {
       // Clear: every choice in that list, also those the filter hides now.
@@ -817,18 +817,18 @@ document.addEventListener("click", async (e) => {
     renderCleanupView();
     return;
   }
-  if (t.closest("#clear-filters, [data-clear]")) { clearFilters(); return; }
-  const mode = t.closest("[data-group-mode]");
+  if (/** @type {any} */ (t).closest("#clear-filters, [data-clear]")) { clearFilters(); return; }
+  const mode = /** @type {any} */ (t).closest("[data-group-mode]");
   if (mode) { state.group = mode.dataset.groupMode === "on"; render(); return; }
-  if (t.closest("#expand-all")) { state.userOpen = new Set(containerIds(state.tree)); state.userClosed.clear(); render(); return; }
-  if (t.closest("#collapse-all")) { state.userClosed = new Set(containerIds(state.tree)); state.userOpen.clear(); render(); return; }
-  const exp = t.closest("[data-export]");
+  if (/** @type {any} */ (t).closest("#expand-all")) { state.userOpen = new Set(containerIds(state.tree)); state.userClosed.clear(); render(); return; }
+  if (/** @type {any} */ (t).closest("#collapse-all")) { state.userClosed = new Set(containerIds(state.tree)); state.userOpen.clear(); render(); return; }
+  const exp = /** @type {any} */ (t).closest("[data-export]");
   if (exp) { actions.exportShown(ctx, exp.dataset.export); $("export-menu").open = false; return; }
-  const up = t.closest("[data-update]");
+  const up = /** @type {any} */ (t).closest("[data-update]");
   if (up) { await actions.runUpdates(ctx, [up.dataset.update], `Update ${up.dataset.name}?`, up); return; }
-  const ed = t.closest("[data-edit]");
+  const ed = /** @type {any} */ (t).closest("[data-edit]");
   if (ed) { await actions.editDescription(ctx, ed.dataset.edit); return; }
-  const open = t.closest("[data-open]");
+  const open = /** @type {any} */ (t).closest("[data-open]");
   if (open) {
     await withBusy(open, "Opening…", async () => {
       // The list itself changing is the answer here, so only the status line notes it (no message box).
@@ -837,7 +837,7 @@ document.addEventListener("click", async (e) => {
     });
     return;
   }
-  const del = t.closest("[data-del]");
+  const del = /** @type {any} */ (t).closest("[data-del]");
   if (del && await ask({ title: "Delete this profile?", text: "The profile leaves the list. Its scan history in data/scans is kept.", ok: "Delete profile", tone: "danger" })) {
     const name = state.profiles.find((p) => p.id === del.dataset.del)?.machine || "the profile";
     await withBusy(del, "Deleting…", async () => {
@@ -885,7 +885,7 @@ onServerState((up) => {
   $("offline").hidden = up;
   clearInterval(retryTimer);
   if (up) { notify("The App Inventory server is running again.", "good"); pollJobsSoon(); }
-  else retryTimer = setInterval(checkServer, 5000);
+  else retryTimer = /** @type {any} */ (setInterval)(checkServer, 5000);
 });
 $("offline-retry").addEventListener("click", async (e) => {
   const ok = await withBusy(e.currentTarget, "Checking…", () => checkServer());
@@ -895,13 +895,13 @@ document.addEventListener("visibilitychange", () => { if (!document.hidden) { ch
 
 // The scan command's Copy button and the "download the scan script" link (in the scan dialog, hosted mode).
 document.addEventListener("click", async (e) => {
-  const copy = e.target.closest("[data-copy-text]");
+  const copy = /** @type {any} */ (e.target).closest("[data-copy-text]");
   if (copy) {
     try { await navigator.clipboard.writeText(copy.dataset.copyText); flash(copy, "Copied"); }
     catch { notify("The browser blocked the copy. Select the command and press Ctrl+C.", "warn"); }
     return;
   }
-  const kit = e.target.closest("[data-download-kit]");
+  const kit = /** @type {any} */ (e.target).closest("[data-download-kit]");
   if (kit) {
     try {
       const res = await fetch(kit.dataset.downloadKit);
