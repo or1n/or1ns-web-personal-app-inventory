@@ -32,9 +32,9 @@ export function whereLooked(a, scope = "") {
 export function initWhereLooked(appFor) {
   document.addEventListener("beforetoggle", (e) => {
     const pop = e.target;
-    if (e.newState !== "open" || !pop?.dataset?.whereKey || pop.childElementCount) return;
-    const a = appFor(pop.dataset.whereKey);
-    if (a) fresh(whereInner(a, pop.id), pop);
+    if (e.newState !== "open" || !/** @type {any} */ (pop)?.dataset?.whereKey || /** @type {any} */ (pop).childElementCount) return;
+    const a = appFor(/** @type {any} */ (pop).dataset.whereKey);
+    if (a) fresh(whereInner(a, /** @type {any} */ (pop).id), pop);
   }, true);
 }
 

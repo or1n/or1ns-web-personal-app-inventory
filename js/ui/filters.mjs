@@ -83,9 +83,9 @@ export function updateCounts(apps, f) {
     el.closest(".seg__btn, .chip-toggle")?.classList.toggle("is-empty", n === 0);
   }
   for (const [group, value] of [["status", f.status], ["activity", f.activity]]) {
-    document.querySelectorAll(`[data-seg="${group}"] .seg__btn`).forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.value === (value || ""))));
+    document.querySelectorAll(`[data-seg="${group}"] .seg__btn`).forEach((b) => b.setAttribute("aria-pressed", String(/** @type {any} */ (b).dataset.value === (value || ""))));
   }
-  document.querySelectorAll("[data-toggle]").forEach((b) => b.setAttribute("aria-pressed", String(!!f[b.dataset.toggle])));
+  document.querySelectorAll("[data-toggle]").forEach((b) => b.setAttribute("aria-pressed", String(!!f[/** @type {any} */ (b).dataset.toggle])));
   const n = activeFilterCount(f);
   $("clear-filters").hidden = n === 0;
   $("clear-filters").textContent = `Clear filters (${n})`;
