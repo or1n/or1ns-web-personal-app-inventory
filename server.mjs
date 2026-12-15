@@ -86,9 +86,9 @@ process.on("uncaughtException", (err) => {
   log(`crash: ${err.stack || err.message}`, "error");
   process.exit(1);
 });
-process.on("unhandledRejection", (err) => log(`unhandled promise rejection: ${err?.stack || err}`, "error"));
+process.on("unhandledRejection", (err) => log(`unhandled promise rejection: ${/** @type {any} */ (err)?.stack || err}`, "error"));
 const server = createServer(handler);
-server.on("error", (err) => {
+server.on("error", (/** @type {NodeJS.ErrnoException} */ err) => {
   if (err.code === "EADDRINUSE") {
     // Usually App Inventory is already running in another window: use that one.
     log(`Port ${PORT} is already in use, so App Inventory is probably running in another window. Opening ${PAGE}.`, "warn");
