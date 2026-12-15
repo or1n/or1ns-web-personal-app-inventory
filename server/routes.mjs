@@ -43,6 +43,7 @@ function checkUrl(u) {
 
 const startedAt = new Date().toISOString();
 
+/** @type {Array<[string, string, (req: any, res: any, params?: any) => any]>} */
 const routes = [
   // The page asks this to know the server is running (and whether a scan is busy).
   ["GET", "/api/health", async (req, res) => json(res, { ok: true, startedAt, scanning, ...MODE })],

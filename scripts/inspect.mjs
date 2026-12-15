@@ -24,6 +24,7 @@ const ENTRIES = 14;          // first names shown
 const EXES = 4;              // programs read per folder
 
 // Names that tell what a folder holds. Each word is matched against file and folder names.
+/** @type {Array<[string, RegExp]>} */
 const HINTS = [
   ["saves", /(^|[^a-z])(save|saves|savegame|savegames|savedata|playerprofiles|profiles?\.dat|\.sav$|\.sl2$|\.lsv$)/i],
   ["settings", /(settings|config|preferences|prefs|\.ini$|\.cfg$|\.conf$|user\.json$|options)/i],
@@ -38,6 +39,7 @@ const HINTS = [
 
 // What each file counts as, for "Inside: 34 saved games, 30 mods, 12 logs". A file counts once, in the first that fits.
 // path: the file's path inside the folder (lower case, with \), ext: its extension.
+/** @type {Array<[string, (path: string, ext: string) => boolean]>} */
 const COUNTS = [
   ["saves", (path, ext) => /\\(save|saves|savegames?|savedata|saved games|playerprofiles|characters|worlds)\\/.test(path) || [".sav", ".sl2", ".lsv", ".fch", ".fwl", ".cerimal", ".split"].includes(ext)],
   ["mods", (path, ext) => /\\(mods?|bepinex|plugins|dllmods)\\/.test(path) || [".r2z", ".jar"].includes(ext) && /\\mods\\/.test(path)],
@@ -70,6 +72,7 @@ async function look(path) {
   out.more = Math.max(0, top.length - ENTRIES);
   const hints = new Set();
   const exes = [];
+  /** @type {Array<{ dir: string, depth: number, list?: any }>} */
   const queue = [{ dir: path, depth: 0, list: top }];
   let seen = 0;
   while (queue.length) {
@@ -131,7 +134,7 @@ async function main() {
     const built = await buildFor(scan);
     for (const c of built.candidates) if (c.kind === "folder" && c.installLocation) folders.set(c.installLocation.toLowerCase(), c.installLocation);
     // Folders the program list shows (programs and their data): only when each was made, for the Installed column.
-    for (const a of built.apps) if (a.location && /^[a-z]:\\/i.test(a.location)) (a.isFolder ? folders : programFolders).set(a.location.toLowerCase(), a.location);
+    for (const a of built.apps) if (a.location && /^[a-z]:\\/i.test(a.location)) (/** @type {any} */ (a).isFolder ? folders : programFolders).set(a.location.toLowerCase(), a.location);
   }
   for (const k of folders.keys()) programFolders.delete(k);
   const todo = [...folders.values()];
