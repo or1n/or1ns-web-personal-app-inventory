@@ -267,7 +267,7 @@ export function renderCleanup(host, current, picks, ui) {
   });
 
   // Search and filters for the lists that have them.
-  let tools = "";
+  /** @type {import("lit-html").TemplateResult | string} */ let tools = "";
   if (tab === "uninstall") {
     tools = html`<label class="field search"><span class="field__label">Search the programs</span>
         <input id="cu-q" class="input" type="search" value="${ui.q || ""}" placeholder="Name, group, publisher or folder" autocomplete="off"></label>

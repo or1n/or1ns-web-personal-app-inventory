@@ -8,6 +8,7 @@ const VERSION_TAIL = /\s+v?\d+(\.\d+){1,}(-\w+)?\s*$/;
 const YEAR = /\b(20\d{2})\b/;
 
 // Spelling fixes for words that package names and camel case always split badly.
+/** @type {[RegExp, string][]} */
 const WORD_FIXES = [
   [/\bOne Drive\b/g, "OneDrive"], [/\bWin App\b/g, "Windows App"], [/\bWin UI\b/g, "WinUI"], [/\bPower Shell\b/g, "PowerShell"],
   [/\bWhats App\b/g, "WhatsApp"], [/\bWeb View(\d?)\b/g, "WebView$1"], [/\bVisual C\+\+/g, "Visual C++"], [/\bDotNet\b/g, ".NET"],

@@ -15,6 +15,7 @@ export function sortBy(rows, columns, sort) {
  * The table's HTML. id names the table for the sort clicks (data-table-sort="id"); rowAttrs(row) gives an object of attributes for
  * each row; minWidth keeps columns readable (the table scrolls sideways in a narrow window instead of squeezing).
  */
+/** @param {{ id: string, columns: any[], rows: any[], sort?: any, rowAttrs?: (row: any) => Record<string, string>, empty?: string, minWidth?: number, caption?: string }} o */
 export function sortableTable({ id, columns, rows, sort = null, rowAttrs = () => ({}), empty = "Nothing here.", minWidth = 900, caption = "" }) {
   if (!rows.length) return html`<p class="empty">${empty}</p>`;
   const head = columns.map((c) => {

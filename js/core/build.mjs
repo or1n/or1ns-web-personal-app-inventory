@@ -7,6 +7,8 @@
 //   6. flags, actions, groups                      (flag, assignGroups)
 // Every step is a pure function of the scan and the rules, so the whole build runs in tests too.
 import { normalizeName, cleanName, cleanDescription, baseKey, yearOf, nameSimilarity, tokens, compareVersions } from "./names.mjs";
+
+/** One program (or folder) row of the list: the build adds many fields; the overrides come from the group rules. @typedef {Record<string, any> & { viaOverride?: string | null, categoryOverride?: string | null }} AppRow */
 import { cleanPublisher, canonicalPublisher, publisherFallback, publisherKey } from "./publishers.mjs";
 import { activityOf, expectedFor } from "./activity.mjs";
 import { resolveLatest } from "./latest.mjs";
@@ -343,7 +345,7 @@ export function buildApps(scan, rules, opts = {}) {
   const upgradeById = new Map(upgrades.filter((u) => u.Id).map((u) => [u.Id, u]));
   const upgradeByKey = new Map(upgrades.map((u) => [normalizeName(u.Name), u]));
 
-  const apps = [...byKey.values()].map((rec) => {
+  const apps = /** @type {AppRow[]} */ ([...byKey.values()].map((rec) => {
     // A second install kept apart by its uninstall key ("python 3#{guid}") shares the curated entry of the first.
     const baseRecKey = rec.key.split("#")[0];
     const cur = own(curated, rec.key) || own(curated, baseRecKey);
@@ -471,7 +473,7 @@ export function buildApps(scan, rules, opts = {}) {
       uninstall: { ...(rec.uninstall || {}), steamAppId: rec.steamAppId || null, wingetId: rec.wingetId || null },
       windowsPackage, tags: [], superseded: null, actionCode: "ok", action: "", variant: null,
     };
-  });
+  }));
 
   // Shared folders: two or more programs on the same folder give none of them a size.
   const byLoc = new Map();

@@ -34,7 +34,7 @@ export function initWhereLooked(appFor) {
     const pop = e.target;
     if (e.newState !== "open" || !/** @type {any} */ (pop)?.dataset?.whereKey || /** @type {any} */ (pop).childElementCount) return;
     const a = appFor(/** @type {any} */ (pop).dataset.whereKey);
-    if (a) fresh(whereInner(a, /** @type {any} */ (pop).id), pop);
+    if (a) fresh(whereInner(a, /** @type {any} */ (pop).id), /** @type {HTMLElement} */ (pop));
   }, true);
 }
 

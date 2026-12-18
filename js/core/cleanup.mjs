@@ -137,6 +137,7 @@ export function startupApproved(x) {
  * Builds the plan from the user's choices. selection: [{ key, action }]. Every choice is checked against the options
  * above; anything not allowed is listed in `rejected` with the reason, and never reaches the script.
  */
+/** @param {any[]} selection @param {{ apps?: any[], candidates?: any[], startup?: any[], driverOffers?: any[], driverRules?: any, hardware?: { drivers?: any[], [k: string]: any }, services?: any[] }} [o] */
 export function buildPlan(selection, { apps = [], candidates = [], startup = [], driverOffers = [], driverRules = null, hardware = {}, services = [] } = {}) {
   const drivers = hardware?.drivers || [];
   const steps = [], rejected = [];
