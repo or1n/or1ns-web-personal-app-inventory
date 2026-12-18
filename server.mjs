@@ -8,6 +8,7 @@ import { shield } from "../../shared/node/guard.mjs";
 import { spawn } from "node:child_process";
 import { HOST, PORT, ROOT, SHARED, HOSTED, PUBLIC_URL, configProblem } from "./server/config.mjs";
 import { send, serveFile } from "./server/http.mjs";
+import { serveAppFile } from "../../shared/node/asset-links.mjs";
 import { checkAccess } from "./server/access.mjs";
 import { matchRoute } from "./server/routes.mjs";
 import { log, LOG_DIR } from "./server/log.mjs";
@@ -66,7 +67,7 @@ export const handler = async (req, res) => {
       const rel = p.slice("shared/".length);
       return SHARED_PUBLIC.test(rel) ? await serveFile(res, SHARED, rel) : send(res, 404, "Not found", "text/plain; charset=utf-8");
     }
-    return PUBLIC.test(p) ? await serveFile(res, ROOT, p) : send(res, 404, "Not found", "text/plain; charset=utf-8");
+    return PUBLIC.test(p) ? await serveAppFile(req, res, ROOT, p, SHARED) : send(res, 404, "Not found", "text/plain; charset=utf-8");
   } catch (err) {
     if (err.status) { if (!res.headersSent) send(res, err.status, { error: err.message }); return; }
     if (!res.headersSent) send(res, err.code === "ENOENT" ? 404 : 500, { error: err.code === "ENOENT" ? "Not found" : "Something went wrong on the server; it is in the log." });
