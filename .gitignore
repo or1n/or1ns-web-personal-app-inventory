@@ -20,3 +20,19 @@ data/imports/
 data/history.json
 data/prefs.json
 *.tmp
+# private data and secrets stay local
+.env
+.env.*
+*.db
+*.db-shm
+*.db-wal
+*.sqlite
+data/
+logs/
+ext-tokens.json
+overlay.json
+captures/
+exports/
+backups/
+*.pem
+*.key

@@ -27,3 +27,8 @@ See what is installed on your PC, what each program takes up, and which ones hav
 
 ## More
 Full guide (run modes, scan details, clean-up rules, datasets, files, limits): [docs/GUIDE.md](docs/GUIDE.md)
+
+## Security and licence
+
+- Your data stays on your computer: the data folder, databases, logs, tokens and exports are git-ignored and never committed. Report a problem privately through GitHub security advisories.
+- Code is (c) or1n under the Attribution License in [LICENSE](LICENSE).
