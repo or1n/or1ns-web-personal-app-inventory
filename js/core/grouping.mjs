@@ -108,6 +108,7 @@ export function topFolder(location) {
  * Sets group fields on every app: brandId, brandName, groupId, groupName, groupWhy, familyId, familyName, familyChild.
  * Mutates the apps and returns { brands: [...], groups: [...] } for the UI.
  */
+/** @param {any[]} apps @param {{ families?: { families: any[] }, brands?: any[], folderGroups?: { known?: any[], exclude?: string[] }, childLabel?: (a: any, fam: any) => string }} [o] */
 export function assignGroups(apps, { families = { families: [] }, brands = [], folderGroups = { known: [] }, childLabel = (a) => a.name } = {}) {
   const groups = new Map();
   const addTo = (id, name, why, app, extra = {}) => {

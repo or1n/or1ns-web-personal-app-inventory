@@ -37,6 +37,7 @@ export function compareValues(x, y, dir = 1) {
  * Node shapes: { kind: "brand"|"group"|"app", id, name, why?, children?, app? }
  */
 export function buildTree(apps, { groups = [], brands = [] } = {}) {
+  /** @type {Map<string, { kind: string, id: string, name: string, children: any[], why?: string | null, subtitle?: string }>} */
   const brandNodes = new Map(brands.map((b) => [b.id, { kind: "brand", id: b.id, name: b.name, children: [] }]));
   const groupNodes = new Map(groups.map((g) => [g.id, { kind: "group", id: g.id, name: g.name, why: g.why, children: [] }]));
   const top = [];

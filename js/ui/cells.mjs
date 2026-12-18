@@ -109,7 +109,7 @@ export function versionCell(v, flagged) {
 export function installDateHtml(a) {
   if (!a.installedOn) return html`<span class="muted xs" title="Windows recorded no install date, and the folder's date is not known yet (Look inside reads it).">Not recorded</span>`;
   const d = new Date(`${a.installedOn}T12:00:00`);
-  const days = Math.max(0, Math.round((Date.now() - d) / 86400000));
+  const days = Math.max(0, Math.round((Date.now() - d.getTime()) / 86400000));
   const ago = days < 1 ? "today" : days < 45 ? `${days} day${days === 1 ? "" : "s"} ago` : days < 600 ? `${Math.round(days / 30.4)} months ago` : `${(days / 365.25).toFixed(1)} years ago`;
   const old = days > 730 ? " date--old" : "";
   return html`<span class="date${old}" title="${`${a.installedFrom || ""}${old ? ". Installed more than two years ago." : ""}`}">${d.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })}</span><div class="xs muted">${ago}</div>`;

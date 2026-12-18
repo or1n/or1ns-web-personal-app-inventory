@@ -250,7 +250,7 @@ function renderCandidates() {
     ],
   }), $("candidates-host"));
   // Gone has its own table: those folders are not there any more, so they are not choices; it says why each went.
-  const wasOpen = document.getElementById("gone-panel")?.open;
+  const wasOpen = $("gone-panel")?.open;
   fresh(goneHtml(all.filter((c) => c.gone), state.history, state.goneSort), $("gone-host"));
   if (wasOpen && $("gone-panel")) $("gone-panel").open = true;
 }
@@ -592,7 +592,7 @@ addEventListener("scroll", syncTop, { passive: true });
 addEventListener("resize", syncTop);
 new ResizeObserver(syncTop).observe(document.body);
 syncTop();
-const toTop = () => { scrollTo({ top: 0 }); $("nav").querySelector('[aria-selected="true"]')?.focus({ preventScroll: true }); };
+const toTop = () => { scrollTo({ top: 0 }); /** @type {HTMLElement | null} */ ($("nav").querySelector('[aria-selected="true"]'))?.focus({ preventScroll: true }); };
 const toBottom = () => scrollTo({ top: document.documentElement.scrollHeight });
 $("top-btn").addEventListener("click", toTop);
 $("bottom-btn").addEventListener("click", toBottom);
@@ -651,7 +651,7 @@ function showCleanupTab(tab) {
 document.addEventListener("keydown", (e) => {
   const btn = /** @type {any} */ (e.target).closest?.("[data-cu-tab]");
   if (!btn) return;
-  const tabs = [...document.querySelectorAll("[data-cu-tab]")];
+  const tabs = [...document.querySelectorAll("[data-cu-tab]")].map((x) => /** @type {HTMLElement} */ (x));
   const i = tabs.indexOf(btn);
   const next = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: tabs.length - 1 }[e.key];
   if (next === undefined) return;

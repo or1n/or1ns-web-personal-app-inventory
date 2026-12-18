@@ -2,7 +2,9 @@
 import { toast } from "/shared/js/feedback.mjs";
 export { esc } from "/shared/js/ui.mjs";
 
-export const $ = (id) => document.getElementById(id);
+/** The page element by id: one of the form controls this page uses (input, checkbox, details), so .value, .checked and .open read as typed.
+ * @param {string} id @returns {HTMLInputElement & HTMLDetailsElement} */
+export const $ = (id) => /** @type {HTMLInputElement & HTMLDetailsElement} */ (document.getElementById(id));
 
 /** The status line under the header: the last thing that happened, with the time. Errors are marked for styling. */
 export function setStatus(msg, isError = false) {
