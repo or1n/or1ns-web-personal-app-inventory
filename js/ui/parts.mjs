@@ -1,6 +1,6 @@
 // Small lit-html parts for App Inventory: badge, button, a set of attributes, and the table + card list (dataView).
 // Every value is drawn as text; attribute sets are objects ({ "data-open": id, title: "…" }), never markup.
-import { html, nothing, fresh, ref } from "/shared/js/view.mjs";
+import { html, nothing, fresh, ref, sty } from "/shared/js/view.mjs";
 
 /** Sets every attribute of obj on the element (null / false leave it out, true sets it empty). */
 export const attrs = (obj = {}) => ref((el) => {
@@ -29,10 +29,10 @@ export function dataView({ columns, rows, sort = null, rowKey, cardTitle, cardMe
   if (!rows.length) return { table: html`<p class="empty">${empty}</p>`, cards: html`<p class="empty">${empty}</p>` };
   const head = columns.map((c) => {
     const aria = sort && sort.key === c.key ? (sort.dir > 0 ? "ascending" : "descending") : "none";
-    return html`<th scope="col" class=${c.cls || ""} data-sort=${c.sort ? c.key : nothing} aria-sort=${c.sort ? aria : nothing} tabindex=${c.sort ? "0" : nothing} style=${c.width ? `width:${c.width}` : nothing}>${c.label}</th>`;
+    return html`<th scope="col" class=${c.cls || ""} data-sort=${c.sort ? c.key : nothing} aria-sort=${c.sort ? aria : nothing} tabindex=${c.sort ? "0" : nothing} ${sty(c.width ? `width:${c.width}` : nothing)}>${c.label}</th>`;
   });
   const body = rows.map((r) => html`<tr data-id=${rowKey(r)}>${columns.map((c) => html`<td class=${c.cls || ""}><div class="cell">${c.cell(r)}</div></td>`)}</tr>`);
-  const table = html`<table><colgroup>${columns.map((c) => html`<col style=${c.width ? `width:${c.width}` : nothing}>`)}</colgroup><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table>`;
+  const table = html`<table><colgroup>${columns.map((c) => html`<col ${sty(c.width ? `width:${c.width}` : nothing)}>`)}</colgroup><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table>`;
   const cards = rows.map((r) => html`
     <article class="card-item" data-id=${rowKey(r)}>
       <header class="card-item__head">${cardTitle(r)}</header>

@@ -2,7 +2,7 @@
 // Column titles are buttons (keyboard works), the sorted column shows its direction, and every title has a tooltip.
 // columns: [{ key, label, width?, cls?, tip?, sort?: (row) => value, cell: (row) => html }]
 import { sortRows } from "/shared/js/kit.mjs";
-import { html, nothing } from "/shared/js/view.mjs";
+import { html, nothing, sty } from "/shared/js/view.mjs";
 import { attrs } from "./parts.mjs";
 
 /** Sorts rows by the column key and direction in sort ({ key, dir }); unknown keys keep the order. */
@@ -26,8 +26,8 @@ export function sortableTable({ id, columns, rows, sort = null, rowAttrs = () =>
     return html`<th scope="col" class=${c.cls || ""} aria-sort=${c.sort ? aria : nothing}>${label}</th>`;
   });
   const body = sortBy(rows, columns, sort).map((r) => html`<tr ${attrs(rowAttrs(r))}>${columns.map((c) => html`<td class=${c.cls || ""}><div class="cell">${c.cell(r)}</div></td>`)}</tr>`);
-  return html`<div class="data-table sort-host"><table class="sort-table" style=${`--table-min:${Number(minWidth) || 900}px`} aria-label=${caption || nothing}>
-    <colgroup>${columns.map((c) => html`<col style=${c.width ? `width:${c.width}` : nothing}>`)}</colgroup>
+  return html`<div class="data-table sort-host"><table class="sort-table" ${sty(`--table-min:${Number(minWidth) || 900}px`)} aria-label=${caption || nothing}>
+    <colgroup>${columns.map((c) => html`<col ${sty(c.width ? `width:${c.width}` : nothing)}>`)}</colgroup>
     <thead><tr>${head}</tr></thead><tbody>${body}</tbody></table></div>`;
 }
 

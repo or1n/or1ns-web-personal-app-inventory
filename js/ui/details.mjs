@@ -2,7 +2,7 @@
 // the space on each drive, then device drivers, every source the scan read, services and drivers, and what starts
 // with Windows (with a switch to turn each off or on), each a panel that opens and closes, with sortable tables.
 import { fmt } from "/shared/js/kit.mjs";
-import { html, nothing, fresh } from "/shared/js/view.mjs";
+import { html, nothing, fresh, sty } from "/shared/js/view.mjs";
 import { badge, CHEV } from "./parts.mjs";
 import { fmtBytes } from "../core/names.mjs";
 import { healthChecks, storageBreakdown, driverClass, ratedSpeed } from "../core/health.mjs";
@@ -30,7 +30,7 @@ function healthHtml(checks) {
 /** One bar per drive: programs, caches, leftovers, folders to check, everything else, free. */
 function storageHtml(vols) {
   if (!vols.length) return "";
-  const seg = (cls, bytes, total, what) => (bytes > 0 ? html`<span class="stack-bar__seg stack-bar__seg--${cls}" style="width:${Math.max(0.5, 100 * bytes / total).toFixed(2)}%" title="${`${what}: ${fmtBytes(bytes)}`}"></span>` : "");
+  const seg = (cls, bytes, total, what) => (bytes > 0 ? html`<span class="stack-bar__seg stack-bar__seg--${cls}" ${sty(`width:${Math.max(0.5, 100 * bytes / total).toFixed(2)}%`)} title="${`${what}: ${fmtBytes(bytes)}`}"></span>` : "");
   return html`<div class="drives">${vols.map((v) => html`<div class="drive">
     <div class="drive__head"><strong>${v.drive}</strong> ${v.label || ""} <span class="muted xs">${fmtBytes(v.free)} free of ${fmtBytes(v.total)}</span></div>
     <div class="stack-bar">${seg("programs", v.programs, v.total, "Installed programs")}${seg("caches", v.caches, v.total, "Caches")}${seg("leftovers", v.leftovers, v.total, "Leftovers")}${seg("check", v.check, v.total, "Folders to check")}${seg("other", v.other, v.total, "Everything else (Windows, your files, games outside program folders)")}${seg("free", v.free, v.total, "Free")}</div>
@@ -104,7 +104,7 @@ export function renderDetails(host, scan, sort = {}, extra = {}) {
     id: "d-sources", rows: sources, sort: sort["d-sources"], minWidth: 700, caption: "Sources the scan read",
     columns: [
       { key: "label", label: "Source", width: "28%", sort: (x) => x.label, tip: "What the scan read.", cell: (x) => html`<strong>${x.label}</strong>` },
-      { key: "count", label: "Items", width: "16%", sort: (x) => Number(x.count) || 0, tip: "How many items it found, and their share of everything found.", cell: (x) => html`<span class="size-val">${fmt(x.count, 0)}</span><span class="share" title="${total ? Math.round(100 * x.count / total) : 0}% of all items"><span style="width:${total ? Math.max(2, Math.round(100 * x.count / total)) : 0}%"></span></span>` },
+      { key: "count", label: "Items", width: "16%", sort: (x) => Number(x.count) || 0, tip: "How many items it found, and their share of everything found.", cell: (x) => html`<span class="size-val">${fmt(x.count, 0)}</span><span class="share" title="${total ? Math.round(100 * x.count / total) : 0}% of all items"><span ${sty(`width:${total ? Math.max(2, Math.round(100 * x.count / total)) : 0}%`)}></span></span>` },
       { key: "where", label: "Where it was looked for", width: "56%", sort: (x) => x.where, tip: "The registry keys, folders or commands it read.", cell: (x) => html`<span class="xs">${x.where}</span>` },
     ],
   }) : html`<p class="muted">This profile was scanned before source details were recorded. Scan again to see them.</p>`;
