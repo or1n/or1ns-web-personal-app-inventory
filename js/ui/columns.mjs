@@ -33,17 +33,17 @@ function latestSummary(s) {
 
 export const COLUMNS = [
   {
-    key: "name", label: "Program", width: "19%", tip: "Name, what it does, and where the description came from.",
+    key: "name", label: "Program", width: "17%", tip: "Name, what it does, and where the description came from.",
     cell: (a, ctx) => programCell(a, ctx.level > 0 && a.familyName ? a.familyChild : a.name),
     group: groupName,
   },
   {
-    key: "publisher", label: "Publisher", width: "10%", tip: "The company (spellings merged into one name) and its official page.",
+    key: "publisher", label: "Publisher", width: "12%", tip: "The company (spellings merged into one name) and its official page.",
     cell: (a) => html`${a.publisher || "—"}<div class="xs">${pageLink(a)}</div>`,
     group: (n, s) => (s.publisher || "—"),
   },
   {
-    key: "category", label: "Category", width: "8%", tip: "What kind of program it is, with flags such as Built-in or Older release.",
+    key: "category", label: "Category", width: "10%", tip: "What kind of program it is, with flags such as Built-in or Older release.",
     cell: (a) => html`${(a.category)}${a.tags.length ? html`<div class="tags">${tagBadges(a)}</div>` : ""}`,
     group: (n, s) => (s.category || "—") + (s.older ? html`<div class="tags"><span class="badge badge--warn" title="Older releases in this group">${s.older} older</span></div>` : ""),
   },
@@ -63,17 +63,17 @@ export const COLUMNS = [
     group: (n, s) => latestSummary(s),
   },
   {
-    key: "size", label: "Size and activity", width: "12%", tip: "How much space it takes, and whether it looks in use or left over. A group shows its total and how many programs have each activity.",
+    key: "size", label: "Size and activity", width: "10%", tip: "How much space it takes, and whether it looks in use or left over. A group shows its total and how many programs have each activity.",
     cell: sizeActivityCell,
     group: (n, s) => sizeActivitySummary(s),
   },
   {
-    key: "installedVia", label: "Installed via and found in", width: "9%", tip: "How it got onto this PC, and every place the scan saw it.",
+    key: "installedVia", label: "Installed via and found in", width: "10%", tip: "How it got onto this PC, and every place the scan saw it.",
     cell: (a) => html`${a.installedVia || "—"}<div>${foundInCell(a)}</div>`,
     group: (n, s) => html`${s.installedVia || "—"}<div class="xs muted">${s.foundIn.join(" · ")}</div>`,
   },
   {
-    key: "location", label: "Location", width: "14%", cls: "loc", tip: "The program's folder, and how it was found.",
+    key: "location", label: "Location", width: "13%", cls: "loc", tip: "The program's folder, and how it was found.",
     cell: locationCell,
     group: (n, s) => (s.location
       ? html`${pathHtml(s.location)}<div class="loc-from">Folder all of them share</div>`

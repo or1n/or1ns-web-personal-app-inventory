@@ -23,7 +23,7 @@
 
 ### Screenshots
 
-No screenshots are published: the app lists the programs, paths and hardware of the PC it runs on, so a picture would show a real machine. Run it locally to see the program table, the update filters and the clean-up review.
+All screenshots use an invented example PC ("Demo PC", made by `scripts/demo-scan.mjs`): well-known programs only, no real machine name, address or serial number.
 
 <!-- showcase:end -->
 
@@ -35,10 +35,29 @@ See what is installed on your PC, what each program takes up, and which ones hav
 3. Press **Scan this PC** (about 2 minutes).
 
 ## Features
-- Programs grouped by company and job
-- Space used per program, and folders nobody uses
-- Update check through winget and vendor sources
-- Two-PC comparison, profiles and change history
+
+### Filters
+Search across programs, publishers, folders and locations; filter by latest status, folder activity and flags.
+
+<img src="docs/screenshots/f1-filters.png" width="900" alt="Filters">
+
+### Programs grouped by company and job
+Version, install date, latest version and action, size and activity, how it was installed and where it lives.
+
+<img src="docs/screenshots/f2-programs.png" width="900" alt="Programs">
+
+### Compare two PCs
+<img src="docs/screenshots/f3-compare.png" width="900" alt="Compare">
+
+### Profiles and history
+One profile per scanned PC, with the scan history.
+
+<img src="docs/screenshots/f4-profiles.png" width="900" alt="Profiles">
+
+### Clean up
+Leftovers, caches and folders to check first, reviewed before anything runs.
+
+<img src="docs/screenshots/f5-cleanup.png" width="900" alt="Clean up">
 
 ## How it works and how it is coded
 - **It is the only personal app that runs PowerShell.** `collector/Collect-Inventory.ps1` and `powershell/` read the registry, files and winget; `server/scan.mjs` and `server/jobs.mjs` run them as jobs with a progress log, and `server/script.mjs` builds the clean-up and update script you read before it runs.
