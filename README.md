@@ -23,18 +23,7 @@
 
 ### Screenshots
 
-| Screenshot (planned) | File | What it shows |
-| --- | --- | --- |
-| 01-hero | `docs/screenshots/01-hero.png` | Programs by company |
-| 02-cleanup | `docs/screenshots/02-cleanup.png` | Clean-up script review |
-| 99-light | `docs/screenshots/99-light.png` | Light theme |
-
-Dark theme, transparent PNG, one isolated element, rounded corners, tight crop; one light-theme shot per repo.
-<!-- screenshot slot: uncomment when the files exist
-![01-hero.png](docs/screenshots/01-hero.png)
-![02-cleanup.png](docs/screenshots/02-cleanup.png)
-![99-light.png](docs/screenshots/99-light.png)
--->
+No screenshots are published: the app lists the programs, paths and hardware of the PC it runs on, so a picture would show a real machine. Run it locally to see the program table, the update filters and the clean-up review.
 
 <!-- showcase:end -->
 
