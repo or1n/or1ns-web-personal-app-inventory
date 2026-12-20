@@ -3,6 +3,7 @@
 import { buildApps, buildTree, sortTree, containerIds, appsUnder, summarize, compareProfiles } from "./model.mjs";
 import { initTheme, initTabs, initMenus, initPanels, selectTab } from "/shared/js/ui.mjs";
 import { html, nothing, fresh } from "/shared/js/view.mjs";
+import { startLoad } from "/shared/js/loader.mjs";
 import { dataView, mountDataView } from "./ui/parts.mjs";
 import { treeTableView } from "/shared/js/tree-table.mjs";
 import { ask } from "/shared/js/dialog.mjs";
@@ -937,7 +938,11 @@ renderFilterControls();
 updatePlanPanel();
 applyMode(await api("/api/health", { quiet: true }).catch(() => null));
 pollJobs();
-await loadReference();
-await loadProfiles();
-if (state.profiles.length) await openProfile(state.profiles[0].id);
-else render();
+const bootLoad = startLoad({ label: "App Inventory" }); bootLoad.step("Reading the reference lists", 0, 3, "Server: reference data");
+try {
+  await loadReference(); bootLoad.step("Reading your saved scans", 1, 3, "Server: saved profiles");
+  await loadProfiles(); bootLoad.step("Opening the newest scan", 2, 3);
+  if (state.profiles.length) await openProfile(state.profiles[0].id);
+  else render();
+  bootLoad.done();
+} catch (e) { bootLoad.fail(e); throw e; }
