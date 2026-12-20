@@ -40,7 +40,7 @@ html { scroll-behavior: smooth; }
 .seg__count { display: inline-block; min-width: 2ch; font-variant-numeric: tabular-nums; font-weight: 800; color: var(--muted); transition: color var(--dur-hover) var(--ease); }
 .seg__btn:hover .seg__count { color: var(--fg); }
 :is(.seg__btn, .chip-toggle)[aria-pressed="true"] .seg__count { color: var(--accent-ink); }
-:is(.seg__btn, .chip-toggle).is-empty:not([aria-pressed="true"]) { opacity: 0.55; }
+:is(.seg__btn, .chip-toggle).is-empty:not([aria-pressed="true"]) { opacity: 0.85; }
 .chip-toggle .seg__count { margin-left: calc(-1 * var(--space-1)); }
 .toggles { display: flex; flex-wrap: wrap; gap: var(--space-2); }
 
