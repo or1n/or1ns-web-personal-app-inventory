@@ -3,6 +3,7 @@
 import { mkdir, readdir } from "node:fs/promises";
 import { join, basename } from "node:path";
 import { DATA, PROFILES, SCANS } from "./config.mjs";
+import { writeDemoScan } from "../scripts/demo-scan.mjs";
 import { slug as sharedSlug, stampOf, writeAtomic, readJsonFile } from "../../../shared/node/files.mjs";
 
 export { stampOf, writeAtomic, readJsonFile };
@@ -11,7 +12,9 @@ export const slug = (s) => sharedSlug(s, "profile");
 /** Summaries of every saved profile, for the Profiles list. */
 export async function listProfiles() {
   await mkdir(PROFILES, { recursive: true });
-  const files = (await readdir(PROFILES)).filter((f) => f.endsWith(".json"));
+  let files = (await readdir(PROFILES)).filter((f) => f.endsWith(".json"));
+  // A fresh clone has no scans: write the invented example PC (scripts/demo-scan.mjs) so every screen shows something. Your own scans sit next to it.
+  if (!files.length) { await writeDemoScan(DATA); files = ["demo-pc.json"]; }
   const out = [];
   for (const f of files) {
     const j = await readJsonFile(join(PROFILES, f), null);

@@ -3,8 +3,8 @@
 // Everything below is invented except the program names, which are well-known public software.
 import { mkdir, writeFile } from "node:fs/promises";
 import { join, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
 
-const out = resolve(process.env.APP_DATA || "data");
 const REG = "HKLM\\Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\";
 const reg = (name, version, publisher, dir, mb) => ({ name, version, publisher, installLocation: dir, uninstallKey: name, registryPath: REG + name, estimatedSizeKB: mb * 1024, installDate: "20260105" });
 const registry = [
@@ -35,6 +35,10 @@ const scan = {
   hardware: { cpu: { name: "Example 8-core CPU" }, memory: { totalGB: 32 }, bios: { version: "1.0", releaseDate: "2025-01-01" }, board: { manufacturer: "Example", product: "Board" } },
   registry, store: [], winget, startMenu: [], folders: [], startup: [], services: [], sizes: {},
 };
-await mkdir(join(out, "profiles"), { recursive: true });
-await writeFile(join(out, "profiles", "demo-pc.json"), JSON.stringify(scan, null, 2) + "\n");
-console.log("wrote", join(out, "profiles", "demo-pc.json"));
+/** Writes the example profile "demo-pc" into <out>/profiles. */
+export async function writeDemoScan(out) {
+  await mkdir(join(out, "profiles"), { recursive: true });
+  await writeFile(join(out, "profiles", "demo-pc.json"), JSON.stringify(scan, null, 2) + "\n");
+  return join(out, "profiles", "demo-pc.json");
+}
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) console.log("wrote", await writeDemoScan(resolve(process.env.APP_DATA || "data")));

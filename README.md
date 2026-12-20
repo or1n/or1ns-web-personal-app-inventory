@@ -85,3 +85,7 @@ The collector is PowerShell, on purpose.
 | Cons | Slower start, awkward text handling and quoting | Needs a Python install or a bundled runtime; registry and winget need wrappers, and a second language to review |
 
 The rest (server, rules, maths) stays plain Node with built-ins only, so the only extra language is the one Windows already ships.
+
+## Your data and the example profile
+A fresh clone needs no real data: the app opens the shipped example profile **demo-pc** (an invented PC with well-known programs only). Your own data is saved outside this repository, in the Personal user data folder on your computer, and is never committed (`data/` is git-ignored; `tests/profile-guard.test.mjs` fails if a tracked file looks like saved profile data).
+
