@@ -1,0 +1,105 @@
+{
+  "title": "App Inventory: how it works",
+  "subtitle": "The one Personal app with PowerShell: it reads the PC, the server builds the script you review",
+  "alt": "App Inventory: how it works",
+  "columns": [
+    {
+      "nodes": [
+        {
+          "id": "n0",
+          "title": "PowerShell collector",
+          "role": "component",
+          "row": 0,
+          "lines": [
+            "registry, files, winget"
+          ]
+        },
+        {
+          "id": "n5",
+          "title": "Inventory page",
+          "role": "component",
+          "row": 1,
+          "lines": [
+            "groups, sizes, updates"
+          ]
+        }
+      ]
+    },
+    {
+      "nodes": [
+        {
+          "id": "n1",
+          "title": "Job runner (Node)",
+          "role": "component",
+          "row": 0,
+          "lines": [
+            "progress log, timeouts"
+          ]
+        },
+        {
+          "id": "n4",
+          "title": "Clean-up script",
+          "role": "component",
+          "row": 1,
+          "lines": [
+            "generated, you read it first"
+          ]
+        }
+      ]
+    },
+    {
+      "nodes": [
+        {
+          "id": "n2",
+          "title": "Scans as JSON",
+          "role": "component",
+          "row": 0,
+          "lines": [
+            "atomic write, git-ignored"
+          ]
+        },
+        {
+          "id": "n3",
+          "title": "rules/*.json",
+          "role": "component",
+          "row": 1,
+          "lines": [
+            "driver, twin, system item"
+          ]
+        }
+      ]
+    }
+  ],
+  "edges": [
+    {
+      "from": "n0",
+      "to": "n1"
+    },
+    {
+      "from": "n1",
+      "to": "n2"
+    },
+    {
+      "from": "n3",
+      "to": "n2",
+      "style": "optional"
+    },
+    {
+      "from": "n2",
+      "to": "n4",
+      "reverse": true,
+      "style": "optional"
+    },
+    {
+      "from": "n4",
+      "to": "n5",
+      "reverse": true,
+      "style": "optional"
+    },
+    {
+      "from": "n5",
+      "to": "n0",
+      "style": "never"
+    }
+  ]
+}

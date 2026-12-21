@@ -1,7 +1,7 @@
 /* App Inventory: only what is specific to this app. The shared look (tokens, components, grouped table) comes from /shared. */
 
 /* The table has eight columns and needs about 1100px. Below that, the same programs show as cards (see the container query). */
-:root { --frame-max: 1840px; --table-min: 1100px; --row-min: 44px; }
+:root { --table-min: 1100px; --row-min: 44px; }
 
 .view { display: none; }
 .view.is-active { display: block; }
