@@ -8,6 +8,7 @@ import { html } from "/shared/js/view.mjs";
 import { busy, withBusy } from "/shared/js/feedback.mjs";
 import { exportRows, toCsv, toJson, reportHtml } from "../export.mjs";
 import { download, notify, setStatus, localStamp } from "./dom.mjs";
+import { t as tl } from "../i18n.mjs";
 
 /**
  * Updates the given programs (by app key) after the user confirms the list. The updates run in a visible PowerShell
@@ -19,9 +20,9 @@ export async function runUpdates(ctx, keys, label, btn = null) {
   if (!apps.length) return;
   const answer = await ask({
     title: label, list: apps.map((a) => `${a.name}: ${a.version || "?"} → ${a.latest || "newer"}`),
-    note: "The updates run in a PowerShell window you can watch, as you; installers that need administrator rights ask for them. Progress and results show here.",
+    note: tl("theUpdatesRunInA"),
     ok: apps.length === 1 ? "Update" : `Update ${apps.length} programs`,
-    check: { label: "If a new version installs differently, uninstall the old one and install the new one (winget's advice; your settings stay)", checked: false },
+    check: { label: tl("ifANewVersionInstalls"), checked: false },
   });
   if (!answer) return;
   setStatus(`Updating ${apps.length} program(s) in a PowerShell window…`);
@@ -68,8 +69,8 @@ export async function editDescription(ctx, key) {
   const app = ctx.appByKey(key);
   const current = ctx.overrides()[key]?.text || app?.description || "";
   const text = await ask({
-    title: `Description for ${app?.name || key}`, ok: "Save description",
-    input: { label: "Two sentences, 50 words at most. Leave it empty to go back to the found description.", value: current },
+    title: `Description for ${app?.name || key}`, ok: tl("saveDescription"),
+    input: { label: tl("twoSentences50WordsAt"), value: current },
   });
   if (text === null) return;
   try {
@@ -88,9 +89,9 @@ export async function editDescription(ctx, key) {
  */
 export async function scanNow(ctx, buttons = []) {
   const answer = await ask({
-    title: "Scan this PC", ok: "Start the scan",
-    text: "The scan opens in its own PowerShell window and takes about 2 minutes. It only reads; nothing is changed. You can keep using this page; the progress shows under the header.",
-    input: { label: "Name for this profile (for example Desktop or Laptop). The computer name is recorded automatically.", value: ctx.profileName() || "Desktop" },
+    title: tl("scanThisPc"), ok: tl("startTheScan"),
+    text: tl("theScanOpensInIts"),
+    input: { label: tl("nameForThisProfileFor"), value: ctx.profileName() || "Desktop" },
   });
   if (answer === null) return; // Cancel means no scan.
   const name = answer.trim() || "Desktop";
@@ -116,24 +117,24 @@ export async function scanNow(ctx, buttons = []) {
  */
 export async function scanKit(ctx) {
   const name = await ask({
-    title: "Scan a PC", ok: "Make the scan command",
-    text: "App Inventory is hosted on a server, so the scan runs on the PC itself: you get a one-line command to run there in PowerShell. It only reads; nothing is changed, and the scan comes back here by itself.",
-    input: { label: "Name for this profile (for example Desktop or Laptop)", value: ctx.profileName() || "Desktop" },
+    title: tl("scanAPc"), ok: tl("makeTheScanCommand"),
+    text: tl("appInventoryIsHostedOn"),
+    input: { label: tl("nameForThisProfileFor2"), value: ctx.profileName() || "Desktop" },
   });
   if (name === null) return;
   let kit;
   try { kit = await ctx.post("/api/scan-kit", { name: name.trim() || "Desktop" }); } catch (err) { notify(err.message, "bad"); return; }
   ctx.jobsChanged();
   await ask({
-    title: "Run this on the PC to scan", ok: "Done", cancel: "Close",
+    title: tl("runThisOnThePc"), ok: tl("done"), cancel: tl("close"),
     html: html`<ol class="kit-steps">
-      <li>On the PC, open <strong>PowerShell</strong> (Start menu, type PowerShell, Enter). No administrator rights needed.</li>
-      <li>Paste this command and press Enter:
+      <li>${tl("onThePcOpen")} <strong>${tl("powershell")}</strong> ${tl("startMenuTypePowershellEnter")}</li>
+      <li>${tl("pasteThisCommandAndPress")}
         <div class="kit-command"><code>${escHtml(kit.command)}</code>
-        <button type="button" class="btn btn--ghost btn--sm" data-copy-text="${escHtml(kit.command)}" title="Copy the command">Copy</button></div></li>
-      <li>Keep the window open: the scan takes about 2 minutes and its progress shows on this page.</li>
+        <button type="button" class="btn btn--ghost btn--sm" data-copy-text="${escHtml(kit.command)}" title="${tl("copyTheCommand")}">${tl("copy")}</button></div></li>
+      <li>${tl("keepTheWindowOpenThe")}</li>
     </ol>
-    <p class="ask__note">Or <button type="button" class="link-btn" data-download-kit="${escHtml(kit.url)}" title="Save the scan as a .ps1 file; right-click it on the PC and choose Run with PowerShell">download the scan script</button> and run it with a right-click, Run with PowerShell. The code in it works once, until ${escHtml(new Date(kit.expires).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }))}.</p>`,
+    <p class="ask__note">Or <button type="button" class="link-btn" data-download-kit="${escHtml(kit.url)}" title="${tl("saveTheScanAsA")}">${tl("downloadTheScanScript")}</button> ${tl("andRunItWithA")} ${escHtml(new Date(kit.expires).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }))}.</p>`,
   });
 }
 

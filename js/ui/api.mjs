@@ -6,6 +6,7 @@
 // except { quiet: true } calls: the page's own regular checks, and long jobs that have their own progress panel.
 import { track } from "/shared/js/feedback.mjs";
 import { ask } from "/shared/js/dialog.mjs";
+import { t as tl } from "../i18n.mjs";
 
 const KEY_STORE = "appinventory.accessKey";
 let accessKey = "";
@@ -35,9 +36,9 @@ function setOnline(value) {
 /** Asks for the access key once (several calls that need it share the same question). */
 function askKey(reason) {
   asking ||= ask({
-    title: "Access key", ok: "Open App Inventory",
+    title: tl("accessKey"), ok: tl("openAppInventory"),
     text: `${reason} Whoever set up this App Inventory chose the key (APP_ACCESS_KEY). It is kept on this device, so you are asked once.`,
-    input: { label: "Access key", value: "", type: "password" },
+    input: { label: tl("accessKey"), value: "", type: "password" },
   }).then((typed) => {
     asking = null;
     if (!typed) return false;

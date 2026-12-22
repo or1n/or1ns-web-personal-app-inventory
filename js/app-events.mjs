@@ -15,6 +15,7 @@ import { initPicks } from "./ui/picks.mjs";
 import { loadProfiles, openProfile, state } from "./app-state.mjs";
 import { drawDetails, render, renderCandidates, renderCleanupView, renderCompareView, renderCurrentView, renderHistory, showView, updatePlanPanel } from "./app-render.mjs";
 import { ctx, pollJobsSoon, previewScript, runScript, startScan, switchStartup, updateAllDrivers, updateDriver } from "./app-actions.mjs";
+import { t as tl } from "./i18n.mjs";
 
 export function bindEvents() {
 // ---- Events --------------------------------------------------------------------------------
@@ -74,7 +75,7 @@ $("import").addEventListener("change", async (e) => {
       const saved = await post("/api/profiles", JSON.parse(await file.text()));
       await loadProfiles();
       await openProfile(saved.id);
-      notify(`Imported "${saved.machine}". Its programs are in the Programs tab.`, "good", { action: { label: "Show it", run: () => showView("apps") } });
+      notify(`Imported "${saved.machine}". Its programs are in the Programs tab.`, "good", { action: { label: tl("showIt"), run: () => showView("apps") } });
     } catch (err) {
       notify(err instanceof SyntaxError ? `${file.name} is not a JSON file from App Inventory.` : err.message, "bad");
     }
@@ -90,9 +91,9 @@ $("cu-copy").addEventListener("click", async (e) => {
   try {
     await navigator.clipboard.writeText(state.script);
     flash(e.currentTarget, "Copied");
-    $("cu-msg").textContent = "Copied. Paste it into a .ps1 file to run it.";
+    $("cu-msg").textContent = tl("copiedPasteItIntoA");
   } catch {
-    $("cu-msg").textContent = "Copy was blocked by the browser. Use Download instead.";
+    $("cu-msg").textContent = tl("copyWasBlockedByThe");
     notify("The browser blocked the copy. Use Download .ps1 instead.", "warn");
   }
 });
@@ -227,7 +228,7 @@ document.addEventListener("click", async (e) => {
     const files = extra.filter((r) => r.userFiles);
     const ok = await ask({
       title: `Keep ${keep?.copyName} (${keep?.version}), remove ${extra.length} other cop${extra.length === 1 ? "y" : "ies"}?`,
-      text: "Do these first, in this order:",
+      text: tl("doTheseFirstInThis"),
       list: [
         `Open ${keep?.copyName} (${keep?.kindLabel}) and check it works: signed in, your settings and data are there.`,
         keep?.merge || "",
@@ -235,7 +236,7 @@ document.addEventListener("click", async (e) => {
       ].filter(Boolean),
       note: `Then the uninstall of ${extra.map((r) => `${r.copyName} ${r.version}`).join(", ")} goes into the plan. Nothing runs until you press Run.`,
       check: { label: `I checked: ${keep?.copyName} works and nothing I need is only in the other copy.`, checked: false },
-      ok: "Add to the plan",
+      ok: tl("addToThePlan"),
     });
     if (!ok?.checked) { if (ok) notify("Not added: tick the box once you have checked the copy you keep.", "bad"); return; }
     for (const r of extra) state.picks.set(`uninstall:${r.key}`, { key: r.key, action: "uninstall" });
@@ -302,7 +303,7 @@ document.addEventListener("click", async (e) => {
     return;
   }
   const del = /** @type {any} */ (t).closest("[data-del]");
-  if (del && await ask({ title: "Delete this profile?", text: "The profile leaves the list. Its scan history in data/scans is kept.", ok: "Delete profile", tone: "danger" })) {
+  if (del && await ask({ title: tl("deleteThisProfile"), text: tl("theProfileLeavesTheList"), ok: tl("deleteProfile"), tone: "danger" })) {
     const name = state.profiles.find((p) => p.id === del.dataset.del)?.machine || "the profile";
     await withBusy(del, "Deleting…", async () => {
       try {

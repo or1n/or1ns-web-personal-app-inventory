@@ -10,6 +10,7 @@ import * as actions from "./ui/actions.mjs";
 import { systemActions } from "./ui/system-actions.mjs";
 import { build, loadProfiles, openProfile, state } from "./app-state.mjs";
 import { loadHistory, renderCandidates, renderCurrentView, renderHistory, setLabel, showView, updatePlanPanel } from "./app-render.mjs";
+import { t as tl } from "./i18n.mjs";
 
 // ---- Actions context ---------------------------------------------------------------------
 
@@ -54,9 +55,9 @@ export async function runScript() {
   const btn = $("cu-run");
   const done = busy(btn, "Preparing…");
   try {
-    $("cu-msg").textContent = "Building the script…";
+    $("cu-msg").textContent = tl("buildingTheScript");
     const r = await previewScript();
-    if (!r.steps.length) { $("cu-msg").textContent = "Nothing to run: none of the choices is allowed (see below)."; return; }
+    if (!r.steps.length) { $("cu-msg").textContent = tl("nothingToRunNoneOf"); return; }
     const dry = $("cu-dry").checked;
     const restore = $("cu-restore").checked;
     const reinstall = $("cu-reinstall").checked;
@@ -70,7 +71,7 @@ export async function runScript() {
       ok: dry ? "Show the dry run" : "Run in PowerShell",
       tone: dry ? "primary" : "danger",
     });
-    if (!yes) { $("cu-msg").textContent = "Not run. Nothing changed."; return; }
+    if (!yes) { $("cu-msg").textContent = tl("notRunNothingChanged"); return; }
     if (state.mode === "hosted") {
       const kit = await downloadScript(pickList(state.picks), { dryRun: dry, noRestorePoint: !restore, allowReinstall: reinstall, name: "cleanup" });
       $("cu-msg").textContent = `Downloaded the script (${kit.steps} step(s)). Run it on the PC with a right-click, Run with PowerShell; its progress shows under the header.`;
@@ -82,7 +83,7 @@ export async function runScript() {
     notify(res.dryRun
       ? `The dry run is open in a PowerShell window: ${res.steps} step(s) shown, nothing changes.`
       : `The clean-up is running in a PowerShell window (${res.steps} step(s)). When it finishes, rescan this PC.`, res.dryRun ? "info" : "good",
-    res.dryRun ? {} : { action: { label: "Rescan now", run: () => ctx.rescan() }, timeout: 12000 });
+    res.dryRun ? {} : { action: { label: tl("rescanNow"), run: () => ctx.rescan() }, timeout: 12000 });
   } finally {
     done();
     updatePlanPanel();
@@ -158,7 +159,7 @@ async function onJobFinished(j) {
   if (j.kind === "cleanup") {
     const ok = j.state === "done";
     loadHistory().then(() => { renderHistory(); if (state.current) renderCandidates(); });
-    notify(`${j.title}. ${j.note || ""}`.trim(), ok ? "good" : "bad", { action: { label: "Rescan now", run: () => ctx.rescan() }, timeout: ok ? 12000 : 0 });
+    notify(`${j.title}. ${j.note || ""}`.trim(), ok ? "good" : "bad", { action: { label: tl("rescanNow"), run: () => ctx.rescan() }, timeout: ok ? 12000 : 0 });
   }
   // A scan started somewhere else (another tab, or before a reload): load its profile and say so.
   if (j.kind === "scan" && !localScan && !localJobs.has(j.id)) {
@@ -172,7 +173,7 @@ async function onJobFinished(j) {
       // A scan that came from a PC (hosted mode) is shown at once.
       await openProfile(j.profileId).catch(() => {});
       notify(`${j.title}. The list shows it now.`, "good");
-    } else if (j.state === "done") notify(`${j.title}.`, "good", { action: { label: "Show it", run: async () => { if (state.profiles[0]) { await openProfile(state.profiles[0].id); showView("apps"); } } } });
+    } else if (j.state === "done") notify(`${j.title}.`, "good", { action: { label: tl("showIt"), run: async () => { if (state.profiles[0]) { await openProfile(state.profiles[0].id); showView("apps"); } } } });
     else notify(`${j.title}. ${j.note || ""}`.trim(), "bad");
   }
 }

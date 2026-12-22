@@ -10,6 +10,7 @@
 //  - Every step is logged (Start-Transcript) and the summary lists what worked and what did not.
 
 import { wingetCodesPs } from "./winget-codes.mjs";
+import { t as tl } from "../i18n.mjs";
 
 export const WINGET_ID = /^[A-Za-z0-9][A-Za-z0-9._-]{1,120}$/;
 export const GUID = /\{[0-9A-F]{8}-[0-9A-F]{4}-[0-9A-F]{4}-[0-9A-F]{4}-[0-9A-F]{12}\}/i;
@@ -18,15 +19,15 @@ const PACKAGE_FULL_NAME = /^[A-Za-z0-9.\-]+_[0-9.]+_[A-Za-z0-9]+_[A-Za-z0-9~.\-]
 
 /** What each method means, in plain words, for the UI and the script comments. */
 export const METHOD = {
-  "winget-upgrade": { label: "Update with winget", silent: true },
-  "winget-uninstall": { label: "Uninstall with winget", silent: true },
-  appx: { label: "Remove the Store package", silent: true },
-  quiet: { label: "Run the program's silent uninstaller", silent: true },
-  msi: { label: "Windows Installer removes it silently", silent: true },
-  uninstaller: { label: "Open the program's own uninstaller", silent: false },
-  steam: { label: "Steam asks you to confirm", silent: false },
-  recycle: { label: "Move the folder to the Recycle Bin", silent: true },
-  unregister: { label: "Remove the leftover uninstall entry (backed up first)", silent: true },
+  "winget-upgrade": { label: tl("updateWithWinget"), silent: true },
+  "winget-uninstall": { label: tl("uninstallWithWinget"), silent: true },
+  appx: { label: tl("removeTheStorePackage"), silent: true },
+  quiet: { label: tl("runTheProgramSSilent"), silent: true },
+  msi: { label: tl("windowsInstallerRemovesItSilently"), silent: true },
+  uninstaller: { label: tl("openTheProgramSOwn"), silent: false },
+  steam: { label: tl("steamAsksYouToConfirm"), silent: false },
+  recycle: { label: tl("moveTheFolderToThe"), silent: true },
+  unregister: { label: tl("removeTheLeftoverUninstallEntry"), silent: true },
 };
 
 // Top folders that belong to Windows or are shared by many programs. A folder in them, or the folder itself, is never removed.
@@ -86,15 +87,15 @@ export function optionsFor(app) {
     else if (u.msi && (GUID.test(u.uninstallString || "") || GUID.test(String(u.registryPath || "").split("\\").pop()))) method = "msi";
     else if (u.uninstallString) { method = "uninstaller"; note = "No silent option is recorded, so the program's uninstaller opens and you follow its steps."; }
     if (app.folderMissing && method) note = "The program's folder is gone, so its uninstaller may fail. If it does, remove the leftover entry instead.";
-    if (method) out.push({ action: "uninstall", method, label: "Uninstall", note: note || METHOD[method].label });
+    if (method) out.push({ action: "uninstall", method, label: tl("uninstall"), note: note || METHOD[method].label });
   }
   // A program whose folder is gone, but whose uninstall entry is still there: the entry is a leftover.
   if (app.activity === "remnant" && isSafeUninstallKey(u.registryPath) && (!app.sizeBytes || app.sizeFiles === 0)) {
-    out.push({ action: "unregister", method: "unregister", label: "Remove the leftover entry", note: METHOD.unregister.label });
+    out.push({ action: "unregister", method: "unregister", label: tl("removeTheLeftoverEntry"), note: METHOD.unregister.label });
   }
   // A program folder that is empty is a leftover folder.
   if (app.activity === "remnant" && app.location && app.sizeFiles === 0 && isSafeFolder(app.location)) {
-    out.push({ action: "recycle", method: "recycle", label: "Move the empty folder to the Recycle Bin", note: METHOD.recycle.label });
+    out.push({ action: "recycle", method: "recycle", label: tl("moveTheEmptyFolderTo"), note: METHOD.recycle.label });
   }
   return out;
 }
@@ -106,7 +107,7 @@ export function optionsFor(app) {
  * is gone already, that a service or startup item runs from, or that the database marks as Windows' or in use.
  */
 export function optionsForCandidate(c) {
-  if (c.kind === "orphan-key") return isSafeUninstallKey(c.registryPath) ? [{ action: "unregister", method: "unregister", label: "Remove the leftover entry", note: METHOD.unregister.label }] : [];
+  if (c.kind === "orphan-key") return isSafeUninstallKey(c.registryPath) ? [{ action: "unregister", method: "unregister", label: tl("removeTheLeftoverEntry"), note: METHOD.unregister.label }] : [];
   if (c.gone || c.inUseBy || !(isSafeFolder(c.installLocation) || isVendorLeftover(c.installLocation, c.about))) return [];
   const advice = c.about?.advice;
   const offered = advice ? ["leftover", "cache", "check"].includes(advice) : (c.activity === "remnant" || c.activity === "unmatched");
@@ -115,7 +116,7 @@ export function optionsForCandidate(c) {
     : advice === "cache" ? "Move to the Recycle Bin: only cached, temporary or log files."
       : advice === "check" ? `Move to the Recycle Bin. Check first: ${c.about.remove}`
         : /\\appdata\\/i.test(c.installLocation) ? "Move to the Recycle Bin. AppData folders can hold settings or saved games: check it first." : METHOD.recycle.label;
-  return [{ action: "recycle", method: "recycle", label: "Move to the Recycle Bin", note }];
+  return [{ action: "recycle", method: "recycle", label: tl("moveToTheRecycleBin"), note }];
 }
 
 /** A startup item's stable key (where it starts from and its name). */
@@ -152,14 +153,14 @@ export function buildPlan(selection, { apps = [], candidates = [], startup = [],
       const d = drivers.find((x) => x.inf === inf && x.hardwareId);
       if (!d) { rejected.push({ ...pick, reason: "Not a driver of the current scan (or it has no hardware ID). Rescan and choose again." }); continue; }
       const v = (driverRules?.vendors || []).find((r) => { const m = r.match || {}; return (!m.provider || new RegExp(m.provider, "i").test(d.provider || "")) && (!m.class || new RegExp(m.class, "i").test(d.class || "")) && (!m.device || new RegExp(m.device, "i").test(d.device || "")); });
-      steps.push({ key: pick.key, name: d.device, action: "driver", method: "driver-best", hardwareId: d.hardwareId, version: d.version || "", wingetId: v?.winget?.id || "", wingetName: v?.winget?.name || "", page: v?.page || "", path: "", note: "Windows Update, then the Microsoft Update Catalog (newer versions only), then the vendor's tool." });
+      steps.push({ key: pick.key, name: d.device, action: "driver", method: "driver-best", hardwareId: d.hardwareId, version: d.version || "", wingetId: v?.winget?.id || "", wingetName: v?.winget?.name || "", page: v?.page || "", path: "", note: tl("windowsUpdateThenTheMicrosoft") });
       continue;
     }
     if (pick.action === "driver-remove") {
       const inf = String(pick.key).replace(/^drv:/, "");
       const d = drivers.find((x) => x.inf === inf);
       if (!d || !/^oem\d+\.inf$/i.test(inf) || /^microsoft/i.test(d.provider || "")) { rejected.push({ ...pick, reason: "Only third-party driver packages (oemNN.inf) of the current scan can be removed." }); continue; }
-      steps.push({ key: pick.key, name: d.device, action: "driver-remove", method: "driver-remove", inf, path: "", note: "Backed up with pnputil /export-driver, then removed from the device and the driver store." });
+      steps.push({ key: pick.key, name: d.device, action: "driver-remove", method: "driver-remove", inf, path: "", note: tl("backedUpWithPnputilExport") });
       continue;
     }
     if (pick.action === "service-off" || pick.action === "service-remove") {
@@ -174,7 +175,7 @@ export function buildPlan(selection, { apps = [], candidates = [], startup = [],
       const [, kind, id] = String(pick.key).match(/^driver:(wu|winget):(.+)$/) || [];
       const offer = kind === "wu" && id !== "all" && driverOffers.find((o) => o.id === id);
       const tool = kind === "winget" && [...(driverRules?.vendors || []), ...(driverRules?.boards || [])].map((v) => v.winget).find((w) => w && w.id === id);
-      if (kind === "wu" && (offer || (id === "all" && driverOffers.length))) steps.push({ key: pick.key, name: offer ? offer.title : `${driverOffers.length} driver update(s) from Windows Update`, action: "driver", method: "driver-wu", updateId: offer ? offer.id : "", path: "", note: "Downloaded and installed by Windows Update (the same as Settings > Windows Update > Optional updates)." });
+      if (kind === "wu" && (offer || (id === "all" && driverOffers.length))) steps.push({ key: pick.key, name: offer ? offer.title : `${driverOffers.length} driver update(s) from Windows Update`, action: "driver", method: "driver-wu", updateId: offer ? offer.id : "", path: "", note: tl("downloadedAndInstalledByWindows") });
       else if (tool) steps.push({ key: pick.key, name: tool.name, action: "driver", method: "driver-winget", wingetId: tool.id, wingetName: tool.name, path: "", note: `Installs or updates ${tool.name}, which then updates the drivers it covers.` });
       else rejected.push({ ...pick, reason: "Not a driver update of the current scan. Rescan and choose again." });
       continue;

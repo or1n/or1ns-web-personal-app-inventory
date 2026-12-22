@@ -34,6 +34,20 @@ See what is installed on your PC, what each program takes up, and which ones hav
 2. Double-click **`Start App Inventory.cmd`**. The page opens at http://localhost:8780/app-inventory/ (the Personal suite).
 3. Press **Scan this PC** (about 2 minutes).
 
+## Screenshots
+
+Dark theme, menu on the left, 1440 x 900. The page shows the invented "demo-pc" profile (made by `node scripts/demo-scan.mjs`): well-known programs, nothing from a real PC.
+
+Programs: grouped list with the column titles stuck at the top of the table.
+
+<img src="docs/screenshots/app-inventory.png" width="900" alt="App Inventory, Programs tab">
+
+Compare (the second profile is covered with a black box), Profiles and Clean up:
+
+<img src="docs/screenshots/compare.png" width="900" alt="App Inventory, Compare tab">
+<img src="docs/screenshots/profiles.png" width="900" alt="App Inventory, Profiles tab">
+<img src="docs/screenshots/cleanup.png" width="900" alt="App Inventory, Clean up tab">
+
 ## Features
 
 ### Filters
@@ -91,3 +105,5 @@ A fresh clone needs no real data: the app opens the shipped example profile **de
 
 
 Layout: page width and breakpoints come from the shared library; the app sets no width of its own.
+
+Language: the page text is in `js/i18n-strings.mjs` (English and Dutch, one key per string) and drawn with `t("key")` on the shared i18n module; the language is the suite's (`suite_lang` cookie, set before first paint by `/shared/js/boot-prefs.js`). `tests/i18n.test.mjs` checks that every key exists in both languages with the same placeholders, that none is unused, and that no new hard-coded English appears in the templates (`tests/i18n-allowlist.json`, may only shrink). Your own data is never translated.

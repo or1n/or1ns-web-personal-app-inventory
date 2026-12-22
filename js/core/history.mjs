@@ -2,6 +2,7 @@
 // program is gone, and the latest outcome per item. Pure: runs come from server/history.mjs.
 
 import { adviceByCode } from "./outcomes.mjs";
+import { t as tl } from "../i18n.mjs";
 
 /** One plain sentence: what to do about a failed step (by the code the script wrote, else by its message). */
 export function adviceFor(result, code = "") {
@@ -29,7 +30,7 @@ export function removedBy(item, runs = []) {
 export function goneReason(item, runs = []) {
   const by = removedBy(item, runs);
   if (by) return { by: "cleanup", text: `${by.step}, by the clean-up of ${new Date(by.at).toLocaleString()}.`, at: by.at };
-  return { by: "other", text: "Removed outside App Inventory (by hand, by its own uninstaller or by another program) since the scan.", at: null };
+  return { by: "other", text: tl("removedOutsideAppInventoryBy"), at: null };
 }
 
 /** Latest outcome per item key or name, for marking rows ("failed last time: …"). */

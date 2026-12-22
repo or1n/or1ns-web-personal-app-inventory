@@ -96,7 +96,7 @@ export function buildApps(scan, rules, opts = {}) {
       [/\d+\.\d+/.test(rec.storeDescription || "") || String(rec.storeDescription || "").split(/\s+/).length < 4 ? null : rec.storeDescription, "the Windows package"],
     ].find(([text]) => text) || null;
     let description = saved?.text || cleanDescription(pick?.[0] || null, rec.name);
-    let detailsFrom = saved?.text ? (saved.by === "claude" ? "written by or1n with Claude" : "your own text") : description ? pick[1] : null;
+    let detailsFrom = saved?.text ? (saved.by === "claude" ? "a saved description" : "your own text") : description ? pick[1] : null;
     const homepage = web?.homepage || steam?.website || look?.homepage || cur?.homepage || (steam ? `https://store.steampowered.com/app/${rec.steamAppId}/` : null);
     const publisher = canonicalPublisher(web?.publisher || steam?.publisher || look?.publisher || cur?.publisher || rec.publisher, aliases, brands)
       || canonicalPublisher(publisherFallback(rec.key, opts.publishers), aliases, brands) || "";

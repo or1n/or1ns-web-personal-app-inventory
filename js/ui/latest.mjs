@@ -2,6 +2,7 @@
 // where the user can point to a page that shows the version. The form saves through the server.
 import { html, nothing, fresh } from "/shared/js/view.mjs";
 import { popId, versionHtml } from "./cells.mjs";
+import { t as tl } from "../i18n.mjs";
 
 /** Latest value, or the "?" with its popover. ctx.scope keeps the ids unique when the same app appears twice (table and cards). */
 export function latestCell(a, ctx = {}) {
@@ -10,13 +11,13 @@ export function latestCell(a, ctx = {}) {
   if (a.isFolder) return html`<span class="muted" title="${a.about?.what || "A folder, not a program"}">${a.activity === "system" ? "With Windows" : "Data of a program"}</span>`;
   if (a.latest) {
     const cls = a.latestStatus === "update" ? "is-new" : "";
-    const note = a.latestStatus === "unknown-installed" ? html`<div class="xs muted">installed version not recorded</div>` : "";
+    const note = a.latestStatus === "unknown-installed" ? html`<div class="xs muted">${tl("installedVersionNotRecorded")}</div>` : "";
     // The action button can point here too, so the popover is present whenever the action needs it.
     return html`<span class="ver-num ${cls}" title="${a.latestFrom || ""}">${versionHtml(a.latest)}</span>${note}${a.actionCode === "check" ? whereLooked(a, scope) : ""}`;
   }
   // A part of Windows has no version of its own to look up: Windows Update brings it.
-  if (a.latestStatus === "system") return html`<span class="muted" title="Windows Update keeps Windows' own packages current, so there is no separate latest version to look up.">With Windows</span>`;
-  return html`<button type="button" class="qbtn" popovertarget="${popId(a.key, scope)}" aria-label="Where we looked for the latest ${a.name} version" title="Where we looked">?</button>${whereLooked(a, scope)}`;
+  if (a.latestStatus === "system") return html`<span class="muted" title="${tl("windowsUpdateKeepsWindowsOwn")}">${tl("withWindows")}</span>`;
+  return html`<button type="button" class="qbtn" popovertarget="${popId(a.key, scope)}" aria-label="Where we looked for the latest ${a.name} version" title="${tl("whereWeLooked")}">?</button>${whereLooked(a, scope)}`;
 }
 
 /**
@@ -41,18 +42,18 @@ export function initWhereLooked(appFor) {
 function whereInner(a, id) {
   const trail = (a.latestTried || []).map((t) => html`<li><b>${t.source}:</b> ${t.result}</li>`);
   return html`
-    <h3 id="${id}-title">Where we looked: ${a.name}</h3>
-    <p class="xs muted">Installed version: ${a.version || "not recorded"}. Publisher: ${a.publisher || "not recorded"}.</p>
-    <ol class="trail">${trail.length ? trail : html`<li>No source was checked.</li>`}</ol>
+    <h3 id="${id}-title">${tl("whereWeLooked2")} ${a.name}</h3>
+    <p class="xs muted">${tl("installedVersion")} ${a.version || "not recorded"}${tl("publisher")} ${a.publisher || "not recorded"}.</p>
+    <ol class="trail">${trail.length ? trail : html`<li>${tl("noSourceWasChecked")}</li>`}</ol>
     <form class="where__form" data-latest-form data-key="${a.key}" data-name="${a.name}">
-      <p class="xs strong">Know where to look? Give the page that shows the latest version.</p>
-      <label class="field"><span class="field__label">Web page (https://…)</span>
-        <input class="input" name="url" type="url" required placeholder="https://example.com/downloads" inputmode="url" autocomplete="off"></label>
-      <label class="field"><span class="field__label">Version it shows (optional)</span>
-        <input class="input" name="version" placeholder="for example 3.2.1" autocomplete="off"></label>
+      <p class="xs strong">${tl("knowWhereToLookGive")}</p>
+      <label class="field"><span class="field__label">${tl("webPageHttps")}</span>
+        <input class="input" name="url" type="url" required placeholder="${tl("httpsExampleComDownloads")}" inputmode="url" autocomplete="off"></label>
+      <label class="field"><span class="field__label">${tl("versionItShowsOptional")}</span>
+        <input class="input" name="version" placeholder="${tl("forExample321")}" autocomplete="off"></label>
       <div class="cluster">
-        <button class="btn btn--primary btn--sm" type="submit">Save source</button>
-        <button class="btn btn--ghost btn--sm" type="button" popovertarget="${id}" popovertargetaction="hide">Close</button>
+        <button class="btn btn--primary btn--sm" type="submit">${tl("saveSource")}</button>
+        <button class="btn btn--ghost btn--sm" type="button" popovertarget="${id}" popovertargetaction="hide">${tl("close")}</button>
       </div>
       <p class="form-msg xs" role="status" aria-live="polite"></p>
     </form>`;

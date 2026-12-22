@@ -3,17 +3,18 @@
 import { html, nothing } from "/shared/js/view.mjs";
 import { button } from "./parts.mjs";
 import { fmtBytes } from "../core/names.mjs";
+import { t as tl, locale } from "../i18n.mjs";
 
 // label: one program; count: [one, many] for a group's summary ("3 active", "2 remnants").
 export const ACTIVITY = {
-  remnant: { label: "Remnant", count: ["remnant", "remnants"], tone: "bad", tip: "Left over: no program behind it, an empty folder, or an entry whose folder is gone." },
-  unmatched: { label: "Unmatched folder", count: ["unmatched", "unmatched"], tone: "warn", tip: "A folder with files that no installed program matches. Check whether it is left over." },
-  check: { label: "Check size", count: ["check size", "check size"], tone: "warn", tip: "Installed, but much larger than usual for this program." },
-  shared: { label: "Shared folder", count: ["shared", "shared"], tone: "info", tip: "Several programs use this folder, so it is not this program's size alone." },
-  system: { label: "Windows part", count: ["Windows part", "Windows parts"], tone: "muted", tip: "Part of Windows itself." },
-  data: { label: "Program data", count: ["program data", "program data"], tone: "muted", tip: "Settings or saved files of an installed program. Keep it while that program is installed." },
-  active: { label: "Active", count: ["active", "active"], tone: "good", tip: "Installed and has files in its folder." },
-  unknown: { label: "Unknown", count: ["unknown", "unknown"], tone: "muted", tip: "Not enough information: no folder recorded, protected by Windows, or not measured." },
+  remnant: { label: tl("remnant"), count: ["remnant", "remnants"], tone: "bad", tip: "Left over: no program behind it, an empty folder, or an entry whose folder is gone." },
+  unmatched: { label: tl("unmatchedFolder"), count: ["unmatched", "unmatched"], tone: "warn", tip: "A folder with files that no installed program matches. Check whether it is left over." },
+  check: { label: tl("checkSize"), count: ["check size", "check size"], tone: "warn", tip: "Installed, but much larger than usual for this program." },
+  shared: { label: tl("sharedFolder"), count: ["shared", "shared"], tone: "info", tip: "Several programs use this folder, so it is not this program's size alone." },
+  system: { label: tl("windowsPart"), count: ["Windows part", "Windows parts"], tone: "muted", tip: "Part of Windows itself." },
+  data: { label: tl("programData"), count: ["program data", "program data"], tone: "muted", tip: "Settings or saved files of an installed program. Keep it while that program is installed." },
+  active: { label: tl("active"), count: ["active", "active"], tone: "good", tip: "Installed and has files in its folder." },
+  unknown: { label: tl("unknown2"), count: ["unknown", "unknown"], tone: "muted", tip: "Not enough information: no folder recorded, protected by Windows, or not measured." },
 };
 
 const tip = (text, tone, why) => html`<span class="badge badge--${tone}" title="${why || ""}">${text}</span>`;
@@ -44,7 +45,7 @@ export function activityBadge(a) {
 /** Size, with where it came from on hover and the typical range when the dataset has one. */
 export function sizeText(a) {
   if (a.sizeBytes == null) return html`<span class="size-val muted" title="${a.activityWhy || "No size known."}">—</span>`;
-  const exp = a.expected ? html`<span class="xs muted" title="${a.expected.source}">typical ${a.expected.minMB}–${a.expected.maxMB} MB</span>` : "";
+  const exp = a.expected ? html`<span class="xs muted" title="${a.expected.source}">${tl("typical")} ${a.expected.minMB}–${a.expected.maxMB} MB</span>` : "";
   return html`<span class="size-val" title="${a.sizeFrom || "Measured folder"}">${fmtBytes(a.sizeBytes)}${a.sizePartial ? "+" : ""}</span>${exp}`;
 }
 
@@ -62,8 +63,8 @@ export function sizeActivitySummary(s) {
   const missing = s.count - s.sized;
   const total = s.totalBytes != null
     ? html`<span class="size-val" title="Total of the ${s.sized} program(s) with a known size${missing ? `; ${missing} have no size, so the real total is higher` : ""}">${fmtBytes(s.totalBytes)}${missing ? "+" : ""}</span>
-       <span class="xs muted">total${missing ? `, ${s.sized} of ${s.count} measured` : ` of ${s.count}`}</span>`
-    : html`<span class="size-val muted" title="No program in this group has a known size">—</span>`;
+       <span class="xs muted">${tl("total")}${missing ? `, ${s.sized} of ${s.count} measured` : ` of ${s.count}`}</span>`
+    : html`<span class="size-val muted" title="${tl("noProgramInThisGroup")}">—</span>`;
   const pills = ACTIVITY_ORDER.filter((k) => s.activity?.[k]).map((k) => {
     const n = s.activity[k];
     const v = ACTIVITY[k];
@@ -92,7 +93,7 @@ function segmentHtml(seg) {
 
 /** The full install folder, small enough to show in full, and how it was found. */
 export function locationCell(a) {
-  if (!a.location) return html`<span class="muted" title="No program folder was recorded or found.">Not recorded</span>${a.locationFrom ? html`<div class="loc-from">${a.locationFrom}</div>` : ""}`;
+  if (!a.location) return html`<span class="muted" title="${tl("noProgramFolderWasRecorded")}">${tl("notRecorded")}</span>${a.locationFrom ? html`<div class="loc-from">${a.locationFrom}</div>` : ""}`;
   return html`${pathHtml(a.location)}<div class="loc-from">${a.locationFrom || ""}</div>`;
 }
 
@@ -102,24 +103,24 @@ export function versionHtml(v) {
 }
 
 export function versionCell(v, flagged) {
-    return v ? html`<span class="ver-num ${flagged || ""}" title=${flagged === "is-old" ? "A newer version is available" : nothing}>${versionHtml(v)}</span>` : html`<span class="muted" title="The scan did not record a version.">—</span>`;
+    return v ? html`<span class="ver-num ${flagged || ""}" title=${flagged === "is-old" ? "A newer version is available" : nothing}>${versionHtml(v)}</span>` : html`<span class="muted" title="${tl("theScanDidNotRecord")}">—</span>`;
 }
 
 /** When it was installed (or its folder made), with how long ago: "22 Dec 2025 · 11 months ago". */
 export function installDateHtml(a) {
-  if (!a.installedOn) return html`<span class="muted xs" title="Windows recorded no install date, and the folder's date is not known yet (Look inside reads it).">Not recorded</span>`;
+  if (!a.installedOn) return html`<span class="muted xs" title="${tl("windowsRecordedNoInstallDate")}">${tl("notRecorded")}</span>`;
   const d = new Date(`${a.installedOn}T12:00:00`);
   const days = Math.max(0, Math.round((Date.now() - d.getTime()) / 86400000));
   const ago = days < 1 ? "today" : days < 45 ? `${days} day${days === 1 ? "" : "s"} ago` : days < 600 ? `${Math.round(days / 30.4)} months ago` : `${(days / 365.25).toFixed(1)} years ago`;
   const old = days > 730 ? " date--old" : "";
-  return html`<span class="date${old}" title="${`${a.installedFrom || ""}${old ? ". Installed more than two years ago." : ""}`}">${d.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })}</span><div class="xs muted">${ago}</div>`;
+  return html`<span class="date${old}" title="${`${a.installedFrom || ""}${old ? ". Installed more than two years ago." : ""}`}">${d.toLocaleDateString(locale(), { day: "numeric", month: "short", year: "numeric" })}</span><div class="xs muted">${ago}</div>`;
 }
 
 /** Where a program was found: a short label that opens to list each piece of evidence. */
 export function foundInCell(a) {
   const label = (a.foundIn.join(" · ") || "—");
   if (!a.evidence.length) return html`<span class="xs">${label}</span>`;
-  return html`<details class="evidence"><summary class="disclose disclose--inline" title="Show every place the scan saw this program">${label}</summary><ul>${a.evidence.map((e) => html`<li>${e}</li>`)}</ul></details>`;
+  return html`<details class="evidence"><summary class="disclose disclose--inline" title="${tl("showEveryPlaceTheScan")}">${label}</summary><ul>${a.evidence.map((e) => html`<li>${e}</li>`)}</ul></details>`;
 }
 
 const TAG_TIPS = {
@@ -136,7 +137,7 @@ export function tagBadges(a) {
 export function pageLink(a) {
   const short = (u) => { try { return new URL(u).hostname.replace(/^www\./, ""); } catch { return u; } };
   const url = a.appPage || (a.builtIn ? "https://www.microsoft.com/windows" : a.companyPage) || a.homepage;
-  if (!url) return html`<span class="muted xs" title="No official page or company site was found.">No page found</span>`;
+  if (!url) return html`<span class="muted xs" title="${tl("noOfficialPageOrCompany")}">${tl("noPageFound")}</span>`;
   const label = a.appPage ? "Official page" : a.builtIn ? "Windows" : "Company site";
   return html`<a href="${url}" target="_blank" rel="noopener" title="${url}">${label}</a> <span class="muted xs">${short(url)}</span>`;
 }
@@ -151,7 +152,7 @@ export function popId(key, scope = "") {
 /** The one action for an app: a button when it can be done here, otherwise a short note with a tooltip. */
 export function actionButton(a, scope = "") {
   if (a.updatable) return button("Update", { variant: "primary", size: "sm", at: { "data-update": a.key, "data-name": a.name, title: `Update ${a.name} to ${a.latest} with winget, in a visible PowerShell window (asks first)` } });
-  if (a.actionCode === "check") return button("Find version", { size: "sm", at: { popovertarget: popId(a.key, scope), title: "See where we looked, and add a page that shows the latest version" } });
+  if (a.actionCode === "check") return button("Find version", { size: "sm", at: { popovertarget: popId(a.key, scope), title: tl("seeWhereWeLookedAnd") } });
   const note = (text, why) => html`<span class="muted small" title="${why}">${text}</span>`;
   if (a.actionCode === "keep") return note("Keep", a.latestStatus === "system" ? "A part of Windows: Windows Update keeps it current. Keep it." : "A Windows or system part: keep it.");
   if (a.actionCode === "review") return note("Check first", a.superseded?.why || a.activityWhy || "Look at it before you remove anything.");
@@ -165,8 +166,8 @@ export function actionButton(a, scope = "") {
 export function programCell(a, label) {
   const desc = a.description
     ? html`<div class="clamp-3 desc" title="${a.description}">${a.description}</div>`
-    : html`<div class="muted xs">No description yet.</div>`;
-  const from = a.detailsFrom ? html`<div class="xs muted">Description: ${a.detailsFrom}</div>` : "";
-  const variant = a.variant ? html` <span class="xs muted" title="Another program has the same name; this tells the two apart">(${a.variant})</span>` : "";
-  return html`<strong>${label || a.name}</strong>${variant}${a.wingetId ? html` <span class="xs muted mono" title="winget ID">${a.wingetId}</span>` : ""}${desc}${from}`;
+    : html`<div class="muted xs">${tl("noDescriptionYet")}</div>`;
+  const from = a.detailsFrom ? html`<div class="xs muted">${tl("description")} ${a.detailsFrom}</div>` : "";
+  const variant = a.variant ? html` <span class="xs muted" title="${tl("anotherProgramHasTheSame")}">(${a.variant})</span>` : "";
+  return html`<strong>${label || a.name}</strong>${variant}${a.wingetId ? html` <span class="xs muted mono" title="${tl("wingetId")}">${a.wingetId}</span>` : ""}${desc}${from}`;
 }

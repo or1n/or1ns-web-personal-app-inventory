@@ -53,10 +53,7 @@ html { scroll-behavior: smooth; }
 
 /* ---- Table cells ---- */
 .data-table th { white-space: normal; line-height: 1.2; }
-/* The column titles stay at the top of the window while you scroll through the programs. The table never needs
-   to scroll sideways (cards replace it below its width), so it can let the titles stick to the window. */
-#table-host .data-table { overflow: visible; }
-#table-host .tree-table > thead th { position: sticky; top: var(--stick-top, 0px); z-index: 3; box-shadow: 0 1px 0 var(--tt-frame); }
+/* The column titles stay at the top of the table box (the shared .table-wrap scrolls inside itself, with its titles stuck at its top), so they never sit on top of the first rows. */
 
 /* The header stays at the top of a wide window (tabs, Back to top, theme and Scan always one click away), with a
    shadow once the page has scrolled under it. js/app.mjs puts its height in --stick-top for the column titles. */
@@ -227,8 +224,6 @@ body.is-picking, body.is-picking * { user-select: none; cursor: cell !important;
 .spec dd { margin: 0; overflow-wrap: anywhere; }
 .sources-table { width: 100%; border-collapse: collapse; }
 .sources-table th, .sources-table td { text-align: left; padding: var(--space-1) var(--space-2); border-bottom: var(--border-w) solid var(--border); vertical-align: top; }
-.table-wrap { overflow-x: auto; }
-.tile__sub-title { font-size: var(--text-md); margin: var(--space-4) 0 var(--space-1); }
 
 /* Credits (the footer itself comes from shared/design/components.css). */
 .footer__note { margin: 0; }
@@ -244,8 +239,8 @@ body.is-picking, body.is-picking * { user-select: none; cursor: cell !important;
 .spec-card .spec { grid-template-columns: 1fr; gap: 6px; }
 .spec-card .spec > div { display: grid; grid-template-columns: 7.5rem minmax(0, 1fr); gap: var(--space-2); }
 .vol { display: grid; gap: 3px; margin-bottom: 4px; }
-.vol__bar, .share { display: block; height: 5px; background: var(--panel-2); border: var(--border-w) solid var(--border); }
-.vol__bar > span, .share > span { display: block; height: 100%; background: color-mix(in srgb, var(--accent) 60%, transparent); }
+.share { display: block; height: 5px; background: var(--panel-2); border: var(--border-w) solid var(--border); }
+.share > span { display: block; height: 100%; background: color-mix(in srgb, var(--accent) 60%, transparent); }
 .share { margin-top: 4px; max-width: 8rem; }
 .details-panels { margin-top: var(--space-4); }
 .sub-panel { box-shadow: none; }

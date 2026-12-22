@@ -9,6 +9,7 @@ import { badge } from "./parts.mjs";
 import { toggleView } from "/shared/js/tree-table.mjs";
 import { installDateHtml, programCell, statusBadge, sizeActivityCell, sizeActivitySummary, locationCell, pathHtml, foundInCell, pageLink, actionButton, tagBadges, versionCell } from "./cells.mjs";
 import { latestCell } from "./latest.mjs";
+import { t as tl } from "../i18n.mjs";
 
 const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
 
@@ -25,58 +26,58 @@ function groupName(node, s, ctx) {
 
 function latestSummary(s) {
   const parts = [];
-  if (s.updates) parts.push(html`<span class="badge badge--warn" title="Programs in this group with a newer version">${plural(s.updates, "update", "updates")}</span>`);
-  if (s.latestCount) parts.push(html`<span class="badge badge--good" title="Programs in this group that are up to date">${s.latestCount} latest</span>`);
-  if (s.unknownLatest) parts.push(html`<span class="badge badge--muted" title="Programs with no known latest version (?)">${s.unknownLatest} unknown</span>`);
+  if (s.updates) parts.push(html`<span class="badge badge--warn" title="${tl("programsInThisGroupWith")}">${plural(s.updates, "update", "updates")}</span>`);
+  if (s.latestCount) parts.push(html`<span class="badge badge--good" title="${tl("programsInThisGroupThat")}">${s.latestCount} ${tl("latest")}</span>`);
+  if (s.unknownLatest) parts.push(html`<span class="badge badge--muted" title="${tl("programsWithNoKnownLatest")}">${s.unknownLatest} ${tl("unknown")}</span>`);
   return parts.length ? html`<div class="badges">${parts}</div>` : html`<span class="muted">—</span>`;
 }
 
 export const COLUMNS = [
   {
-    key: "name", label: "Program", width: "17%", tip: "Name, what it does, and where the description came from.",
+    key: "name", label: tl("program"), width: "17%", tip: "Name, what it does, and where the description came from.",
     cell: (a, ctx) => programCell(a, ctx.level > 0 && a.familyName ? a.familyChild : a.name),
     group: groupName,
   },
   {
-    key: "publisher", label: "Publisher", width: "12%", tip: "The company (spellings merged into one name) and its official page.",
+    key: "publisher", label: tl("publisher2"), width: "12%", tip: "The company (spellings merged into one name) and its official page.",
     cell: (a) => html`${a.publisher || "—"}<div class="xs">${pageLink(a)}</div>`,
     group: (n, s) => (s.publisher || "—"),
   },
   {
-    key: "category", label: "Category", width: "10%", tip: "What kind of program it is, with flags such as Built-in or Older release.",
+    key: "category", label: tl("category"), width: "10%", tip: "What kind of program it is, with flags such as Built-in or Older release.",
     cell: (a) => html`${(a.category)}${a.tags.length ? html`<div class="tags">${tagBadges(a)}</div>` : ""}`,
-    group: (n, s) => (s.category || "—") + (s.older ? html`<div class="tags"><span class="badge badge--warn" title="Older releases in this group">${s.older} older</span></div>` : ""),
+    group: (n, s) => (s.category || "—") + (s.older ? html`<div class="tags"><span class="badge badge--warn" title="${tl("olderReleasesInThisGroup")}">${s.older} ${tl("older")}</span></div>` : ""),
   },
   {
-    key: "version", label: "Version", width: "8%", cls: "ver", tip: "The version on this PC.",
+    key: "version", label: tl("version"), width: "8%", cls: "ver", tip: "The version on this PC.",
     cell: (a) => versionCell(a.version, a.updatable ? "is-old" : ""),
     group: () => html`<span class="muted">—</span>`,
   },
   {
-    key: "installedOn", label: "Installed on", width: "7%", tip: "When it was installed: Windows' own record, or else when its folder was made. Dates over two years old are marked.",
+    key: "installedOn", label: tl("installedOn"), width: "7%", tip: "When it was installed: Windows' own record, or else when its folder was made. Dates over two years old are marked.",
     cell: installDateHtml,
-    group: (n) => { const d = n.children ? null : null; return html`<span class="muted">—</span>`; },
+    group: (_n) => { return html`<span class="muted">—</span>`; },
   },
   {
-    key: "latest", label: "Latest and action", width: "13%", tip: "The newest version found, whether this PC has it, and what you can do. A ? shows where we looked.",
+    key: "latest", label: tl("latestAndAction"), width: "13%", tip: "The newest version found, whether this PC has it, and what you can do. A ? shows where we looked.",
     cell: (a, ctx) => html`<div class="latest-line badges">${latestCell(a, ctx)} ${statusBadge(a)}</div><div class="action-line">${actionButton(a, ctx?.scope)}</div>`,
     group: (n, s) => latestSummary(s),
   },
   {
-    key: "size", label: "Size and activity", width: "10%", tip: "How much space it takes, and whether it looks in use or left over. A group shows its total and how many programs have each activity.",
+    key: "size", label: tl("sizeAndActivity"), width: "10%", tip: "How much space it takes, and whether it looks in use or left over. A group shows its total and how many programs have each activity.",
     cell: sizeActivityCell,
     group: (n, s) => sizeActivitySummary(s),
   },
   {
-    key: "installedVia", label: "Installed via and found in", width: "10%", tip: "How it got onto this PC, and every place the scan saw it.",
+    key: "installedVia", label: tl("installedViaAndFoundIn"), width: "10%", tip: "How it got onto this PC, and every place the scan saw it.",
     cell: (a) => html`${a.installedVia || "—"}<div>${foundInCell(a)}</div>`,
     group: (n, s) => html`${s.installedVia || "—"}<div class="xs muted">${s.foundIn.join(" · ")}</div>`,
   },
   {
-    key: "location", label: "Location", width: "13%", cls: "loc", tip: "The program's folder, and how it was found.",
+    key: "location", label: tl("location"), width: "13%", cls: "loc", tip: "The program's folder, and how it was found.",
     cell: locationCell,
     group: (n, s) => (s.location
-      ? html`${pathHtml(s.location)}<div class="loc-from">Folder all of them share</div>`
-      : html`<span class="muted xs">Different folders</span>`),
+      ? html`${pathHtml(s.location)}<div class="loc-from">${tl("folderAllOfThemShare")}</div>`
+      : html`<span class="muted xs">${tl("differentFolders")}</span>`),
   },
 ];

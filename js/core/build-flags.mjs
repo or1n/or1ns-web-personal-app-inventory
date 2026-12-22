@@ -1,6 +1,7 @@
 // App Inventory build: twins, flags and install dates (split from build.mjs).
 import { cleanName, baseKey, yearOf } from "./names.mjs";
 import { parsePackage } from "./build-records.mjs";
+import { t as tl } from "../i18n.mjs";
 
 export function childLabel(rec, fam) {
   let s = cleanName(rec.rawName || rec.name, { keepVersion: true });
@@ -42,7 +43,7 @@ export function markTwins(apps) {
       a.variant = pick(a) || null;
       if (a.builtIn || a.familyId || list.some((b) => b !== a && b.builtIn)) continue;
       const others = list.filter((b) => b !== a).map((b) => `${kindOf(b)}${b.version ? ` ${b.version}` : ""}${b.location ? ` in ${b.location}` : ""}`);
-      a.tags.push({ id: "twice", label: "Installed twice", tone: "warn", why: `Also installed as ${others.join("; ")}. Two installs of one program take space twice and can confuse updates: check whether you still need both.` });
+      a.tags.push({ id: "twice", label: tl("installedTwice"), tone: "warn", why: `Also installed as ${others.join("; ")}. Two installs of one program take space twice and can confuse updates: check whether you still need both.` });
     }
   }
 }
@@ -75,9 +76,9 @@ export function flag(apps, families) {
     }
   }
   for (const a of apps) {
-    if (a.builtIn) a.tags.push({ id: "builtin", label: "Built-in", tone: "info", why: "Part of Windows or a Microsoft Store system package." });
-    if (a.critical) a.tags.push({ id: "critical", label: "Critical", tone: "bad", why: a.builtIn ? "Windows component. Removing it can break Windows features." : `Category "${a.category}" is marked critical in rules: it can hold drivers, security or system tools.` });
-    if (a.superseded) a.tags.push({ id: "superseded", label: "Older release", tone: "warn", why: a.superseded.why });
+    if (a.builtIn) a.tags.push({ id: "builtin", label: tl("builtIn"), tone: "info", why: "Part of Windows or a Microsoft Store system package." });
+    if (a.critical) a.tags.push({ id: "critical", label: tl("critical"), tone: "bad", why: a.builtIn ? "Windows component. Removing it can break Windows features." : `Category "${a.category}" is marked critical in rules: it can hold drivers, security or system tools.` });
+    if (a.superseded) a.tags.push({ id: "superseded", label: tl("olderRelease"), tone: "warn", why: a.superseded.why });
     a.actionCode = a.updatable ? "update"
       : (a.superseded || a.activity === "remnant" || a.activity === "check") ? "review"
       : a.latestStatus === "update" ? "manual"

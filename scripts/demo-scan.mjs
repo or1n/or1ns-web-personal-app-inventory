@@ -15,10 +15,10 @@ const registry = [
   reg("Notepad++", "8.7.4", "Notepad++ Team", "C:\\Program Files\\Notepad++", 14),
   reg("Git", "2.47.1", "The Git Development Community", "C:\\Program Files\\Git", 330),
   reg("Node.js", "22.12.0", "Node.js Foundation", "C:\\Program Files\\nodejs", 85),
-  reg("Visual Studio Code", "1.96.2", "Microsoft Corporation", "C:\\Users\\demo\\AppData\\Local\\Programs\\Microsoft VS Code", 390),
-  reg("Discord", "1.0.9176", "Discord Inc.", "C:\\Users\\demo\\AppData\\Local\\Discord", 410),
+  reg("Visual Studio Code", "1.96.2", "Microsoft Corporation", "C:\\Program Files\\Microsoft VS Code", 390),
+  reg("Discord", "1.0.9176", "Discord Inc.", "C:\\Program Files\\Discord", 410),
   reg("Steam", "2.10.91.91", "Valve Corporation", "C:\\Program Files (x86)\\Steam", 1900),
-  reg("Spotify", "1.2.52", "Spotify AB", "C:\\Users\\demo\\AppData\\Roaming\\Spotify", 380),
+  reg("Spotify", "1.2.52", "Spotify AB", "C:\\Program Files\\Spotify", 380),
   reg("OBS Studio", "31.0.0", "OBS Project", "C:\\Program Files\\obs-studio", 520),
   reg("Blender", "4.3.2", "Blender Foundation", "C:\\Program Files\\Blender Foundation\\Blender 4.3", 1700),
   reg("GIMP", "2.10.38", "The GIMP Team", "C:\\Program Files\\GIMP 2", 900),
@@ -31,8 +31,8 @@ const winget = { installed: registry.map((r) => ({ Name: r.name, Id: r.name.repl
   { Name: "Node.js", Id: "OpenJS.NodeJS", Version: "22.12.0", Available: "22.13.0" },
 ] };
 const scan = {
-  machine: "Demo PC", computerName: "DEMO-PC", user: "demo", scannedAt: "2026-12-19T10:00:00.000Z", os: "Windows 11 Pro 24H2", wingetOk: true,
-  hardware: { cpu: { name: "Example 8-core CPU" }, memory: { totalGB: 32 }, bios: { version: "1.0", releaseDate: "2025-01-01" }, board: { manufacturer: "Example", product: "Board" } },
+  machine: "Demo PC", computerName: "DEMO-PC", scannedAt: "2026-12-19T10:00:00.000Z", os: "Windows 11 Pro 24H2", wingetOk: true,
+  hardware: { cpu: { name: "Example 8-core CPU", cores: 8, threads: 16, maxMHz: 4700 }, memory: { totalGB: 32, sticks: 2, configuredMHz: 3200, speedMHz: 3200 }, gpus: [{ name: "Example graphics card", driverVersion: "1.0.0", driverDate: "2025-01-01" }], network: [{ description: "Example network adapter" }], bios: { version: "1.0", releaseDate: "2025-01-01" }, board: { manufacturer: "Example", product: "Board" } },
   registry, store: [], winget, startMenu: [], folders: [], startup: [], services: [], sizes: {},
 };
 /** Writes the example profile "demo-pc" into <out>/profiles. */

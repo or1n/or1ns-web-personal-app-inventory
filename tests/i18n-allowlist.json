@@ -1,0 +1,29 @@
+{
+ "app.mjs": {
+  "App Inventory": 1
+ },
+ "ui/cells.mjs": {
+  "Total of the \u0001 program(s) with a known size\u0001": 1
+ },
+ "ui/cleanup.mjs": {
+  "Choose \u0001": 1,
+  "\u0001 in this list": 1,
+  "\u0001 chosen in this list": 1
+ },
+ "ui/details.mjs": {
+  "Open or close: \u0001": 1,
+  "\u0001% of all items": 1,
+  "\u0001. Installs only a newer version.": 1,
+  "\u0001, in a PowerShell window": 1,
+  "Checked \u0001": 1
+ },
+ "ui/filters.mjs": {
+  "\u0001 Click again to show all.": 1
+ },
+ "ui/history.mjs": {
+  "Open or close: \u0001": 1
+ },
+ "ui/latest.mjs": {
+  "Where we looked for the latest \u0001 version": 1
+ }
+}

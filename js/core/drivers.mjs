@@ -1,3 +1,4 @@
+import { t as tl } from "../i18n.mjs";
 // What to do about each driver and the BIOS, worked out the same way for any PC (rules/drivers.json holds the vendor
 // knowledge; nothing here names a device). For every driver:
 //   1. Windows Update offers a newer one (scan: driverUpdates)        -> scripted: the script installs it
@@ -82,7 +83,7 @@ export function resolveDriver(d, ctx) {
     if (c === -1) { status = "update"; latest = { version: cat.version, date: "", src: `https://www.catalog.update.microsoft.com/Search.aspx?q=${encodeURIComponent(cat.query || d.hardwareId)}`, checked: "at the scan", title: cat.title }; why = `The Microsoft Update Catalog has ${cat.title}, newer than ${d.version}.`; }
     else if (c != null) { status = "ok"; why = `Up to date with the Microsoft Update Catalog (newest there: ${cat.version}).`; latest = { version: cat.version, date: "", src: `https://www.catalog.update.microsoft.com/Search.aspx?q=${encodeURIComponent(cat.query || d.hardwareId)}`, checked: "at the scan" }; }
   }
-  if (d.hardwareId && d.inf) steps.push({ kind: "best", label: "Update: Windows Update, then the Update Catalog, then the vendor's tool", inf: d.inf });
+  if (d.hardwareId && d.inf) steps.push({ kind: "best", label: tl("updateWindowsUpdateThenThe"), inf: d.inf });
   // 2. The newest known release, compared with the installed package (or the driver's own version).
   if (v) {
     const chipset = chipsetOf(hardware, rules);
@@ -116,7 +117,7 @@ export function resolveDriver(d, ctx) {
   } else {
     // 5. Unknown vendor: Windows Update, the board, a search.
     if (board) steps.push({ kind: "board", label: `${board.vendor} ${board.model} driver downloads`, url: board.driversUrl });
-    steps.push({ kind: "search", label: "Search for its driver", url: fill(rules?.fallback?.search || "https://duckduckgo.com/?q={query}", { query: `${d.device} ${d.provider || ""} driver download` }) });
+    steps.push({ kind: "search", label: tl("searchForItsDriver"), url: fill(rules?.fallback?.search || "https://duckduckgo.com/?q={query}", { query: `${d.device} ${d.provider || ""} driver download` }) });
   }
   if (status === "unknown") {
     const age = d.date ? Math.floor((now - Date.parse(d.date)) / 86400000) : null;

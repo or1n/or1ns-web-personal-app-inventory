@@ -2,18 +2,19 @@
 import { normalizeName, cleanName, nameSimilarity, compareVersions } from "./names.mjs";
 import { cleanPublisher } from "./publishers.mjs";
 import { lowerPath, parentOf, folderByName, bestChildFolder, isVendorFolder, isGeneralFolder } from "./location.mjs";
+import { t as tl } from "../i18n.mjs";
 
 export const EMPTY_FAMILIES = { families: [], superseded: [] };
 // Datasets are plain objects keyed by app: only their own keys count (an app called "constructor" finds nothing).
 export const own = (o, k) => (o && Object.hasOwn(o, k) ? o[k] : undefined);
 export const ACTION = {
-  update: { label: "Update (winget)", rank: 0 },
-  review: { label: "Review (older, leftover or large)", rank: 1 },
-  check: { label: "Find latest version", rank: 2 },
-  manual: { label: "Update manually", rank: 3 },
-  store: { label: "Updates in Store", rank: 4 },
-  ok: { label: "Up to date", rank: 5 },
-  keep: { label: "Keep (system)", rank: 6 },
+  update: { label: tl("updateWinget"), rank: 0 },
+  review: { label: tl("reviewOlderLeftoverOrLarge"), rank: 1 },
+  check: { label: tl("findLatestVersion"), rank: 2 },
+  manual: { label: tl("updateManually"), rank: 3 },
+  store: { label: tl("updatesInStore"), rank: 4 },
+  ok: { label: tl("upToDate"), rank: 5 },
+  keep: { label: tl("keepSystem"), rank: 6 },
 };
 
 const isWingetPackage = (id) => !!id && !/^(ARP|MSIX)/i.test(id);

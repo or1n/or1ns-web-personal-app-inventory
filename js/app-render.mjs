@@ -20,18 +20,19 @@ import { latestCell } from "./ui/latest.mjs";
 import { fmtBytes } from "./core/names.mjs";
 import { build, computeView, state } from "./app-state.mjs";
 import { syncTop } from "./app-layout.mjs";
+import { t as tl, locale } from "./i18n.mjs";
 
 // ---- Rendering: programs --------------------------------------------------------------------
 
 export function render() {
   if (!state.current) {
-    fresh(html`<p class="empty">No profile loaded. Click Scan this PC, or import a scan in Profiles.</p>`, $("table-host"));
-    fresh(html`<p class="empty">No profile loaded.</p>`, $("candidates-host"));
+    fresh(html`<p class="empty">${tl("noProfileLoadedClickScan")}</p>`, $("table-host"));
+    fresh(html`<p class="empty">${tl("noProfileLoaded")}</p>`, $("candidates-host"));
     $("summary").textContent = "";
     setEnabled($("update-all"), false, "Scan this PC first: then the programs with an update can be updated here.");
     setLabel($("update-all"), "Update all (0)");
     fresh("", $("sources"));
-    $("profile-text").textContent = "No profile loaded.";
+    $("profile-text").textContent = tl("noProfileLoaded");
     setEnabled($("expand-all"), false, "Scan this PC first.");
     setEnabled($("collapse-all"), false, "Scan this PC first.");
     return;
@@ -48,11 +49,11 @@ export function render() {
   // Wide screens show the table; below its minimum width (css/app.css) the same programs show as cards.
   fresh(filtered.length
     ? html`${treeTableView({
-        tree: state.tree, open: state.open, columns: COLUMNS, sort: state.sort, label: "Installed programs, grouped",
+        tree: state.tree, open: state.open, columns: COLUMNS, sort: state.sort, label: tl("installedProgramsGrouped"),
         cell: (c, app, ctx) => c.cell(app, ctx),
         groupCell: (c, node, ctx) => c.group(node, summaryOf(node), ctx),
       })}${cardsHtml(state.visible)}`
-    : html`<p class="empty">Nothing matches these filters. <button type="button" class="btn btn--ghost btn--sm" data-clear title="Show every program again">Clear filters</button></p>`, $("table-host"));
+    : html`<p class="empty">${tl("nothingMatchesTheseFilters")} <button type="button" class="btn btn--ghost btn--sm" data-clear title="${tl("showEveryProgramAgain")}">${tl("clearFilters")}</button></p>`, $("table-host"));
 
   updateCounts(cur.apps, state.filters);
   const sized = filtered.filter((a) => a.sizeBytes != null);
@@ -61,7 +62,7 @@ export function render() {
     + (state.group ? ` · ${cur.groups.length} groups, ${cur.brands.length} companies` : "")
     + (sized.length ? ` · ${fmtBytes(total)} in total (${sized.length} with a known size)` : "");
   renderListTools();
-  $("profile-text").textContent = `${cur.scan.machine}${cur.scan.computerName ? ` · ${cur.scan.computerName}` : ""} · scanned ${new Date(cur.scan.scannedAt).toLocaleString()} · ${cur.scan.os || ""}${cur.scan.wingetOk ? "" : " · winget not found"}`;
+  $("profile-text").textContent = `${cur.scan.machine}${cur.scan.computerName ? ` · ${cur.scan.computerName}` : ""} · scanned ${new Date(cur.scan.scannedAt).toLocaleString(locale())} · ${cur.scan.os || ""}${cur.scan.wingetOk ? "" : " · winget not found"}`;
   renderSources(cur.scan);
   renderCandidates();
 }
@@ -87,12 +88,12 @@ function cardsHtml(apps) {
     columns: [], rows: apps, rowKey: (a) => a.key,
     cardTitle: (a) => html`${programCell(a, a.name)}${a.groupName ? html`<div class="xs muted">${a.brandName ? `${a.brandName} · ` : ""}${a.groupName}</div>` : ""}`,
     cardMeta: [
-      { label: "Installed", cell: (a) => (a.version || "—") },
-      { label: "Latest", cell: (a) => html`${latestCell(a, { scope: "card" })} ${statusBadge(a)}` },
-      { label: "Size and activity", cell: sizeActivityCell },
-      { label: "Publisher", cell: (a) => html`${(a.publisher || "—")} · ${pageLink(a)}` },
-      { label: "Installed via", cell: (a) => html`${a.installedVia || "—"}<div>${foundInCell(a)}</div>` },
-      { label: "Location", cell: locationCell },
+      { label: tl("installed"), cell: (a) => (a.version || "—") },
+      { label: tl("latest2"), cell: (a) => html`${latestCell(a, { scope: "card" })} ${statusBadge(a)}` },
+      { label: tl("sizeAndActivity"), cell: sizeActivityCell },
+      { label: tl("publisher2"), cell: (a) => html`${(a.publisher || "—")} · ${pageLink(a)}` },
+      { label: tl("installedVia"), cell: (a) => html`${a.installedVia || "—"}<div>${foundInCell(a)}</div>` },
+      { label: tl("location"), cell: locationCell },
     ],
     cardFoot: (a) => actionButton(a, "card"),
     empty: "Nothing matches these filters.",
@@ -103,7 +104,7 @@ function cardsHtml(apps) {
 function renderSources(scan) {
   const list = (scan.sources || []).filter((s) => s.id !== "hardware");
   fresh(list.length
-    ? html`Read: ${list.map((s) => html`<span title="${s.where}">${s.label} <strong>${s.count}</strong></span>`).flatMap((x, i) => (i ? [" · ", x] : [x]))}`
+    ? html`${tl("read")} ${list.map((s) => html`<span title="${s.where}">${s.label} <strong>${s.count}</strong></span>`).flatMap((x, i) => (i ? [" · ", x] : [x]))}`
     : "", $("sources"));
 }
 
@@ -122,7 +123,6 @@ export function renderCandidates() {
   const all = state.current.candidates.filter((c) => !q || `${c.name} ${c.about?.owner || ""} ${c.about?.what || ""} ${c.installLocation || ""}`.toLowerCase().includes(q));
   const f = state.candUi.filter;
   const cands = all.filter((c) => candMatches(c, f));
-  const described = all.filter((c) => c.about).length;
   $("candidates-count").textContent = `${all.length} item(s)`;
   fresh(CAND_FILTERS.map(([v, label, tip]) => {
     const n = all.filter((c) => candMatches(c, v)).length;
@@ -132,11 +132,11 @@ export function renderCandidates() {
     id: "candidates", rows: cands, sort: state.candUi.sort, caption: "Folders that no installed program claims", minWidth: 1000,
     empty: all.length ? "No folder matches this filter." : "No folders to review.",
     columns: [
-      { key: "name", label: "Folder or entry", width: "15%", sort: (c) => c.name, tip: "The folder's name and where it is.", cell: (c) => html`<strong>${c.name}</strong><div class="xs muted">${c.area}</div>${c.inUseBy ? html`<div class="xs" title="${c.activityWhy}">In use: ${c.inUseBy}</div>` : ""}` },
-      { key: "about", label: "What it is, and what removing it deletes", width: "36%", sort: adviceRank, tip: "From the folder database (rules/folders.json), with its source. Sorted: safe to remove first.", cell: aboutHtml },
-      { key: "inside", label: "Inside", width: "19%", sort: (c) => c.inside?.newest || "", tip: "What the folder holds now and when anything in it last changed. Sorted by that date.", cell: insideHtml },
-      { key: "size", label: "Size", width: "8%", sort: (c) => c.sizeBytes ?? -1, tip: "How much space it takes.", cell: (c) => (c.sizeBytes != null ? html`<span class="size-val">${fmtBytes(c.sizeBytes)}</span>` : html`<span class="muted">—</span>`) },
-      { key: "path", label: "Full path", width: "22%", sort: (c) => c.installLocation, tip: "The full path, or the registry key of an entry.", cell: (c) => pathHtml(c.installLocation || "") },
+      { key: "name", label: tl("folderOrEntry"), width: "15%", sort: (c) => c.name, tip: "The folder's name and where it is.", cell: (c) => html`<strong>${c.name}</strong><div class="xs muted">${c.area}</div>${c.inUseBy ? html`<div class="xs" title="${c.activityWhy}">${tl("inUse")} ${c.inUseBy}</div>` : ""}` },
+      { key: "about", label: tl("whatItIsAndWhat"), width: "36%", sort: adviceRank, tip: "From the folder database (rules/folders.json), with its source. Sorted: safe to remove first.", cell: aboutHtml },
+      { key: "inside", label: tl("inside"), width: "19%", sort: (c) => c.inside?.newest || "", tip: "What the folder holds now and when anything in it last changed. Sorted by that date.", cell: insideHtml },
+      { key: "size", label: tl("size"), width: "8%", sort: (c) => c.sizeBytes ?? -1, tip: "How much space it takes.", cell: (c) => (c.sizeBytes != null ? html`<span class="size-val">${fmtBytes(c.sizeBytes)}</span>` : html`<span class="muted">—</span>`) },
+      { key: "path", label: tl("fullPath"), width: "22%", sort: (c) => c.installLocation, tip: "The full path, or the registry key of an entry.", cell: (c) => pathHtml(c.installLocation || "") },
     ],
   }), $("candidates-host"));
   // Gone has its own table: those folders are not there any more, so they are not choices; it says why each went.
@@ -168,10 +168,10 @@ export function renderFilterControls() {
       ${segmentHtml("activity", "Folder activity", ACTIVITY_SEGMENTS)}
     </div>
     <div class="filter-row filter-row--end">
-      <div class="filter-group"><span class="filter-label" id="lbl-show">Show only</span>
+      <div class="filter-group"><span class="filter-label" id="lbl-show">${tl("showOnly")}</span>
         <div class="toggles" role="group" aria-labelledby="lbl-show">${toggleHtml()}</div></div>
       <div class="filter-group filter-group--actions">
-        <button type="button" class="btn btn--ghost btn--sm" id="clear-filters" hidden title="Remove every filter and the search">Clear filters</button>
+        <button type="button" class="btn btn--ghost btn--sm" id="clear-filters" hidden title="${tl("removeEveryFilterAndThe")}">${tl("clearFilters")}</button>
       </div>
     </div>`, $("filters"));
 }
@@ -180,7 +180,7 @@ export function renderFilterControls() {
 
 export function renderProfileSelects() {
   const opts = state.profiles.map((p) => html`<option value="${p.id}">${p.machine}${p.computerName ? ` (${(p.computerName)})` : ""}</option>`);
-  for (const id of ["pa", "pb"]) fresh(opts.length ? opts : html`<option value="">No profiles yet</option>`, $(id));
+  for (const id of ["pa", "pb"]) fresh(opts.length ? opts : html`<option value="">${tl("noProfilesYet")}</option>`, $(id));
   if (state.profiles.length) {
     $("pa").value = state.compareA || state.profiles[0].id;
     $("pb").value = state.compareB || (state.profiles[1]?.id ?? state.profiles[0].id);
@@ -195,11 +195,11 @@ export function renderProfilesView() {
 export async function renderCompareView() {
   if (state.profiles.length < 2) {
     fresh("", $("compare-summary"));
-    fresh(html`<p class="empty">Scan or import at least two profiles to compare. Import a scan from another PC in Profiles.</p>`, $("compare-body"));
+    fresh(html`<p class="empty">${tl("scanOrImportAtLeast")}</p>`, $("compare-body"));
     return;
   }
   $("compare-body").setAttribute("aria-busy", "true");
-  if (!$("compare-body").children.length) fresh(html`<p class="empty">Comparing the two profiles…</p>`, $("compare-body"));
+  if (!$("compare-body").children.length) fresh(html`<p class="empty">${tl("comparingTheTwoProfiles")}</p>`, $("compare-body"));
   const [a, b] = await Promise.all([api(`/api/profiles/${encodeURIComponent($("pa").value)}`), api(`/api/profiles/${encodeURIComponent($("pb").value)}`)])
     .finally(() => $("compare-body").removeAttribute("aria-busy"));
   const A = build(a), B = build(b);

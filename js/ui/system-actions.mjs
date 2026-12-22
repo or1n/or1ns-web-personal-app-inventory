@@ -1,3 +1,4 @@
+import { t as tl } from "../i18n.mjs";
 // Actions on drivers and startup items from the Profiles view: each opens a one-purpose script in a visible
 // PowerShell window. deps: { state, post, ask, withBusy, notify, pollJobsSoon, rescan }.
 export function systemActions({ state, post, ask, withBusy, notify, pollJobsSoon, rescan }) {
@@ -6,12 +7,12 @@ export function systemActions({ state, post, ask, withBusy, notify, pollJobsSoon
   async function updateDriver(btn) {
     const name = btn.dataset.driverName;
     const wu = btn.dataset.driverKey.startsWith("driver:wu:");
-    const ok = await ask({ title: `Update ${name}?`, text: wu ? "Windows Update downloads and installs it, with administrator rights (Windows asks once). A restart may be needed." : `winget installs or updates ${name} (administrator rights; Windows asks once). Open it afterwards: it finds and installs the drivers it covers.`, ok: "Open the script" });
+    const ok = await ask({ title: `Update ${name}?`, text: wu ? "Windows Update downloads and installs it, with administrator rights (Windows asks once). A restart may be needed." : `winget installs or updates ${name} (administrator rights; Windows asks once). Open it afterwards: it finds and installs the drivers it covers.`, ok: tl("openTheScript") });
     if (!ok) return;
     await withBusy(btn, "Opening…", async () => {
       await post("/api/cleanup/run", { profile: state.currentId, items: [{ key: btn.dataset.driverKey, action: "driver" }], noRestorePoint: false });
       pollJobsSoon();
-      notify(`Opened in a PowerShell window: ${name}. Rescan afterwards to see the new version.`, "good", { action: { label: "Rescan now", run: () => ctx.rescan() } });
+      notify(`Opened in a PowerShell window: ${name}. Rescan afterwards to see the new version.`, "good", { action: { label: tl("rescanNow"), run: () => ctx.rescan() } });
     }).catch((e) => notify(`Could not start it: ${e.message}`, "bad"));
   }
   
@@ -24,7 +25,7 @@ export function systemActions({ state, post, ask, withBusy, notify, pollJobsSoon
     await withBusy(btn, off ? "Turning off…" : "Turning on…", async () => {
       const res = await post("/api/cleanup/run", { profile: state.currentId, items: [{ key: btn.dataset.startupKey, action: btn.dataset.startupAction }], noRestorePoint: true });
       pollJobsSoon();
-      notify(`Opened in a PowerShell window: ${off ? "turning off" : "turning on"} ${name}. Rescan to see it here.`, "good", { action: { label: "Rescan now", run: () => ctx.rescan() } });
+      notify(`Opened in a PowerShell window: ${off ? "turning off" : "turning on"} ${name}. Rescan to see it here.`, "good", { action: { label: tl("rescanNow"), run: () => ctx.rescan() } });
       return res;
     }).catch((e) => notify(`Could not ${off ? "turn off" : "turn on"} ${name}: ${e.message}`, "bad"));
   }
@@ -32,12 +33,12 @@ export function systemActions({ state, post, ask, withBusy, notify, pollJobsSoon
   /** One script that looks for and installs the newest version of every driver (restore point first). */
   async function updateAllDrivers(btn) {
     const infs = btn.dataset.driversAll.split(",").filter(Boolean);
-    const ok = await ask({ title: `Find and install the newest drivers (${infs.length})?`, text: "A PowerShell window opens with administrator rights (Windows asks once) and makes a restore point. For each driver: Windows Update, then the Microsoft Update Catalog, then the vendor's tool. Only versions newer than the installed one are installed; a restart may be needed.", ok: "Open the script" });
+    const ok = await ask({ title: `Find and install the newest drivers (${infs.length})?`, text: tl("aPowershellWindowOpensWith"), ok: tl("openTheScript") });
     if (!ok) return;
     await withBusy(btn, "Opening…", async () => {
       await post("/api/cleanup/run", { profile: state.currentId, items: infs.map((inf) => ({ key: `driver:best:${inf}`, action: "driver" })) });
       pollJobsSoon();
-      notify(`Opened in a PowerShell window: checking ${infs.length} drivers. Rescan afterwards to see the new versions.`, "good", { action: { label: "Rescan now", run: () => ctx.rescan() } });
+      notify(`Opened in a PowerShell window: checking ${infs.length} drivers. Rescan afterwards to see the new versions.`, "good", { action: { label: tl("rescanNow"), run: () => ctx.rescan() } });
     }).catch((e) => notify(`Could not start it: ${e.message}`, "bad"));
   }
   return { updateDriver, switchStartup, updateAllDrivers };

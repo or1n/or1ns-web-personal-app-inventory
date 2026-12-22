@@ -1,14 +1,15 @@
+import { t as tl } from "../i18n.mjs";
 // What a folder that no installed program claims actually is (rules/folders.json), and what is inside it
 // (data/folder-facts.json, written by scripts/inspect.mjs). Pure: the page, the server and the tests use it.
 //
 // advice: windows | keep | check | cache | leftover (see rules/folders.json "about").
 
 export const ADVICE = {
-  windows: { label: "Windows or shared", tone: "muted", tip: "Part of Windows or a component many programs share. Not removed from here." },
-  keep: { label: "Keep", tone: "good", tip: "In use, or holds your own files." },
-  check: { label: "Check first", tone: "warn", tip: "Holds your own files of something that seems to be gone. Remove it only when you are done with it." },
-  cache: { label: "Cache, safe to clear", tone: "info", tip: "Only cached, temporary or log files: the program makes new ones when it needs them." },
-  leftover: { label: "Leftover, safe to remove", tone: "bad", tip: "Remains of something that is no longer installed." },
+  windows: { label: tl("windowsOrShared"), tone: "muted", tip: "Part of Windows or a component many programs share. Not removed from here." },
+  keep: { label: tl("keep"), tone: "good", tip: "In use, or holds your own files." },
+  check: { label: tl("checkFirst"), tone: "warn", tip: "Holds your own files of something that seems to be gone. Remove it only when you are done with it." },
+  cache: { label: tl("cacheSafeToClear"), tone: "info", tip: "Only cached, temporary or log files: the program makes new ones when it needs them." },
+  leftover: { label: tl("leftoverSafeToRemove"), tone: "bad", tip: "Remains of something that is no longer installed." },
 };
 
 /** Compiles the dataset once: each entry gets a test(candidate). Bad patterns are skipped, never thrown. */
@@ -46,8 +47,8 @@ const plural = (n, one, many = `${one}s`) => `${n.toLocaleString("en-US")} ${n =
 /** What is inside, in a few words: "34 saved games, 30 mods, 12 logs · 91 files · last changed 29 May 2025". */
 export function insideSummary(f) {
   if (!f) return null;
-  if (f.exists === false) return { gone: true, text: "Gone since the scan: the folder no longer exists." };
-  if (f.unreadable) return { text: "Windows does not let the app look inside (protected)." };
+  if (f.exists === false) return { gone: true, text: tl("goneSinceTheScanThe") };
+  if (f.unreadable) return { text: tl("windowsDoesNotLetThe") };
   const c = f.counts || {};
   const parts = [];
   if (c.saves) parts.push(plural(c.saves, "save file"));

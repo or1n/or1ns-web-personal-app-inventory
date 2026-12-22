@@ -40,7 +40,7 @@ export function parseShow(text) {
     } else if (last === "description" && /^\s+\S/.test(raw)) {
       out.description = `${out.description ? out.description + " " : ""}${raw.trim()}`;
     } else if (/^\s/.test(raw) && last && raw.trim()) {
-      last = last; // continuation lines for other keys are ignored
+      // continuation lines for other keys are ignored
     }
   }
   return out;
