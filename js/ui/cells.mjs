@@ -3,7 +3,7 @@
 import { html, nothing } from "/shared/js/view.mjs";
 import { button } from "./parts.mjs";
 import { fmtBytes } from "../core/names.mjs";
-import { t as tl, locale } from "../i18n.mjs";
+import { t as tl, i18n, locale } from "../i18n.mjs";
 
 // label: one program; count: [one, many] for a group's summary ("3 active", "2 remnants").
 export const ACTIVITY = {
@@ -22,7 +22,7 @@ const tip = (text, tone, why) => html`<span class="badge badge--${tone}" title="
 /** Whether this PC has the latest version. Nothing is shown for "unknown": the ? in the latest value says it. */
 export function statusBadge(a) {
   if (a.latestStatus === "update") return tip("Update available", "warn", `Installed ${a.version || "?"}, latest ${a.latest}.`);
-  if (a.latestStatus === "latest") return tip("Latest", "good", a.latestFrom ? `Checked with: ${a.latestFrom}` : "No newer version found.");
+  if (a.latestStatus === "latest") return tip(tl("latest2"), "good", a.latestFrom ? `Checked with: ${a.latestFrom}` : "No newer version found.");
   if (a.latestStatus === "store") return tip("Store updates it", "info", "The Microsoft Store keeps this app up to date.");
   if (a.latestStatus === "system") return tip("Windows updates it", "muted", "A part of Windows: Windows Update keeps it up to date.");
   if (a.latestStatus === "unknown-installed") return tip("Compare by hand", "muted", "The latest version is known, but the scan did not record the installed one.");
@@ -111,7 +111,7 @@ export function installDateHtml(a) {
   if (!a.installedOn) return html`<span class="muted xs" title="${tl("windowsRecordedNoInstallDate")}">${tl("notRecorded")}</span>`;
   const d = new Date(`${a.installedOn}T12:00:00`);
   const days = Math.max(0, Math.round((Date.now() - d.getTime()) / 86400000));
-  const ago = days < 1 ? "today" : days < 45 ? `${days} day${days === 1 ? "" : "s"} ago` : days < 600 ? `${Math.round(days / 30.4)} months ago` : `${(days / 365.25).toFixed(1)} years ago`;
+  const ago = i18n.ago(days);
   const old = days > 730 ? " date--old" : "";
   return html`<span class="date${old}" title="${`${a.installedFrom || ""}${old ? ". Installed more than two years ago." : ""}`}">${d.toLocaleDateString(locale(), { day: "numeric", month: "short", year: "numeric" })}</span><div class="xs muted">${ago}</div>`;
 }
@@ -156,7 +156,7 @@ export function actionButton(a, scope = "") {
   const note = (text, why) => html`<span class="muted small" title="${why}">${text}</span>`;
   if (a.actionCode === "keep") return note("Keep", a.latestStatus === "system" ? "A part of Windows: Windows Update keeps it current. Keep it." : "A Windows or system part: keep it.");
   if (a.actionCode === "review") return note("Check first", a.superseded?.why || a.activityWhy || "Look at it before you remove anything.");
-  if (a.wingetId && a.latestStatus === "latest") return note("Up to date", "winget reports no newer version.");
+  if (a.wingetId && a.latestStatus === "latest") return note(tl("upToDate"), "winget reports no newer version.");
   if (a.latestStatus === "store") return note("Store updates", "The Microsoft Store updates this app.");
   if (a.latestStatus === "update") return note("Update by hand", "A newer version exists, but winget does not manage this install. Use the program's own updater or the vendor's site.");
   return note("Manual", "Update it from the program itself or the vendor's site.");
