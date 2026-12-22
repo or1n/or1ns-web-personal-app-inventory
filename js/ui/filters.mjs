@@ -2,6 +2,11 @@
 // Every control applies at once; nothing is hidden behind a dropdown.
 import { $ } from "./dom.mjs";
 import { html } from "/shared/js/view.mjs";
+import { t as tl } from "../i18n.mjs";
+
+/** Display layer: the English label and tooltip stay in the tables below (they are the logic ids' text); the screen shows the keyed translation. */
+export const catLabel = (name) => { const k = `cat.${String(name || "other").toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_|_$/g, "")}`; const v = tl(k); return v === k ? name : v; };
+const lab = (k, en) => { const v = tl(k); return v === k ? en : v; };
 
 // [value, label, tooltip]. The tooltip says in a few words what the button shows.
 export const STATUS_SEGMENTS = [
@@ -97,8 +102,8 @@ export const activeFilterCount = (f) => [f.q, f.status, f.activity, ...TOGGLES.m
 /** Segmented control for one group, drawn once; the counts are filled by updateCounts. */
 export function segmentHtml(name, label, items) {
   const buttons = items.map(([value, text, tip]) => html`
-    <button type="button" class="seg__btn" data-value="${value}" aria-pressed="${value === "" ? "true" : "false"}" title="${tip}">
-      ${text} <span class="seg__count" data-count="${name}:${value}">0</span>
+    <button type="button" class="seg__btn" data-value="${value}" aria-pressed="${value === "" ? "true" : "false"}" title="${lab(`fs.${name}_${value || "all"}_tip`, tip)}">
+      ${lab(`fs.${name}_${value || "all"}`, text)} <span class="seg__count" data-count="${name}:${value}">0</span>
     </button>`);
   return html`<div class="filter-group"><span class="filter-label" id="lbl-${name}">${label}</span>
     <div class="seg seg--wide" role="group" aria-labelledby="lbl-${name}" data-seg="${name}">${buttons}</div></div>`;
@@ -106,5 +111,5 @@ export function segmentHtml(name, label, items) {
 
 export function toggleHtml() {
   return TOGGLES.map(([key, label, tip]) => html`
-    <button type="button" class="chip-toggle" data-toggle="${key}" aria-pressed="false" title="${tip} Click again to show all.">${label} <span class="seg__count" data-count="${key}">0</span></button>`);
+    <button type="button" class="chip-toggle" data-toggle="${key}" aria-pressed="false" title="${lab(`ft.${key}_tip`, tip)} ${tl("ft_again")}">${lab(`ft.${key}`, label)} <span class="seg__count" data-count="${key}">0</span></button>`);
 }

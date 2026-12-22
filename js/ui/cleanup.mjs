@@ -8,6 +8,7 @@ import { fmtBytes } from "../core/names.mjs";
 import { optionsFor, optionsForCandidate } from "../core/cleanup.mjs";
 import { pathHtml, activityPill, versionHtml, installDateHtml } from "./cells.mjs";
 import { aboutHtml, insideHtml, adviceRank } from "./folders.mjs";
+import { catLabel } from "./filters.mjs";
 import { sortableTable } from "./table.mjs";
 import { resolveDrivers } from "../core/drivers.mjs";
 import { driverClass } from "../core/health.mjs";
@@ -173,7 +174,7 @@ const COLUMNS = {
   uninstall: (picks) => [
     { key: "pick", label: "", width: "3%", cell: checkCell(picks) },
     { key: "name", label: tl("program"), width: "19%", sort: nameSort, tip: "The program and its group.", cell: nameCell },
-    { key: "category", label: tl("category"), width: "10%", sort: (e) => e.category, tip: "What kind of program it is.", cell: (e) => html`${(e.category || "—")}${e.older ? html`<div><span class="badge badge--warn" title="${e.why}">${tl("olderRelease")}</span></div>` : ""}${e.twice ? html`<div><span class="badge badge--warn">${tl("installedTwice")}</span></div>` : ""}` },
+    { key: "category", label: tl("category"), width: "10%", sort: (e) => e.category, tip: "What kind of program it is.", cell: (e) => html`${catLabel(e.category || "—")}${e.older ? html`<div><span class="badge badge--warn" title="${e.why}">${tl("olderRelease")}</span></div>` : ""}${e.twice ? html`<div><span class="badge badge--warn">${tl("installedTwice")}</span></div>` : ""}` },
     { key: "version", label: tl("version"), width: "8%", sort: (e) => e.version, tip: "The version on this PC.", cell: (e) => (e.version ? html`<span class="ver-num">${versionHtml(e.version)}</span>` : html`<span class="muted">—</span>`) },
     { key: "size", label: tl("sizeAndActivity"), width: "12%", sort: sizeSort, tip: "How much space it takes, and whether it looks in use or left over.", cell: (e) => html`<div class="size-act">${sizeCell(e)}${activityPill(e.activity, null, e.activityWhy)}</div>` },
     { key: "method", label: tl("howItIsRemoved"), width: "20%", sort: (e) => e.method, tip: "The best uninstall method for this program.", cell: methodCell },

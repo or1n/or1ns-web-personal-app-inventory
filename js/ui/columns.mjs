@@ -10,6 +10,7 @@ import { toggleView } from "/shared/js/tree-table.mjs";
 import { installDateHtml, programCell, statusBadge, sizeActivityCell, sizeActivitySummary, locationCell, pathHtml, foundInCell, pageLink, actionButton, tagBadges, versionCell } from "./cells.mjs";
 import { latestCell } from "./latest.mjs";
 import { t as tl } from "../i18n.mjs";
+import { catLabel } from "./filters.mjs";
 
 const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
 
@@ -45,7 +46,7 @@ export const COLUMNS = [
   },
   {
     key: "category", label: tl("category"), width: "10%", tip: "What kind of program it is, with flags such as Built-in or Older release.",
-    cell: (a) => html`${(a.category)}${a.tags.length ? html`<div class="tags">${tagBadges(a)}</div>` : ""}`,
+    cell: (a) => html`${catLabel(a.category)}${a.tags.length ? html`<div class="tags">${tagBadges(a)}</div>` : ""}`,
     group: (n, s) => (s.category || "—") + (s.older ? html`<div class="tags"><span class="badge badge--warn" title="${tl("olderReleasesInThisGroup")}">${s.older} ${tl("older")}</span></div>` : ""),
   },
   {

@@ -164,8 +164,8 @@ document.addEventListener("toggle", (e) => { if (/** @type {any} */ (e.target)?.
 export function renderFilterControls() {
   fresh(html`
     <div class="filter-row">
-      ${segmentHtml("status", "Latest status", STATUS_SEGMENTS)}
-      ${segmentHtml("activity", "Folder activity", ACTIVITY_SEGMENTS)}
+      ${segmentHtml("status", tl("fl_status"), STATUS_SEGMENTS)}
+      ${segmentHtml("activity", tl("fl_activity"), ACTIVITY_SEGMENTS)}
     </div>
     <div class="filter-row filter-row--end">
       <div class="filter-group"><span class="filter-label" id="lbl-show">${tl("showOnly")}</span>
