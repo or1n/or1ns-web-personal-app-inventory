@@ -5,7 +5,6 @@
 
 .view { display: none; }
 .view.is-active { display: block; }
-.main { margin-top: var(--space-4); }
 /* A little more air between the page's blocks than the shared default. */
 .main .stack { gap: var(--space-4); }
 
@@ -290,3 +289,4 @@ body.is-picking, body.is-picking * { user-select: none; cursor: cell !important;
 /* Cell text wraps inside its column instead of running into the next one. */
 #table-host .data-table td { overflow-wrap: anywhere; }
 #table-host .tree-table.sort-table { table-layout: auto; min-width: 0; width: 100%; }
+.filters-host { min-block-size: 12rem; }   /* the filter rows arrive late: keep their room so the list below does not jump */
