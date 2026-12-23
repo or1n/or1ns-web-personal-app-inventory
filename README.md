@@ -82,7 +82,6 @@ Leftovers, caches and folders to check first, reviewed before anything runs.
 - Plain ES modules, no build step; shared web styling.
 
 ## More
-Full guide (run modes, scan details, clean-up rules, datasets, files, limits): [docs/GUIDE.md](docs/GUIDE.md)
 
 ## Security and licence
 

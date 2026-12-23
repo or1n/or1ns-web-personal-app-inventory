@@ -146,7 +146,7 @@ const routes = [
     const key = appKey(body.key);
     const text = String(body.text || "").replace(/\s+/g, " ").trim().split(" ").slice(0, 50).join(" ").slice(0, 500);
     const all = await dataJson("descriptions.json", {});
-    if (text) all[key] = { text, by: body.by === "claude" ? "claude" : "you", savedAt: new Date().toISOString() };
+    if (text) all[key] = { text, by: body.by === "curated" ? "curated" : "you", savedAt: new Date().toISOString() };
     else delete all[key];
     await writeAtomic(dataFile("descriptions.json"), JSON.stringify(all, null, 2) + "\n");
     json(res, { ok: true });
