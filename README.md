@@ -2,7 +2,7 @@
 
 **What is installed on a Windows PC, how big it is and what has an update**
 
-![Node 26](https://img.shields.io/badge/Node_26-5FA04E?style=flat-square&logo=nodedotjs&logoColor=white) ![PowerShell](https://img.shields.io/badge/PowerShell-5391FE?style=flat-square&logo=powershell&logoColor=white) ![no build step](https://img.shields.io/badge/no_build_step-555555?style=flat-square) [![Attribution License](https://img.shields.io/badge/licence-Attribution-blue?style=flat-square)](LICENSE)
+![Node 26](https://img.shields.io/badge/Node_26-5FA04E?style=flat-square&logo=nodedotjs&logoColor=white) ![PowerShell](https://img.shields.io/badge/PowerShell-5391FE?style=flat-square&logo=powershell&logoColor=white) ![no build step](https://img.shields.io/badge/no_build_step-555555?style=flat-square) [![Apache 2.0](https://img.shields.io/badge/licence-Apache_2.0-blue?style=flat-square)](LICENSE)
 
 [What it does](#what-it-does) · [Features](#features) · [How it is built](#how-it-is-built) · [Run](#run) · [Security](#security) · [Credits](#credits-and-licence)
 
@@ -36,7 +36,7 @@ Compare (the second profile is covered with a black box), Profiles and Clean up:
 | --- | --- |
 | **Filters** | Search across programs, publishers, folders and locations; filter by latest status, folder activity and flags. |
 | **Programs grouped by company and job** | Version, install date, latest version and action, size and activity, how it was installed and where it lives. |
-| **Compare two PCs** |  |
+| **Compare two PCs** | Pick two scanned PCs and see what differs between them. |
 | **Profiles and history** | One profile per scanned PC, with the scan history. |
 | **Clean up** | Leftovers, caches and folders to check first, reviewed before anything runs. |
 
@@ -121,7 +121,7 @@ Then press **Scan this PC** (about 2 minutes).
 
 ## Security
 
-Scans stay on your PC. The script never runs without you reading and starting it.
+Scans stay on your PC. Only the optional online lookups send program names out (winget, Wikipedia, Steam). The script never runs without you reading and starting it.
 
 Report a problem privately through this repository's GitHub security advisories.
 
@@ -133,7 +133,7 @@ Report a problem privately through this repository's GitHub security advisories.
 
 ## Credits and licence
 
-Code and design by or1n. Licensed under the [Attribution License](LICENSE); third-party material is listed in [CREDITS.md](CREDITS.md).
+Code and design by or1n, under the [Apache License 2.0](LICENSE) ([NOTICE](NOTICE)). Third-party material is listed in [CREDITS.md](CREDITS.md) and keeps its own terms.
 
 <!-- shared:begin -->
 > [!NOTE]
