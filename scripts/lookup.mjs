@@ -15,6 +15,7 @@ import { buildApps, normalizeName } from "../js/model.mjs";
 import { loadDatasets } from "../server/datasets.mjs";
 import { writeAtomic } from "../../../shared/node/files.mjs";
 import { parseShow } from "./enrich.mjs";
+import { publicGet } from "./public-get.mjs";
 import { progress, logPath } from "../../../shared/node/progress.mjs";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
@@ -29,21 +30,8 @@ function run(cmd, args) {
   return r.stdout || "";
 }
 
-// Only public web sites are read: an address on this PC or the local network is never fetched, whatever a manifest says.
-const PRIVATE_HOST = /^(localhost|.*\.local|.*\.localhost|127\.\d+\.\d+\.\d+|10\.\d+\.\d+\.\d+|192\.168\.\d+\.\d+|172\.(1[6-9]|2\d|3[01])\.\d+\.\d+|169\.254\.\d+\.\d+|0\.0\.0\.0|\[.*\])$/i;
-export function isPublicUrl(url) {
-  try {
-    const u = new URL(url);
-    return /^https?:$/.test(u.protocol) && !PRIVATE_HOST.test(u.hostname);
-  } catch { return false; }
-}
-
-async function get(url) {
-  if (!isPublicUrl(url)) return null;
-  const res = await fetch(url, { headers: { "User-Agent": UA, Accept: "text/html,application/json" }, redirect: "follow", signal: AbortSignal.timeout(15000) });
-  if (!res.ok) return null;
-  return { url: res.url, type: res.headers.get("content-type") || "", text: await res.text() };
-}
+// Only public web sites are read (public-get.mjs): never an address on this PC or the local network.
+const get = (url) => publicGet(url, { headers: { "User-Agent": UA, Accept: "text/html,application/json" } });
 
 const decode = (s) => String(s || "").replace(/&amp;/g, "&").replace(/&quot;/g, '"').replace(/&#39;|&#x27;/g, "'").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/\s+/g, " ").trim();
 

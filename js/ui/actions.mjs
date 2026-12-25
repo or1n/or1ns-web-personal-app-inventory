@@ -6,9 +6,9 @@
 import { ask } from "/shared/js/dialog.mjs";
 import { html } from "/shared/js/view.mjs";
 import { busy, withBusy } from "/shared/js/feedback.mjs";
-import { exportRows, toCsv, toJson, reportHtml } from "../export.mjs";
+import { exportRows, toCsv, toJson, reportHtml, esc } from "../export.mjs";
 import { download, notify, setStatus, localStamp } from "./dom.mjs";
-import { t as tl } from "../i18n.mjs";
+import { t as tl, locale } from "../i18n.mjs";
 
 /**
  * Updates the given programs (by app key) after the user confirms the list. The updates run in a visible PowerShell
@@ -130,15 +130,14 @@ export async function scanKit(ctx) {
     html: html`<ol class="kit-steps">
       <li>${tl("onThePcOpen")} <strong>${tl("powershell")}</strong> ${tl("startMenuTypePowershellEnter")}</li>
       <li>${tl("pasteThisCommandAndPress")}
-        <div class="kit-command"><code>${escHtml(kit.command)}</code>
-        <button type="button" class="btn btn--ghost btn--sm" data-copy-text="${escHtml(kit.command)}" title="${tl("copyTheCommand")}">${tl("copy")}</button></div></li>
+        <div class="kit-command"><code>${esc(kit.command)}</code>
+        <button type="button" class="btn btn--ghost btn--sm" data-copy-text="${esc(kit.command)}" title="${tl("copyTheCommand")}">${tl("copy")}</button></div></li>
       <li>${tl("keepTheWindowOpenThe")}</li>
     </ol>
-    <p class="ask__note">Or <button type="button" class="link-btn" data-download-kit="${escHtml(kit.url)}" title="${tl("saveTheScanAsA")}">${tl("downloadTheScanScript")}</button> ${tl("andRunItWithA")} ${escHtml(new Date(kit.expires).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }))}.</p>`,
+    <p class="ask__note">Or <button type="button" class="link-btn" data-download-kit="${esc(kit.url)}" title="${tl("saveTheScanAsA")}">${tl("downloadTheScanScript")}</button> ${tl("andRunItWithA")} ${esc(new Date(kit.expires).toLocaleTimeString(locale(), { hour: "2-digit", minute: "2-digit" }))}.</p>`,
   });
 }
 
-const escHtml = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
 /** Looks up winget details for each winget program. Can take minutes the first time. */
 export async function refreshOnline(ctx, btn) {

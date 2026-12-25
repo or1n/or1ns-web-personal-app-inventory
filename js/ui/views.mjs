@@ -43,7 +43,7 @@ export function renderCompare(summaryHost, bodyHost, c) {
   ], summaryHost);
   const section = (title, rows, columns) => {
     const view = dataView({ columns, rows, rowKey: (r) => r.key, cardTitle: (r) => html`<strong class="clip">${r.name}</strong>`, cardMeta: [], empty: "None." });
-    return html`<details class="tile-surface panel" ?open=${rows.length}><summary class="tile__head panel__head" title="${tl("openOrCloseThisList")}">${CHEV}<div class="panel__title"><h2 class="tile__title">${title} <span class="panel__count">${rows.length}</span></h2></div></summary><div class="tile__body data-host"><div class="data-table">${view.table}</div><div class="data-cards">${view.cards}</div></div></details>`;
+    return html`<details class="tile-surface panel no-collapse" ?open=${rows.length}><summary class="tile__head panel__head" title="${tl("openOrCloseThisList")}">${CHEV}<div class="panel__title"><h2 class="tile__title">${title} <span class="panel__count">${rows.length}</span></h2></div></summary><div class="tile__body data-host"><div class="data-table">${view.table}</div><div class="data-cards">${view.cards}</div></div></details>`;
   };
   const basic = [{ key: "name", label: tl("program"), cell: (r) => (r.name) }, { key: "v", label: tl("version"), cell: (r) => (r.version || "—") }, { key: "cat", label: tl("category"), cell: (r) => (r.category) }];
   const upd = [{ key: "name", label: tl("program"), cell: (r) => (r.name) }, { key: "i", label: tl("installed"), cell: (r) => (r.version || "—") }, { key: "l", label: tl("latest2"), cell: (r) => (r.latest) }];

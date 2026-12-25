@@ -1,4 +1,4 @@
-import { t as tl } from "../i18n.mjs";
+import { t as tl, locale } from "../i18n.mjs";
 // What a folder that no installed program claims actually is (rules/folders.json), and what is inside it
 // (data/folder-facts.json, written by scripts/inspect.mjs). Pure: the page, the server and the tests use it.
 //
@@ -57,7 +57,7 @@ export function insideSummary(f) {
   if (c.logs) parts.push(plural(c.logs, "log"));
   if (c.cache) parts.push(plural(c.cache, "cache file"));
   const total = f.files ? `${plural(f.files, "file")}${f.partial ? "+" : ""}` : "empty";
-  const when = f.newest ? `last changed ${new Date(f.newest).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })}` : "";
+  const when = f.newest ? `last changed ${new Date(f.newest).toLocaleDateString(locale(), { day: "numeric", month: "short", year: "numeric" })}` : "";
   const made = (f.exes || []).map((x) => [x.product || x.description, x.company].filter(Boolean).join(" by ")).filter(Boolean);
   return {
     text: [parts.join(", "), total, when].filter(Boolean).join(" · "),

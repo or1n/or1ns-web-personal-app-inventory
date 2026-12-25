@@ -8,10 +8,7 @@
 <title>App Inventory</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%23f2c94c'/%3E%3C/svg%3E">
 <script src="/shared/js/boot-prefs.js" data-lang="en" data-theme="system"></script>
-<link rel="stylesheet" href="/shared/design/tokens.css">
-<link rel="stylesheet" href="/shared/design/layout.css">
-<link rel="stylesheet" href="/shared/design/components.css">
-<link rel="stylesheet" href="/shared/design/forms.css">
+<link rel="stylesheet" href="/shared/design/ui-personal.css?v=0.0.33">
 <link rel="stylesheet" href="css/app.css">
 </head>
 <body>
@@ -28,16 +25,16 @@
 
     <nav class="tabs" role="tablist" aria-label="Sections" id="nav" data-i18n-aria-label="sections">
       <button class="tab" id="tab-apps" data-view="apps" role="tab" aria-selected="true" aria-controls="view-apps" title="Every installed program, grouped by company and job, with sizes, versions and updates" data-i18n-title="everyInstalledProgramGroupedBy">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h8v8H3zM13 3h8v8h-8zM3 13h8v8H3zM13 13h8v8h-8z"/></svg><span data-i18n="programs">Programs</span>
+        <svg class="tab__ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h8v8H3zM13 3h8v8h-8zM3 13h8v8H3zM13 13h8v8h-8z"/></svg><span class="tab__txt" data-i18n="programs">Programs</span>
       </button>
       <button class="tab" id="tab-compare" data-view="compare" role="tab" aria-selected="false" aria-controls="view-compare" title="Compare two PCs: what is missing on each, and which versions differ" data-i18n-title="compareTwoPcsWhatIs">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h7v16H4zM13 4h7v16h-7zM6 8h3v2H6zM15 8h3v2h-3z"/></svg><span data-i18n="compare">Compare</span>
+        <svg class="tab__ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h7v16H4zM13 4h7v16h-7zM6 8h3v2H6zM15 8h3v2h-3z"/></svg><span class="tab__txt" data-i18n="compare">Compare</span>
       </button>
       <button class="tab" id="tab-profiles" data-view="profiles" role="tab" aria-selected="false" aria-controls="view-profiles" title="This scan's computer, hardware and sources, and every saved profile" data-i18n-title="thisScanSComputerHardware">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zm-8 9a8 8 0 0 1 16 0z"/></svg><span data-i18n="profiles">Profiles</span>
+        <svg class="tab__ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zm-8 9a8 8 0 0 1 16 0z"/></svg><span class="tab__txt" data-i18n="profiles">Profiles</span>
       </button>
       <button class="tab" id="tab-cleanup" data-view="cleanup" role="tab" aria-selected="false" aria-controls="view-cleanup" title="Clean up and update: choose programs to update or uninstall and leftovers to remove. You see the script before anything runs." data-i18n-title="cleanUpAndUpdateChoose">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6l1 2h4v2H4V5h4zM6 9h12l-1 12H7zm3 2v8h2v-8zm4 0v8h2v-8z"/></svg><span data-i18n="cleanUp">Clean up</span>
+        <svg class="tab__ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6l1 2h4v2H4V5h4zM6 9h12l-1 12H7zm3 2v8h2v-8zm4 0v8h2v-8z"/></svg><span class="tab__txt" data-i18n="cleanUp">Clean up</span>
       </button>
     </nav>
 
@@ -108,7 +105,7 @@
 
         <p id="summary" class="summary" aria-live="polite"></p>
 
-        <details class="tile-surface panel" id="apps-tile" open>
+        <details class="tile-surface panel no-collapse" id="apps-tile" open>
           <summary class="tile__head panel__head" title="Open or close the list of installed programs" data-i18n-title="openOrCloseTheList"><span class="chev" aria-hidden="true"><svg viewBox="0 0 16 16" focusable="false"><path d="M6 3.5 10.5 8 6 12.5"/></svg></span>
             <div class="panel__title">
               <h2 id="apps-title" class="tile__title" data-i18n="installedPrograms">Installed programs</h2>
@@ -128,7 +125,7 @@
           <div class="tile__body data-host" id="table-host"><p class="empty" data-i18n="loadingTheLastScan">Loading the last scan…</p></div>
         </details>
 
-        <details class="tile-surface panel" id="candidates-tile">
+        <details class="tile-surface panel no-collapse" id="candidates-tile">
           <summary class="tile__head panel__head" title="Folders on this PC that no installed program claims, with what each one is and what removing it deletes. Open to check them." data-i18n-title="foldersOnThisPcThat"><span class="chev" aria-hidden="true"><svg viewBox="0 0 16 16" focusable="false"><path d="M6 3.5 10.5 8 6 12.5"/></svg></span><span class="tile__title panel__title">Leftovers and caches (<span id="candidates-count">0</span>)</span></summary>
           <div class="cand-tools">
             <p class="tile__sub" data-i18n="foldersAndEntriesNoInstalled">Folders and entries no installed program uses. Program data and Windows parts are listed with their programs above; what is left here is a leftover, a cache, or your own files to check. Remove them in Clean up.</p>
@@ -194,13 +191,13 @@
 
     <section id="view-profiles" class="view" role="tabpanel" aria-labelledby="tab-profiles">
       <div class="stack">
-        <details class="tile-surface panel" id="scan-tile" open>
+        <details class="tile-surface panel no-collapse" id="scan-tile" open>
           <summary class="tile__head panel__head" title="Open or close the details of this scan" data-i18n-title="openOrCloseTheDetails"><span class="chev" aria-hidden="true"><svg viewBox="0 0 16 16" focusable="false"><path d="M6 3.5 10.5 8 6 12.5"/></svg></span>
             <div class="panel__title"><h2 class="tile__title" data-i18n="thisScan">This scan</h2><p class="tile__sub" data-i18n="theComputerAndItsHardware">The computer and its hardware, every source the scan read, and what runs on it.</p></div>
           </summary>
           <div class="tile__body" id="details-host"></div>
         </details>
-        <details class="tile-surface panel" id="profiles-tile" open>
+        <details class="tile-surface panel no-collapse" id="profiles-tile" open>
           <summary class="tile__head panel__head" title="Open or close the list of profiles" data-i18n-title="openOrCloseTheList2"><span class="chev" aria-hidden="true"><svg viewBox="0 0 16 16" focusable="false"><path d="M6 3.5 10.5 8 6 12.5"/></svg></span>
             <div class="panel__title"><h2 class="tile__title" data-i18n="profiles">Profiles</h2><p class="tile__sub" data-i18n="oneProfilePerPcEach">One profile per PC. Each scan is also kept in history. Scan each machine, or import a scan file made on another PC.</p></div>
             <div class="cluster panel__tools">
@@ -214,7 +211,7 @@
     </section>
   </main>
 
-  <footer class="footer">
+  <div class="footer">
     <div class="footer__grid">
       <div>
         <p class="strong small" data-i18n="sourcesOfData">Sources of data</p>
@@ -246,9 +243,10 @@
       </ul>
     </details>
     <p class="small muted footer__note" data-i18n="readOnlyScanNothingIs">Read-only scan. The scan installs, changes and uploads nothing. Afterwards program names are looked up online, unless you switch that off next to Rescan. Updates run only when you confirm them.</p>
-  </footer>
+  </div>
 </div>
 
 <script type="module" src="js/app.mjs"></script>
+<script type="module" src="/shared/js/suite-bar.mjs?app=app-inventory&header=x-app-inventory"></script>
 </body>
 </html>

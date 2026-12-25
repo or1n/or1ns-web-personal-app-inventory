@@ -4,10 +4,11 @@
 // The Update buttons use the same script (updates only, no restore point), so every change to the PC runs in a
 // window you can see, with the same handling of winget's answers.
 import { writeFile, mkdir } from "node:fs/promises";
+import { loadRule } from "./rules.mjs";
 import { openWindow } from "../../../shared/node/window.mjs";
 import { join } from "node:path";
 import { hostname } from "node:os";
-import { DATA, ROOT } from "./config.mjs";
+import { DATA } from "./config.mjs";
 import { readJsonFile, stampOf, profileFile, slug } from "./store.mjs";
 import { buildFor } from "./datasets.mjs";
 import { buildPlan, runRefusal } from "../js/core/cleanup.mjs";
@@ -29,7 +30,7 @@ export async function planFor(profileId, items) {
   const scan = await readJsonFile(profileFile(profileId), null);
   if (!scan) throw fail(404, "No such profile. Scan or import it first.");
   const built = await buildFor(scan);
-  const driverRules = await readJsonFile(join(ROOT, "rules", "drivers.json"), { vendors: [], boards: [] });
+  const driverRules = await loadRule("drivers.json", { vendors: [], boards: [] });
   const plan = buildPlan(cleanItems(items), { ...built, startup: scan.startup || [], driverOffers: scan.driverUpdates?.offers || [], driverRules, hardware: scan.hardware || {}, services: scan.services || [] });
   const script = scriptFor(plan, { profile: scan.machine, computer: scan.computerName, scannedAt: scan.scannedAt });
   return { plan, script, scan };

@@ -521,28 +521,31 @@ function Get-DiskHealth {
 function Get-Startup {
     $items = @()
     $runKeys = @(
-        @{ Path = 'HKLM:\Software\Microsoft\Windows\CurrentVersion\Run'; Where = 'Run key (all users)' },
-        @{ Path = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Run'; Where = 'Run key (this user)' }
+        @{ Path = 'HKLM:\Software\Microsoft\Windows\CurrentVersion\Run'; Where = 'Run key (all users)'; Approved = 'HKLM|Run' },
+        @{ Path = 'HKLM:\Software\WOW6432Node\Microsoft\Windows\CurrentVersion\Run'; Where = 'Run key (all users, 32-bit)'; Approved = 'HKLM|Run32' },
+        @{ Path = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Run'; Where = 'Run key (this user)'; Approved = 'HKCU|Run' }
     )
     # Task Manager's on/off switch: StartupApproved, first byte 2 or 6 = on, 3 or 7 = off.
     $approved = @{}
-    foreach ($a in 'HKLM:\Software\Microsoft\Windows\CurrentVersion\Explorer\StartupApproved\Run', 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\StartupApproved\Run', 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\StartupApproved\StartupFolder', 'HKLM:\Software\Microsoft\Windows\CurrentVersion\Explorer\StartupApproved\StartupFolder') {
+    foreach ($a in 'HKLM:\Software\Microsoft\Windows\CurrentVersion\Explorer\StartupApproved\Run', 'HKLM:\Software\Microsoft\Windows\CurrentVersion\Explorer\StartupApproved\Run32', 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\StartupApproved\Run', 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\StartupApproved\StartupFolder', 'HKLM:\Software\Microsoft\Windows\CurrentVersion\Explorer\StartupApproved\StartupFolder') {
         if (-not (Test-Path $a)) { continue }
         $pp = Get-ItemProperty $a
-        foreach ($p in $pp.PSObject.Properties) { if ($p.Value -is [byte[]] -and $p.Value.Length) { $approved["$($a -replace '^.*\\', '')|$($p.Name)"] = ($p.Value[0] -band 1) -eq 1 } }
+        $id = $a.Substring(0, 4) + '|' + ($a -replace '^.*\\', '')
+        foreach ($p in $pp.PSObject.Properties) { if ($p.Value -is [byte[]] -and $p.Value.Length) { $approved["$id|$($p.Name)"] = ($p.Value[0] -band 1) -eq 1 } }
     }
     foreach ($k in $runKeys) {
         if (-not (Test-Path $k.Path)) { continue }
         $props = Get-ItemProperty $k.Path
         foreach ($p in $props.PSObject.Properties) {
             if ($p.Name -in 'PSPath', 'PSParentPath', 'PSChildName', 'PSDrive', 'PSProvider') { continue }
-            $items += [pscustomobject]@{ name = $p.Name; command = [string]$p.Value; path = (Get-ExePath ([string]$p.Value)); where = $k.Where; key = ($k.Path -replace ':', ''); value = $p.Name; disabled = [bool]$approved["Run|$($p.Name)"] }
+            $items += [pscustomobject]@{ name = $p.Name; command = [string]$p.Value; path = (Get-ExePath ([string]$p.Value)); where = $k.Where; key = ($k.Path -replace ':', ''); value = $p.Name; disabled = [bool]$approved["$($k.Approved)|$($p.Name)"] }
         }
     }
-    foreach ($dir in @((Join-Path $env:APPDATA 'Microsoft\Windows\Start Menu\Programs\Startup'), (Join-Path $env:ProgramData 'Microsoft\Windows\Start Menu\Programs\StartUp'))) {
+    foreach ($f in @(@{ Dir = (Join-Path $env:APPDATA 'Microsoft\Windows\Start Menu\Programs\Startup'); Hive = 'HKCU' }, @{ Dir = (Join-Path $env:ProgramData 'Microsoft\Windows\Start Menu\Programs\StartUp'); Hive = 'HKLM' })) {
+        $dir = $f.Dir
         if (-not (Test-Path $dir)) { continue }
         Get-ChildItem -LiteralPath $dir -File | Where-Object { $_.Name -ne 'desktop.ini' } | ForEach-Object {
-            $items += [pscustomobject]@{ name = $_.BaseName; command = $_.FullName; path = $_.FullName; where = 'Startup folder'; key = ''; value = $_.Name; disabled = [bool]$approved["StartupFolder|$($_.Name)"] }
+            $items += [pscustomobject]@{ name = $_.BaseName; command = $_.FullName; path = $_.FullName; where = 'Startup folder'; key = ''; value = $_.Name; disabled = [bool]$approved["$($f.Hive)|StartupFolder|$($_.Name)"] }
         }
     }
     return $items
@@ -566,11 +569,11 @@ function Get-Hardware {
         [pscustomobject]@{ drive = $_.DeviceID; label = $_.VolumeName; totalGB = [math]::Round($_.Size / 1GB, 0); freeGB = [math]::Round($_.FreeSpace / 1GB, 0); fs = $_.FileSystem }
     })
     $net = @(Get-CimInstance Win32_NetworkAdapterConfiguration -Filter 'IPEnabled=TRUE' | ForEach-Object {
-        [pscustomobject]@{ description = $_.Description; mac = $_.MACAddress; ipv4 = (@($_.IPAddress) | Where-Object { $_ -match '\.' }) -join ', ' }
+        [pscustomobject]@{ description = $_.Description }
     })
     [ordered]@{
         computer = [ordered]@{
-            manufacturer = $cs.Manufacturer; model = $cs.Model; domain = $cs.Domain; partOfDomain = $cs.PartOfDomain
+            manufacturer = $cs.Manufacturer; model = $cs.Model; partOfDomain = $cs.PartOfDomain
             memoryGB = [math]::Round($cs.TotalPhysicalMemory / 1GB, 1)
         }
         board    = [ordered]@{ manufacturer = $board.Manufacturer; product = $board.Product }
@@ -591,8 +594,6 @@ function Get-Hardware {
         }
         powershell = $PSVersionTable.PSVersion.ToString()
         timeZone   = (Get-TimeZone).DisplayName
-        user       = $env:USERNAME
-        userDomain = $env:USERDOMAIN
     }
 }
 
@@ -661,7 +662,7 @@ $sources = @(
     [ordered]@{ id = 'startMenu'; label = 'Start menu shortcuts'; where = 'ProgramData and AppData \Microsoft\Windows\Start Menu\Programs'; count = $startMenu.Count }
     [ordered]@{ id = 'folders'; label = 'Program folders'; where = 'Program Files, Program Files (x86), ProgramData, AppData Local, Local\Programs, LocalLow, Roaming'; count = $folders.Count }
     [ordered]@{ id = 'services'; label = 'Windows services and third-party drivers'; where = 'Win32_Service and Win32_SystemDriver'; count = $services.Count }
-    [ordered]@{ id = 'startup'; label = 'Start with Windows'; where = 'Run keys (HKLM, HKCU) and Startup folders'; count = $startup.Count }
+    [ordered]@{ id = 'startup'; label = 'Start with Windows'; where = 'Run keys (HKLM, HKLM 32-bit, HKCU) and Startup folders'; count = $startup.Count }
     [ordered]@{ id = 'steam'; label = 'Steam libraries'; where = 'config\libraryfolders.vdf and steamapps\appmanifest_*.acf in each library'; count = $steam.games.Count }
     [ordered]@{ id = 'orphans'; label = 'Orphan uninstall entries'; where = 'Steam uninstall keys with no name'; count = $script:orphans.Count }
     [ordered]@{ id = 'hardware'; label = 'Computer, processor, memory, graphics, disks, BIOS, Windows'; where = 'Win32_ComputerSystem, Win32_Processor, Win32_PhysicalMemory, Win32_VideoController, Win32_DiskDrive, Win32_LogicalDisk, Win32_BIOS, Win32_BaseBoard, Win32_OperatingSystem'; count = 1 }
@@ -671,7 +672,6 @@ $doc = [ordered]@{
     schema       = 2
     machine      = $ProfileName
     computerName = $Machine
-    user         = $env:USERNAME
     scannedAt    = (Get-Date).ToString('yyyy-MM-ddTHH:mm:sszzz')
     os           = $hardware.windows.caption
     wingetOk     = [bool](Get-Command winget -ErrorAction SilentlyContinue)

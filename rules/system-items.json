@@ -33,7 +33,6 @@
     { "match": { "name": "^FvSvc$" }, "owner": "NVIDIA", "kind": "telemetry", "what": "NVIDIA FrameView SDK: measures frame rates for the NVIDIA app's overlay and statistics." },
     { "match": { "name": "^GamingServices" }, "kind": "platform", "what": "Xbox Gaming Services: needed by Xbox app and Game Pass games." },
     { "match": { "name": "^GoogleUpdater" }, "owner": "Chrome|Google", "kind": "updater", "what": "Google Updater: keeps Chrome and other Google programs up to date." },
-    { "match": { "name": "^haruhost$" }, "owner": "Raidenku|Haru", "kind": "helper", "what": "HaruHost service from Raidenku MB, started from your AppData folder." },
     { "match": { "name": "^IJPLMSVC$" }, "owner": "Canon", "kind": "telemetry", "what": "Canon Inkjet Extended Survey Program: sends printer usage reports to Canon. Printing works without it." },
     { "match": { "name": "^ImagingEdgeWebcam" }, "owner": "Imaging Edge", "kind": "helper", "what": "Sony Imaging Edge Webcam: turns a Sony camera into a webcam." },
     { "match": { "name": "^NGS$" }, "owner": "Nexon|MapleStory|Dungeon|KartRider|Blue Archive|The First Descendant", "kind": "anticheat", "what": "Nexon Game Security: anti-cheat for Nexon games." },

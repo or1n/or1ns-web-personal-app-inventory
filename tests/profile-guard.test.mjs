@@ -7,7 +7,7 @@ import { trackedRealData, ignoresData } from "../../../shared/node/real-data-gua
 const ROOT = fileURLToPath(new URL("..", import.meta.url));
 
 test("no tracked file matches real profile storage", () => {
-  assert.deepEqual(trackedRealData(ROOT, [/^data\/(latest-overrides)\.json$/]), []);
+  assert.deepEqual(trackedRealData(ROOT, []), []);
 });
 test(".gitignore keeps the data folder out of git", () => {
   assert.ok(ignoresData(ROOT));

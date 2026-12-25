@@ -64,7 +64,7 @@ export function toJson(rows, meta = {}) {
   return JSON.stringify({ exportedAt: new Date().toISOString(), ...meta, count: rows.length, apps: rows }, null, 2) + "\n";
 }
 
-const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+export const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
 /** A printable HTML report. Word opens it as a .doc; the browser's print dialog saves it as PDF. */
 export function reportHtml(rows, meta = {}, { word = false } = {}) {

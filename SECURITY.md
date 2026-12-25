@@ -11,7 +11,7 @@ only when you choose a step and confirm it.
 - Answers only to the host names of this PC (blocks DNS rebinding). Requests that change something must come from the
   app's own page: the same origin and the app's own request header (`X-App-Inventory`), so another website open in
   your browser cannot use the API.
-- Serves only an allowlist of files (`index.html`, `css/`, `js/`, `rules/`, `shared/design`, `shared/js`). Profiles,
+- Serves only an allowlist of files (`index.html`, `css/`, `js/`, `rules/`, `shared/design`, `shared/js`, `shared/vendor/lit-html`, `shared/apps.json`). Profiles,
   scans, scripts, server code and `shared/node` are never served as files. An address with `..` (also encoded, as
   `%2e%2e`), a backslash or a null character is refused before any file is looked up.
 - Runs one scan at a time; a second request while a scan window is open gets a clear "already running" answer.
@@ -43,8 +43,10 @@ Only the lookup scripts contact the internet:
 
 They send no personal data, no scan contents and no Steam account details (the scan does not read the account id).
 Requests carry a generic client name (`AppInventory/0.1; local inventory tool`), nothing about you or this PC.
-A web address read from a winget manifest or Wikipedia is fetched only when it is a public http or https site: an address
-on this PC or the local network (localhost, 127.x, 10.x, 192.168.x, 172.16–31.x, 169.254.x, .local) is never fetched.
+A web address read from a winget manifest or Wikipedia is fetched only when it is a public http or https site. Every
+address its name resolves to must be public (loopback, private, link-local, unique-local and IPv4-mapped IPv6 are
+refused), the check is part of the connection itself, and every redirect is checked the same way
+(`scripts/public-get.mjs`).
 
 ## Reporting a problem
 

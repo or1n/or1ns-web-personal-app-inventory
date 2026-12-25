@@ -3,13 +3,15 @@
 // home page, publisher), else the Wikipedia summary of its product. Only the product and maker names from the file are
 // sent, never anything about the user or this PC. Results: data/system-research.json (cached; run again after a scan).
 import { readFile, readdir } from "node:fs/promises";
+import { loadRule } from "../server/rules.mjs";
 import { spawnSync } from "node:child_process";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { writeAtomic } from "../../../shared/node/files.mjs";
 import { progress, logPath } from "../../../shared/node/progress.mjs";
 import { parseShow } from "./enrich.mjs";
-import { parseSearch, isPublicUrl } from "./lookup.mjs";
+import { parseSearch } from "./lookup.mjs";
+import { publicGet } from "./public-get.mjs";
 import { matchEntry, researchKey } from "../js/core/system-items.mjs";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
@@ -36,11 +38,10 @@ function viaWinget(term) {
 
 async function viaWikipedia(term) {
   const url = `https://en.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(term.replace(/ /g, "_"))}`;
-  if (!isPublicUrl(url)) return null;
   try {
-    const r = await fetch(url, { headers: { "User-Agent": UA }, signal: AbortSignal.timeout(15000) });
-    if (!r.ok) return null;
-    const j = await r.json();
+    const r = await publicGet(url, { headers: { "User-Agent": UA } });
+    if (!r) return null;
+    const j = JSON.parse(r.text);
     if (!j.extract || j.type === "disambiguation") return null;
     return { term, description: j.extract, homepage: j.content_urls?.desktop?.page || "", source: "Wikipedia" };
   } catch { return null; }
@@ -48,7 +49,7 @@ async function viaWikipedia(term) {
 
 async function main() {
   const files = (await readdir(join(DATA, "profiles")).catch(() => [])).filter((f) => f.endsWith(".json"));
-  const db = await readJson(join(ROOT, "rules", "system-items.json"), { entries: [] });
+  const db = await loadRule("system-items.json", { entries: [] });
   const cache = await readJson(OUT, {});
   const items = new Map();
   for (const f of files) {

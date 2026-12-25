@@ -32,11 +32,11 @@ export function outcomeCode(result) {
 /** Advice for a step: by the code the script wrote, else by its message (older runs have no code). */
 export function adviceByCode(code, result) {
   const c = code && code !== "done" && code !== "dry" ? code : outcomeCode(result);
-  if (c === "done" || c === "dry") return "";
+  if (c === "done" || c === "dry" || c === "asked") return "";
   return (BY_CODE.get(c) || OTHER).advice;
 }
 
-export const outcomeLabel = (code) => (BY_CODE.get(code) || (code === "done" ? { label: tl("done") } : code === "dry" ? { label: tl("notRun") } : OTHER)).label;
+export const outcomeLabel = (code) => (BY_CODE.get(code) || (code === "done" ? { label: tl("done") } : code === "asked" ? { label: tl("askedInSteam") } : code === "dry" ? { label: tl("notRun") } : OTHER)).label;
 
 /** The same patterns for the script: an ordered list of @(code, pattern). */
 export function outcomeCodesPs() {

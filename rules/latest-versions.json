@@ -67,22 +67,6 @@
       "checked": "2026-11-20"
     },
     {
-      "id": "imaging-edge-desktop",
-      "match": "^Imaging Edge Desktop \\(Remote/Viewer/Edit\\)",
-      "version": "4.1.01",
-      "source": "https://support.d-imaging.sony.co.jp/app/imagingedge/l/: version 4.1.01 released June 18, 2026.",
-      "confidence": "medium",
-      "checked": "2026-11-20"
-    },
-    {
-      "id": "amd-chipset",
-      "match": "^AMD Chipset Software",
-      "version": "8.09.28.1124",
-      "source": "https://www.amd.com/en/support/downloads/drivers.html/chipsets/am4/x570.html: AMD Chipset Drivers 8.09.28.1124, 2026-10-21.",
-      "confidence": "high",
-      "checked": "2026-11-20"
-    },
-    {
       "id": "intel-network",
       "match": "^Intel(\\(R\\))? Network Connections",
       "version": "31.3",

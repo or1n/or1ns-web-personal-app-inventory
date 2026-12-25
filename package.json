@@ -9,7 +9,7 @@
   "type": "module",
   "scripts": {
     "start": "node server.mjs --open",
-    "test": "node tests/rules.test.mjs && node tests/model.test.mjs && node tests/build.test.mjs && node tests/cases.test.mjs && node tests/cleanup.test.mjs && node tests/details.test.mjs && node tests/ui.test.mjs && node tests/progress.test.mjs && node tests/collector.test.mjs && node tests/health.test.mjs && node tests/drivers.test.mjs && node tests/twins.test.mjs && node tests/system-items.test.mjs && node tests/outcomes.test.mjs && node tests/powershell.test.mjs"
+    "test": "node tests/rules.test.mjs && node tests/model.test.mjs && node tests/build.test.mjs && node tests/cases.test.mjs && node tests/cleanup.test.mjs && node tests/details.test.mjs && node tests/ui.test.mjs && node tests/progress.test.mjs && node tests/collector.test.mjs && node tests/health.test.mjs && node tests/drivers.test.mjs && node tests/twins.test.mjs && node tests/system-items.test.mjs && node tests/outcomes.test.mjs && node tests/powershell.test.mjs && node tests/merge-rules.test.mjs && node tests/public-get.test.mjs && node tests/scan-data.test.mjs && node --test tests/i18n.test.mjs tests/profile-guard.test.mjs"
   },
   "engines": {
     "node": ">=26"

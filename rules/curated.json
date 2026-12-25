@@ -71,25 +71,10 @@
       "homepage": "https://www.minecraft.net/download",
       "description": "Launcher for Minecraft."
     },
-    "nexon launcher": {
-      "publisher": "Nexon",
-      "homepage": "https://www.nexon.com/",
-      "description": "Nexon game launcher."
-    },
     "counter-strike 2": {
       "publisher": "Valve",
       "homepage": "https://www.counter-strike.net/cs2",
       "description": "Free-to-play competitive first-person shooter."
-    },
-    "valheim": {
-      "publisher": "Iron Gate AB",
-      "homepage": "https://www.valheimgame.com/",
-      "description": "Survival and crafting game."
-    },
-    "v rising": {
-      "publisher": "Stunlock Studios",
-      "homepage": "https://vrising.com/",
-      "description": "Vampire survival action game."
     },
     "adobe photoshop (beta)": {
       "publisher": "Adobe",
@@ -190,11 +175,6 @@
       "publisher": "Incredibuild",
       "homepage": "https://www.incredibuild.com/",
       "description": "Build acceleration for C++ and .NET projects."
-    },
-    "vector magic": {
-      "publisher": "Vector Magic",
-      "homepage": "https://vectormagic.com/",
-      "description": "Converts bitmaps to vector images."
     },
     "windows software development kit - windows 10.0.26100.9457": {
       "publisher": "Microsoft",

@@ -30,9 +30,7 @@
       "what": "AMD chipset drivers (PCI, SMBus, GPIO, PSP, power plans)",
       "package": "^AMD Chipset Software",
       "latestBy": "chipset",
-      "latestPerChipset": {
-        "X570": { "version": "8.09.28.1124", "date": "2026-10-21", "src": "https://www.amd.com/en/support/downloads/drivers.html/chipsets/am4/x570.html", "checked": "2026-11-20" }
-      },
+      "latestPerChipset": {},
       "how": ["page"],
       "page": "https://www.amd.com/en/support/download/drivers.html",
       "pageByChipset": { "X570": "https://www.amd.com/en/support/downloads/drivers.html/chipsets/am4/x570.html", "B550": "https://www.amd.com/en/support/downloads/drivers.html/chipsets/am4/b550.html", "X670": "https://www.amd.com/en/support/downloads/drivers.html/chipsets/am5/x670.html", "B650": "https://www.amd.com/en/support/downloads/drivers.html/chipsets/am5/b650.html", "X870": "https://www.amd.com/en/support/downloads/drivers.html/chipsets/am5/x870.html" },
@@ -78,25 +76,6 @@
       "steps": "Installed with Voicemeeter (Banana or Potato): updating Voicemeeter updates it. Restart after installing. Not used any more? Uninstall Voicemeeter."
     },
     {
-      "id": "pia-wireguard", "vendor": "Private Internet Access", "match": { "provider": "Private Internet Access" },
-      "what": "VPN adapter of the PIA app",
-      "comesWith": "Private Internet Access|^PIA", "how": ["page"], "page": "https://www.privateinternetaccess.com/download",
-      "steps": "Updated by the PIA app (it asks when a new version is out), or download it again from PIA. Not using PIA any more? Uninstall it, which removes this adapter."
-    },
-    {
-      "id": "synology", "vendor": "Synology", "match": { "provider": "^Synology" },
-      "what": "Virtual USB hub of Synology's USB-over-network tools",
-      "how": ["page"], "page": "https://www.synology.com/support/download",
-      "redundantIfOlderThanYears": 8,
-      "steps": "Dates from 2012: only needed for an old Synology tool that shares USB devices over the network. Not used? Remove it in Device Manager (View > Devices by connection, right-click > Uninstall device, tick Attempt to remove the driver)."
-    },
-    {
-      "id": "barrot-bt", "vendor": "Barrot", "match": { "provider": "^Barrot" },
-      "what": "Bluetooth chip of a USB Bluetooth adapter (sold under many brands, for example TP-Link UB500/UB5A, UGREEN)",
-      "how": ["windows-update", "page"], "page": "https://www.tp-link.com/support/download/",
-      "steps": "Barrot has no public downloads: look up the adapter's own brand and model (on the stick or its box) and download from that brand. Windows Update also carries it."
-    },
-    {
       "id": "microsoft", "vendor": "Microsoft", "match": { "provider": "^Microsoft" },
       "what": "Part of Windows", "how": ["windows-update"], "steps": "Updated by Windows Update."
     }
@@ -111,9 +90,7 @@
       "id": "asus", "match": "^ASUS", "vendor": "ASUS",
       "support": "https://www.asus.com/supportonly/{model}/helpdesk_bios/",
       "drivers": "https://www.asus.com/supportonly/{model}/helpdesk_download/",
-      "latest": {
-        "Pro WS X570-ACE": { "version": "5601", "date": "2026-08-21", "src": "https://www.asus.com/motherboards-components/motherboards/workstation/pro-ws-x570-ace/helpdesk_bios?model2Name=Pro-WS-X570-ACE", "checked": "2026-11-20", "note": "AGESA ComboV2 PI 1.2.0.12" }
-      },
+      "latest": {},
       "enter": "Press Delete (or F2) right after switching on.",
       "flash": "Download the BIOS from the support page, unzip it to a FAT32 USB stick, enter the BIOS, press F7 for Advanced Mode, Tool > ASUS EZ Flash 3 Utility, choose the file on the stick. Do not switch off while it flashes. Boards with a BIOS FlashBack button can also flash from the stick without entering the BIOS (see the manual).",
       "memory": { "AMD": "Advanced Mode (F7) > Ai Tweaker > Ai Overclock Tuner > D.O.C.P. (newer boards: EXPO), then F10 to save.", "Intel": "Advanced Mode (F7) > Ai Tweaker > Ai Overclock Tuner > XMP I, then F10 to save." }

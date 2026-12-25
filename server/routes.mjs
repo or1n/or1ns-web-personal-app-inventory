@@ -3,11 +3,12 @@ import { readFile, unlink } from "node:fs/promises";
 import { send, readJson } from "./http.mjs";
 import { runCollector } from "./scan.mjs";
 import { startScript, runScript } from "./jobs.mjs";
-import { listProfiles, saveScan, listScans, readJsonFile, writeAtomic, profileFile, dataFile } from "./store.mjs";
+import { listProfiles, saveScan, deleteScans, listScans, readJsonFile, writeAtomic, profileFile, dataFile } from "./store.mjs";
 import { planFor, runPlan } from "./cleanup.mjs";
 import { jobList } from "./progress.mjs";
 import { readHistory } from "./history.mjs";
 import { verifyRun } from "./verify.mjs";
+import { localRules } from "./rules.mjs";
 import { HOSTED } from "./config.mjs";
 import { createScanKit, scanKitScript, scanKitProgress, scanKitUpload, createCleanupKit, cleanupReport } from "./kits.mjs";
 
@@ -103,8 +104,10 @@ const routes = [
   }],
 
   ["DELETE", "/api/profiles/:id", async (req, res, p) => {
-    try { await unlink(profileFile(p.id)); json(res, { ok: true }); }
+    try { await unlink(profileFile(p.id)); }
     catch { throw fail(404, "No such profile"); }
+    await deleteScans(p.id);
+    json(res, { ok: true });
   }],
 
   // Update and Update all: the same script as the clean-up, with update steps only and no restore point, in a
@@ -119,6 +122,8 @@ const routes = [
 
   // What is running now (scans, updates, lookups), with the step and percentage, for the page's progress panel.
   ["GET", "/api/progress", async (req, res) => json(res, { jobs: await jobList() })],
+
+  ["GET", "/api/local-rules", async (req, res) => json(res, await localRules())],
 
   ["GET", "/api/enrich", async (req, res) => json(res, await dataJson("enrich.json", {}))],
   ["POST", "/api/enrich", async (req, res) => { notHosted("Looking up winget details"); json(res, await runScript("enrich.mjs")); }],

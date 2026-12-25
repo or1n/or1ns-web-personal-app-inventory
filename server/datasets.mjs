@@ -1,11 +1,11 @@
 // The same datasets the page loads, read on the server, so the server can build the app list itself
 // (the clean-up plan is built from the server's own copy of the scan, never from what the browser sends).
 import { join } from "node:path";
-import { ROOT, DATA } from "./config.mjs";
+import { DATA } from "./config.mjs";
 import { readJsonFile } from "./store.mjs";
+import { loadRule as rule } from "./rules.mjs";
 import { buildApps } from "../js/core/build.mjs";
 
-const rule = (name, fallback) => readJsonFile(join(ROOT, "rules", name), fallback);
 const data = (name, fallback) => readJsonFile(join(DATA, name), fallback);
 
 export async function loadDatasets() {

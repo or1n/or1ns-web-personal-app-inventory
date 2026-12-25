@@ -4,7 +4,9 @@ import { $ } from "./ui/dom.mjs";
 
 export const header = document.querySelector(".topbar");
 const syncHeader = () => {
-  const sticky = getComputedStyle(header).position === "sticky";
+  // A menu on the left or right is not above the table, so nothing has to stick below it.
+  const side = /left|right/.test(/** @type {HTMLElement} */ (document.querySelector(".frame")).dataset.nav || "");
+  const sticky = !side && getComputedStyle(header).position === "sticky";
   document.documentElement.style.setProperty("--stick-top", `${sticky ? /** @type {any} */ (header).offsetHeight : 0}px`);
 };
 new ResizeObserver(syncHeader).observe(header);

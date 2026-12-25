@@ -1,6 +1,7 @@
 // App Inventory page state, data and the tree (split from app.mjs).
 import { buildApps, buildTree, sortTree, containerIds, appsUnder } from "./model.mjs";
 import { api, readRule } from "./ui/api.mjs";
+import { mergeRules } from "./core/merge-rules.mjs";
 import { matches, isFiltered } from "./ui/filters.mjs";
 import { drawDetails, loadHistory, renderCurrentView, renderProfileSelects, renderProfilesView } from "./app-render.mjs";
 
@@ -24,16 +25,19 @@ export const state = {
 // ---- Data ----------------------------------------------------------------------------
 
 export async function loadReference() {
+  // The user's own rules (data/local-rules/) are laid over the public ones.
+  const local = api("/api/local-rules").catch(() => ({}));
+  const rule = async (path, fallback) => mergeRules(await readRule(path, fallback), (await local)[path.slice("rules/".length)]);
   const [rules, families, brands, folderGroups, publishers, curated, expected, latest, folders, enrich, lookup, overrides, latestOverrides, catalogue, steamDetails, folderFacts] = await Promise.all([
-    readRule("rules/categories.json", { categories: [], fallback: "Other" }),
-    readRule("rules/families.json", { families: [], superseded: [] }),
-    readRule("rules/brands.json", { brands: [] }),
-    readRule("rules/folder-groups.json", { known: [] }),
-    readRule("rules/publishers.json", { aliases: {}, prefixes: [], exact: {} }),
-    readRule("rules/curated.json", { apps: {} }),
-    readRule("rules/expected-sizes.json", { entries: [] }),
-    readRule("rules/latest-versions.json", { entries: [] }),
-    readRule("rules/folders.json", { entries: [] }),
+    rule("rules/categories.json", { categories: [], fallback: "Other" }),
+    rule("rules/families.json", { families: [], superseded: [] }),
+    rule("rules/brands.json", { brands: [] }),
+    rule("rules/folder-groups.json", { known: [] }),
+    rule("rules/publishers.json", { aliases: {}, prefixes: [], exact: {} }),
+    rule("rules/curated.json", { apps: {} }),
+    rule("rules/expected-sizes.json", { entries: [] }),
+    rule("rules/latest-versions.json", { entries: [] }),
+    rule("rules/folders.json", { entries: [] }),
     api("/api/enrich").catch(() => ({})),
     api("/api/lookup").catch(() => ({})),
     api("/api/descriptions").catch(() => ({})),
@@ -42,9 +46,9 @@ export async function loadReference() {
     api("/api/steam").catch(() => ({})),
     api("/api/folder-facts").catch(() => ({})),
     loadHistory(),
-    readRule("rules/drivers.json", { vendors: [], boards: [] }).then((r) => { state.driverRules = r; }),
-    readRule("rules/twins.json", { entries: [] }).then((r) => { state.twinRules = r; }),
-    readRule("rules/system-items.json", { entries: [], kinds: {} }).then((r) => { state.systemRules = r; }),
+    rule("rules/drivers.json", { vendors: [], boards: [] }).then((r) => { state.driverRules = r; }),
+    rule("rules/twins.json", { entries: [] }).then((r) => { state.twinRules = r; }),
+    rule("rules/system-items.json", { entries: [], kinds: {} }).then((r) => { state.systemRules = r; }),
     api("/api/system-research", { quiet: true }).then((r) => { state.systemResearch = r || {}; }).catch(() => { state.systemResearch = {}; }),
   ]);
   Object.assign(state, {

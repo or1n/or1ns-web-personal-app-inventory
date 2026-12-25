@@ -136,30 +136,6 @@
         "learn.microsoft.com winapp cli page; announced by Microsoft Jan 2026"
       ]
     },
-    "simple icon file maker": {
-      "publisher": "JoeFinApps",
-      "sources": [
-        "desktopinsights.com/developers/joefinapps; github.com/TheJoeFin/Simple-Icon-File-Maker"
-      ]
-    },
-    "40087joefinapps.simpleiconfilemaker": {
-      "publisher": "JoeFinApps",
-      "sources": [
-        "Store package family from JoeFinApps"
-      ]
-    },
-    "6615ivandimitrov89.energyplayer": {
-      "publisher": "Ivan Dimitrov",
-      "sources": [
-        "Store package family name contains the developer name; no listing found in search"
-      ]
-    },
-    "energy player": {
-      "publisher": "Ivan Dimitrov",
-      "sources": [
-        "Same app as the Store package 6615IvanDimitrov89.EnergyPlayer"
-      ]
-    },
     "5319275a.whatsappdesktop": {
       "publisher": "WhatsApp LLC",
       "sources": [
@@ -284,12 +260,6 @@
       "publisher": "Python Software Foundation",
       "sources": [
         "python.org"
-      ]
-    },
-    "v rising dedicated server": {
-      "publisher": "Stunlock Studios",
-      "sources": [
-        "V Rising developer"
       ]
     },
     "dolby": {

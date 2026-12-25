@@ -43,6 +43,7 @@ export const EN = {
     wingetListWingetUpgradeAnd: "winget list, winget upgrade and winget's public catalogue (versions)",
     startMenuShortcutsProgramFolders: "Start menu shortcuts, program folders, services, startup items, and folder sizes",
     wingetManifestsWikipediaPublisherWebsites: "Winget manifests, Wikipedia, publisher websites and vendor pages in rules/ (online details and latest versions)",
+    askedInSteam: "Confirm in Steam",
     createdByOr1n: "Created by or1n",
     creditsAndSourcesOfInspiration: "Credits and sources of inspiration",
     revoUninstallerCommercialTheIdea: "Revo Uninstaller (commercial): the idea of searching for leftover files and registry entries after an uninstall. Not used, not copied.",

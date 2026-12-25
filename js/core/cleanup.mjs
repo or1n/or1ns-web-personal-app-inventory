@@ -141,6 +141,7 @@ export const startupKey = (x) => `startup:${x.where}|${x.value || x.name}`;
 export function startupApproved(x) {
   const base = "\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\StartupApproved\\";
   if (x.where === "Run key (all users)") return `HKLM${base}Run`;
+  if (x.where === "Run key (all users, 32-bit)") return `HKLM${base}Run32`;
   if (x.where === "Run key (this user)") return `HKCU${base}Run`;
   if (x.where === "Startup folder") return /\\programdata\\/i.test(x.path || "") ? `HKLM${base}StartupFolder` : `HKCU${base}StartupFolder`;
   return "";

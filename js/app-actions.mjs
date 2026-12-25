@@ -92,7 +92,7 @@ export async function runScript() {
   }
 }
 
-export const { updateDriver, switchStartup, updateAllDrivers } = systemActions({ state, post, ask, withBusy, notify, pollJobsSoon: () => pollJobsSoon(), rescan: () => ctx.rescan() });
+export const { updateDriver, switchStartup, updateAllDrivers } = systemActions({ state, post, ask, withBusy, notify, pollJobsSoon: () => pollJobsSoon(), rescan: () => ctx.rescan(), downloadScript: (items, opts) => downloadScript(items, opts) });
 
 // ---- Long jobs: the progress panel under the header ---------------------------------------------
 

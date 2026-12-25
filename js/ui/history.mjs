@@ -9,7 +9,7 @@ import { sortableTable } from "./table.mjs";
 import { t as tl, locale } from "../i18n.mjs";
 
 const when = (iso) => (iso ? new Date(iso).toLocaleString(locale()) : "—");
-const panel = (id, title, count, sub, body, open = false) => html`<details class="tile-surface panel sub-panel" id="${id}" ?open=${open}>
+const panel = (id, title, count, sub, body, open = false) => html`<details class="tile-surface panel sub-panel no-collapse" id="${id}" ?open=${open}>
   <summary class="tile__head panel__head" title="Open or close: ${title}">${CHEV}<div class="panel__title"><h3 class="tile__title">${title} <span class="panel__count">${count}</span></h3><p class="tile__sub">${sub}</p></div></summary>
   <div class="tile__body">${body}</div></details>`;
 
@@ -49,7 +49,7 @@ export function historyHtml(runs = [], sort, open = false, verify = {}) {
     columns: [
       { key: "at", label: tl("when"), width: "14%", sort: (s) => s.at, tip: "When the run started.", cell: (s) => html`<span class="xs">${when(s.at)}</span>${s.dryRun ? html`<div>${badge("Dry run", "info")}</div>` : s.first ? html`<div><button type="button" class="btn btn--ghost btn--sm" data-verify-run="${s.run}" title="${tl("checkNowReadOnlyWhether")}">${tl("verify")}</button></div>` : ""}` },
       { key: "step", label: tl("step"), width: "24%", sort: (s) => s.step, tip: "What the step did.", cell: (s) => html`<strong>${s.step}</strong>` },
-      { key: "result", label: tl("result"), width: "30%", sort: (s) => (s.ok ? 0 : s.dry ? 1 : 2) + (s.code || ""), tip: "What the script reported, and the kind of outcome.", cell: (s) => html`${s.ok ? badge("Done", "good") : s.dry ? badge("Not run", "muted") : html`${badge("Failed", "bad")} ${badge(outcomeLabel(s.code), "warn")}`}${s.ok || s.dry ? "" : html` <span class="xs">${s.result.replace(/^failed: /, "")}</span>`}${checkedBadge(s.checked)}` },
+      { key: "result", label: tl("result"), width: "30%", sort: (s) => (s.ok ? 0 : s.dry ? 1 : 2) + (s.code || ""), tip: "What the script reported, and the kind of outcome.", cell: (s) => html`${s.ok ? badge("Done", "good") : s.dry ? badge("Not run", "muted") : s.code === "asked" ? badge(outcomeLabel(s.code), "info") : html`${badge("Failed", "bad")} ${badge(outcomeLabel(s.code), "warn")}`}${s.ok || s.dry || s.code === "asked" ? "" : html` <span class="xs">${s.result.replace(/^failed: /, "")}</span>`}${checkedBadge(s.checked)}` },
       { key: "advice", label: tl("whatNext"), width: "32%", sort: (s) => s.advice, tip: "What the script tries next time, or what you do.", cell: (s) => html`<span class="xs">${s.advice || ""}</span>` },
     ],
   });

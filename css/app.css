@@ -24,7 +24,7 @@ html { scroll-behavior: smooth; }
 @media (max-width: 600px) { .filterbar { padding: var(--space-3); } }
 .filterbar__search { display: flex; flex-wrap: wrap; gap: var(--space-3); align-items: end; }
 .filterbar__search .search { flex: 1 1 28rem; min-width: 0; }
-.filterbar__search .search .input { width: 100%; font-size: var(--text-base); }
+.filterbar__search .search .input { width: 100%; font-size: var(--text-base); padding-left: 2.2rem; }
 .filterbar__search .search-box { width: 100%; }
 .filters-host { display: grid; gap: var(--space-3); }
 .filter-row { display: flex; flex-wrap: wrap; gap: var(--space-3); align-items: end; }
@@ -55,12 +55,6 @@ html { scroll-behavior: smooth; }
 .data-table th { white-space: normal; line-height: 1.2; }
 /* The column titles stay at the top of the table box (the shared .table-wrap scrolls inside itself, with its titles stuck at its top), so they never sit on top of the first rows. */
 
-/* The header stays at the top of a wide window (tabs, Back to top, theme and Scan always one click away), with a
-   shadow once the page has scrolled under it. js/app.mjs puts its height in --stick-top for the column titles. */
-@media (min-width: 761px) {
-  .topbar { position: sticky; top: 0; z-index: 40; background: var(--bg); transition: box-shadow var(--dur-hover) var(--ease); }
-  .topbar.is-scrolled { box-shadow: 0 10px 18px -12px rgb(0 0 0 / 0.55); }
-}
 :is(#top-btn, #bottom-btn) svg { width: 1.1rem; height: 1.1rem; fill: currentColor; }
 /* Roomier cells, with extra space before the first column and after the last. */
 #table-host .data-table th, #table-host .data-table td { padding: 0.6rem 0.7rem; }
@@ -112,7 +106,7 @@ details.evidence li { overflow-wrap: anywhere; }
 
 /* Narrow windows: cards instead of the table, so every value stays readable. */
 @container data (max-width: 1099px) {
-  #table-host .data-table { display: none; }
+  #table-host .data-table, #table-host > div:has(.sort-table) { display: none; }   /* the program list is the shared tree table (and the scroll frame around it) */
   #table-host .data-cards { display: grid; }
 }
 /* Cards have no group rows, so Open/Close all groups would do nothing there (the tile is the table host plus its
@@ -195,6 +189,8 @@ body.is-picking, body.is-picking * { user-select: none; cursor: cell !important;
 @media (max-width: 760px) { .plan-bar { position: static; } }
 
 /* ---- What a folder is (rules/folders.json) and what is inside it (scripts/inspect.mjs) ---- */
+/* The shared tables keep cells on one line; these hold sentences and long paths. */
+.cu-table .sort-table td, #table-host .sort-table td { white-space: normal; overflow-wrap: anywhere; }
 .about { display: grid; gap: 4px; justify-items: start; }
 .about__head { display: flex; flex-wrap: wrap; gap: 4px var(--space-2); align-items: center; }
 .about__owner { font-size: var(--text-sm); }

@@ -6,6 +6,7 @@
 // kit, its upload, a clean-up's report) are authorised by that code instead of the key.
 import { timingSafeEqual, randomBytes, createHash } from "node:crypto";
 import { guard } from "./http.mjs";
+import { clientAddress } from "../../../shared/node/guard.mjs";
 import { HOSTED, PUBLIC_URL, ACCESS_KEY, PORT } from "./config.mjs";
 
 const publicHost = HOSTED ? new URL(PUBLIC_URL).host.toLowerCase() : "";
@@ -40,7 +41,8 @@ export function checkAccess(req, path) {
   if (changes && origin && origin !== publicOrigin && !localHosts.has(origin.replace(/^https?:\/\//, ""))) return { status: 403, error: "Requests from other sites are refused." };
   if (changes && req.headers["x-app-inventory"] !== "1") return { status: 403, error: "Missing the app's request header." };
   if (path === "/api/health") return "";
-  const ip = req.socket.remoteAddress || "?";
+  // Behind a reverse proxy the socket is the proxy: with config.trustProxy set, this is the real caller.
+  const ip = clientAddress(req) || "?";
   const f = failures.get(ip);
   if (f && Date.now() - f.since < WINDOW_MS && f.count >= MAX_FAILURES) return { status: 429, error: "Too many wrong access keys. Wait ten minutes, then try again." };
   const key = String(req.headers["x-app-key"] || "");

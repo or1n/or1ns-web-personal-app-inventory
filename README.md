@@ -85,9 +85,10 @@ Compare (the second profile is covered with a black box), Profiles and Clean up:
 
 - **It is the only personal app that runs PowerShell.** `collector/Collect-Inventory.ps1` and `powershell/` read the registry, files and winget; `server/scan.mjs` and `server/jobs.mjs` run them as jobs with a progress log, and `server/script.mjs` builds the clean-up and update script you read before it runs.
 - **Server code is split by job** (`server/routes.mjs`, `access.mjs`, `store.mjs`, `history.mjs`, `cleanup.mjs`, `verify.mjs`, `datasets.mjs`, `kits.mjs`), not one handler file; rules (what is a driver, a twin, a system item) are data in `rules/*.json` and tested.
+- **Your own rules stay yours.** Entries for your own programs and hardware go in `data/local-rules/<same file name>`, in the same shape and with only the extra parts; they are laid over the public rules and are not part of the repository.
 - **Own access control** on top of the shared guard: in hosted mode every call needs an `X-App-Key` compared in constant time, ten wrong keys from one address lock it for ten minutes (`server/access.mjs`).
-- **Scans are data, not code.** Profiles and scans are JSON written through a temp file and rename, so a crash never leaves half a file; they live in `data/`, which is git-ignored.
-- **Tests:** `npm test` runs fifteen suites (rules, model, cleanup, collector, PowerShell output, progress and more) with Node's `assert` only; no packages.
+- **Scans are data, not code.** Profiles and scans are JSON written through a temp file and rename, so a crash never leaves half a file; they live in `data/`, which is git-ignored. A scan keeps no account name, domain or network address, and only its ten newest copies are kept.
+- **Tests:** `npm test` runs the suites (rules, model, cleanup, collector, PowerShell output, progress and more) with Node's `assert` only; no packages.
 - Plain ES modules, no build step; shared web styling.
 
 </details>

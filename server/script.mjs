@@ -51,7 +51,7 @@ function stepLines(s) {
     case "uninstaller":
       return fallback(`Write-Host '  The uninstaller opens: follow its steps.'; Invoke-CommandLine ${psq(s.uninstallString)} @(0, 1641, 3010)`);
     case "steam":
-      return `Invoke-Step ${name} { Start-Process ${psq(`steam://uninstall/${s.steamAppId}`)}; Write-Host '  Steam asks you to confirm the uninstall.' }`;
+      return `Invoke-Step ${name} { Start-Process ${psq(`steam://uninstall/${s.steamAppId}`)}; Write-Host '  Steam asks you to confirm the uninstall.' } -Asked`;
     case "recycle":
       return `Invoke-Step ${name} { Move-ToRecycleBin ${psq(s.path)} }`;
     case "unregister":

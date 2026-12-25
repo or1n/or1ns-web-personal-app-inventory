@@ -43,6 +43,7 @@ export const NL = {
     wingetListWingetUpgradeAnd: "winget list, winget upgrade en de openbare catalogus van winget (versies)",
     startMenuShortcutsProgramFolders: "Snelkoppelingen in het Startmenu, programmamappen, services, opstartitems en mapgroottes",
     wingetManifestsWikipediaPublisherWebsites: "Winget-manifesten, Wikipedia, websites van uitgevers en pagina's van fabrikanten in rules/ (online gegevens en nieuwste versies)",
+    askedInSteam: "Bevestig in Steam",
     createdByOr1n: "Gemaakt door or1n",
     creditsAndSourcesOfInspiration: "Dankwoord en inspiratiebronnen",
     revoUninstallerCommercialTheIdea: "Revo Uninstaller (commercieel): het idee om na het verwijderen naar restbestanden en registeritems te zoeken. Niet gebruikt, niet gekopieerd.",

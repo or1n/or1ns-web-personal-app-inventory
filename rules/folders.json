@@ -1,5 +1,5 @@
 {
-  "about": "What a folder that no installed program claims actually is: who made it, what it holds, what removing it deletes, and what to do. Matched by the folder's name (case-insensitive), or by a pattern on its full path (path). advice: windows (part of Windows or a shared component: keep), keep (in use, or your own files), check (your own files of something that seems gone: decide), cache (only cached, temporary or log files: safe to clear, rebuilt when needed), leftover (remains of something uninstalled: safe to remove). src is the page that confirms it; without src the entry comes from what is inside the folder (its programs' company and product names, and its file names), read by scripts/inspect.mjs. Steam app ids were checked with Steam's store API.",
+  "about": "What a folder that no installed program claims actually is: who made it, what it holds, what removing it deletes, and what to do. Matched by the folder's name (case-insensitive), or by a pattern on its full path (path). advice: windows (part of Windows or a shared component: keep), keep (in use, or your own files), check (your own files of something that seems gone: decide), cache (only cached, temporary or log files: safe to clear, rebuilt when needed), leftover (remains of something uninstalled: safe to remove). src is the page that confirms it; without src the entry comes from what is inside the folder (its programs' company and product names, and its file names), read by scripts/inspect.mjs. Entries for one PC only (games, niche tools) go in data/local-rules/folders.json, which is not part of the repository.",
   "checked": "2026-11-20",
   "defaults": {
     "windows": "Part of Windows or a component many programs share. Do not remove it here.",
@@ -10,37 +10,11 @@
   },
   "entries": [
     {
-      "re": "^Steam App 1371980\\b",
-      "owner": "No Rest for the Wicked (Steam)",
-      "what": "The uninstall entry of No Rest for the Wicked, which is no longer installed.",
-      "remove": "Removes only the line in Programs and Features (backed up to a .reg file first).",
-      "advice": "leftover",
-      "src": "https://store.steampowered.com/app/1371980/",
-      "confidence": "high"
-    },
-    {
-      "re": "^Steam App 2246340\\b",
-      "owner": "Monster Hunter Wilds (Steam)",
-      "what": "The uninstall entry of Monster Hunter Wilds, which is no longer installed.",
-      "remove": "Removes only the line in Programs and Features (backed up to a .reg file first).",
-      "advice": "leftover",
-      "src": "https://store.steampowered.com/app/2246340/",
-      "confidence": "high"
-    },
-    {
       "re": "^Steam App \\d+",
       "owner": "Steam",
       "what": "The uninstall entry of a Steam game that is no longer installed.",
       "remove": "Removes only the line in Programs and Features (backed up to a .reg file first).",
       "advice": "leftover",
-      "confidence": "medium"
-    },
-    {
-      "name": "Adobe After Effects 2023",
-      "owner": "Adobe After Effects 2023",
-      "what": "What After Effects 2023 left behind: one backup file in Support Files.",
-      "advice": "leftover",
-      "src": "https://www.adobe.com/products/aftereffects.html",
       "confidence": "medium"
     },
     {
@@ -52,36 +26,10 @@
       "confidence": "high"
     },
     {
-      "name": "Adobe Illustrator 2024",
-      "owner": "Adobe Illustrator 2024",
-      "what": "Presets that Illustrator 2024 left behind (a newer Illustrator has its own folder).",
-      "advice": "leftover",
-      "src": "https://www.adobe.com/products/illustrator.html",
-      "confidence": "medium"
-    },
-    {
-      "name": "Adobe Photoshop 2024",
-      "owner": "Adobe Photoshop 2024",
-      "what": "Photoshop 2024's crash reporter, left behind after a newer Photoshop was installed.",
-      "advice": "leftover",
-      "src": "https://www.adobe.com/products/photoshop.html",
-      "confidence": "medium"
-    },
-    {
       "path": "\\\\Adobe\\\\Common$",
       "owner": "Adobe",
       "what": "The plug-in folder that all Adobe apps share.",
       "advice": "windows",
-      "confidence": "medium"
-    },
-    {
-      "name": "AMD",
-      "area": "Program Files",
-      "owner": "AMD StoreMI",
-      "what": "AMD StoreMI, a tool that speeds up a hard disk with an SSD. AMD discontinued it.",
-      "remove": "If you do not use StoreMI, it is left over. If you do, uninstall it in Settings > Apps instead.",
-      "advice": "check",
-      "src": "https://www.amd.com/en/products/software/storemi.html",
       "confidence": "medium"
     },
     {
@@ -91,22 +39,6 @@
       "advice": "windows",
       "src": "https://learn.microsoft.com/windows-hardware/drivers/devtest/application-verifier",
       "confidence": "high"
-    },
-    {
-      "re": "^BlueStacks",
-      "owner": "BlueStacks",
-      "what": "What BlueStacks (Android emulator) left behind: files it marked as deleted, installer logs and caches.",
-      "advice": "leftover",
-      "src": "https://www.bluestacks.com/",
-      "confidence": "high"
-    },
-    {
-      "name": "BSXCache",
-      "owner": "BlueStacks X",
-      "what": "BlueStacks X's browser cache.",
-      "advice": "leftover",
-      "src": "https://www.bluestacks.com/bluestacks-x.html",
-      "confidence": "medium"
     },
     {
       "name": "Autodesk",
@@ -166,14 +98,6 @@
       "confidence": "high"
     },
     {
-      "name": "DAUM",
-      "owner": "PotPlayer (Daum)",
-      "what": "An empty folder left by PotPlayer, the video player Daum used to publish.",
-      "advice": "leftover",
-      "src": "https://potplayer.tv/",
-      "confidence": "medium"
-    },
-    {
       "name": "cli-plugins",
       "owner": "Docker Desktop",
       "what": "Docker's command-line plug-ins (compose, buildx, debug, ...).",
@@ -225,21 +149,6 @@
       "confidence": "medium"
     },
     {
-      "path": "\\\\gsudo\\\\Current$",
-      "owner": "gsudo",
-      "what": "gsudo, a sudo command for Windows (run a command as administrator).",
-      "advice": "keep",
-      "src": "https://github.com/gerardog/gsudo",
-      "confidence": "high"
-    },
-    {
-      "name": "HPPrintScanDoctor",
-      "owner": "HP Print and Scan Doctor",
-      "what": "The deployment helper of HP Print and Scan Doctor, a printer repair tool.",
-      "advice": "leftover",
-      "confidence": "high"
-    },
-    {
       "name": "Hyper-V",
       "owner": "Windows",
       "what": "Hyper-V Manager and its tools.",
@@ -254,16 +163,6 @@
       "advice": "windows",
       "src": "https://learn.microsoft.com/deployedge/edge-ie-mode",
       "confidence": "high"
-    },
-    {
-      "name": "Java",
-      "area": "Program Files",
-      "owner": "Java 8 (Oracle)",
-      "what": "Folders of two older Java 8 updates (491 and 511) that hold only a class-data cache file.",
-      "remove": "Left over by Java updates; the Java in use has its own folder.",
-      "advice": "leftover",
-      "src": "https://www.java.com/en/download/help/remove_olderversions.html",
-      "confidence": "medium"
     },
     {
       "path": "\\\\Microsoft[ \\\\]OneDrive(\\\\(FileSyncHelper|LogoImages|setup|StandaloneUpdater|Update))?$",
@@ -289,15 +188,6 @@
       "confidence": "medium"
     },
     {
-      "name": "MPC-HC",
-      "owner": "yt-dlp and FFmpeg",
-      "what": "Not MPC-HC itself: yt-dlp (video downloader) and FFmpeg (video converter) kept in the old MPC-HC folder.",
-      "remove": "Keep it if you use yt-dlp or FFmpeg; MPC-HC itself is no longer here.",
-      "advice": "check",
-      "src": "https://github.com/yt-dlp/yt-dlp",
-      "confidence": "high"
-    },
-    {
       "name": "MSBuild",
       "area": "Program Files",
       "owner": "Visual Studio (MSBuild)",
@@ -315,29 +205,11 @@
       "confidence": "high"
     },
     {
-      "name": "obs-studio",
-      "area": "Program Files",
-      "owner": "OBS Studio",
-      "what": "A plug-in file that OBS Studio left behind after it was removed.",
-      "advice": "leftover",
-      "src": "https://obsproject.com/",
-      "confidence": "medium"
-    },
-    {
       "name": "PackageManagement",
       "owner": "Windows PowerShell",
       "what": "PowerShell's PackageManagement (OneGet) providers.",
       "advice": "windows",
       "src": "https://learn.microsoft.com/powershell/module/packagemanagement/",
-      "confidence": "high"
-    },
-    {
-      "name": "PowerRun",
-      "owner": "PowerRun (Sordum)",
-      "what": "PowerRun, a portable tool that runs programs with TrustedInstaller rights. It is a program, not data.",
-      "remove": "Keep it if you use PowerRun; otherwise it can go.",
-      "advice": "check",
-      "src": "https://www.sordum.org/9416/powerrun-v1-8/",
       "confidence": "high"
     },
     {
@@ -353,15 +225,6 @@
       "owner": ".NET (Microsoft)",
       "what": ".NET reference assemblies that Visual Studio builds against.",
       "advice": "windows",
-      "confidence": "high"
-    },
-    {
-      "name": "VB",
-      "area": "Program Files",
-      "owner": "VB-Audio Voicemeeter",
-      "what": "The installer and control panel of Voicemeeter's virtual audio cables (VAIO).",
-      "advice": "keep",
-      "src": "https://vb-audio.com/Voicemeeter/",
       "confidence": "high"
     },
     {
@@ -423,14 +286,6 @@
       "confidence": "high"
     },
     {
-      "re": "^(Quick Menu|Solution Menu EX)$",
-      "owner": "Canon",
-      "what": "A Canon printer tool's app information.",
-      "advice": "keep",
-      "src": "https://www.canon-europe.com/support/",
-      "confidence": "medium"
-    },
-    {
       "path": "\\\\Common Files\\\\Adobe$",
       "owner": "Adobe",
       "what": "Parts that all Adobe apps share (Acrobat, installers, colour profiles, licensing).",
@@ -452,68 +307,12 @@
       "confidence": "medium"
     },
     {
-      "name": "IObit",
-      "owner": "IObit",
-      "what": "An empty folder left by IObit Software Updater.",
-      "advice": "leftover",
-      "src": "https://www.iobit.com/",
-      "confidence": "high"
-    },
-    {
-      "name": "ProductData3",
-      "owner": "IObit",
-      "what": "IObit's product statistics and news (Driver Booster 13, IObit Software Updater 8), from its file names.",
-      "advice": "leftover",
-      "src": "https://www.iobit.com/",
-      "confidence": "medium"
-    },
-    {
       "path": "\\\\Common Files\\\\Oracle$",
       "owner": "Java (Oracle)",
       "what": "Java's command links (javapath), which make 'java' work in any window.",
       "advice": "keep",
       "src": "https://www.java.com/",
       "confidence": "high"
-    },
-    {
-      "name": "DYMO",
-      "owner": "DYMO Label",
-      "what": "An empty folder left by DYMO's label printer software.",
-      "advice": "leftover",
-      "src": "https://www.dymo.com/",
-      "confidence": "medium"
-    },
-    {
-      "name": "EaseUS",
-      "owner": "EaseUS",
-      "what": "EaseUS's notification service (ENS), installed with EaseUS tools.",
-      "remove": "Left over when no EaseUS program is installed.",
-      "advice": "check",
-      "src": "https://www.easeus.com/",
-      "confidence": "medium"
-    },
-    {
-      "re": "^unali-\\d+$",
-      "owner": "EaseUS installer",
-      "what": "Helpers of an EaseUS installer (AliyunWrap, InfoForSetup), used only while it installed.",
-      "advice": "leftover",
-      "src": "https://m.majorgeeks.com/content/page/aliyunwrapexe.html",
-      "confidence": "medium"
-    },
-    {
-      "name": "SystemAcCrux",
-      "owner": "Unknown installer",
-      "what": "One small data file, written the same day as EaseUS's installer helpers (unali-...). Nothing uses it now.",
-      "advice": "leftover",
-      "confidence": "low"
-    },
-    {
-      "name": "GeoSetter",
-      "owner": "GeoSetter",
-      "what": "GeoSetter's Explorer extension, left after GeoSetter (photo geotagging) was removed.",
-      "advice": "leftover",
-      "src": "https://geosetter.de/en/",
-      "confidence": "medium"
     },
     {
       "name": "Google",
@@ -523,14 +322,6 @@
       "advice": "keep",
       "src": "https://support.google.com/chrome/a/answer/6350036",
       "confidence": "high"
-    },
-    {
-      "name": "LG Electronics",
-      "owner": "LG UltraGear Control Center",
-      "what": "LG UltraGear Control Center, the settings tool for LG gaming monitors.",
-      "advice": "keep",
-      "src": "https://www.lg.com/us/support",
-      "confidence": "medium"
     },
     {
       "re": "^(Edge|EdgeCore|EdgeUpdate|EdgeWebView)$",
@@ -558,43 +349,10 @@
       "name": "NuGet",
       "area": "Program Files (x86)",
       "owner": "NuGet (Visual Studio)",
-      "what": "NuGet's machine-wide settings folder (empty).",
+      "what": "NuGet's machine-wide settings folder.",
       "advice": "windows",
       "src": "https://learn.microsoft.com/nuget/consume-packages/configuring-nuget-behavior",
       "confidence": "medium"
-    },
-    {
-      "re": "^Paragon( Software)?$",
-      "owner": "Paragon HFS+ for Windows",
-      "what": "Logs and settings that Paragon HFS+ (reads Mac drives) left behind.",
-      "advice": "leftover",
-      "src": "https://www.paragon-software.com/home/hfs-windows/",
-      "confidence": "high"
-    },
-    {
-      "name": "RivaTuner Statistics Server",
-      "owner": "RivaTuner Statistics Server",
-      "what": "Plug-ins and SDK files that RivaTuner Statistics Server (the on-screen FPS counter) left behind.",
-      "advice": "leftover",
-      "src": "https://www.guru3d.com/download/rtss-rivatuner-statistics-server-download/",
-      "confidence": "medium"
-    },
-    {
-      "name": "TeamViewer",
-      "area": "Program Files (x86)",
-      "owner": "TeamViewer",
-      "what": "One update log that TeamViewer left behind.",
-      "advice": "leftover",
-      "src": "https://www.teamviewer.com/",
-      "confidence": "high"
-    },
-    {
-      "name": "VulkanRT",
-      "owner": "Vulkan Runtime",
-      "what": "The Vulkan runtime's install log and licence. The runtime itself is in Windows' folders and games need it.",
-      "advice": "windows",
-      "src": "https://vulkan.lunarg.com/",
-      "confidence": "high"
     },
     {
       "path": "\\\\Windows Kits\\\\10$",
@@ -606,58 +364,11 @@
       "confidence": "high"
     },
     {
-      "name": "boost_interprocess",
-      "owner": "Programs built with Boost",
-      "what": "Shared-memory files that programs built with the Boost library leave (often licensing tools).",
-      "advice": "cache",
-      "src": "https://www.boost.org/doc/libs/release/doc/html/interprocess.html",
-      "confidence": "medium"
-    },
-    {
-      "name": "Canon",
-      "area": "ProgramData",
-      "owner": "Canon",
-      "what": "Settings of Canon's printer drivers.",
-      "advice": "keep",
-      "confidence": "medium"
-    },
-    {
-      "name": "CanonIJPLM",
-      "owner": "Canon",
-      "what": "Logs of Canon inkjet printer drivers.",
-      "advice": "cache",
-      "confidence": "medium"
-    },
-    {
-      "name": "Caphyon",
-      "owner": "Cocos Dashboard (Advanced Installer)",
-      "what": "The cached installer of Cocos Dashboard. Advanced Installer keeps it to repair or uninstall the program.",
-      "remove": "Needed to repair or uninstall Cocos Dashboard: remove it only after Cocos Dashboard is gone.",
-      "advice": "check",
-      "src": "https://www.advancedinstaller.com/user-guide/qa-cache-msi.html",
-      "confidence": "medium"
-    },
-    {
-      "name": "cFos",
-      "owner": "cFosSpeed",
-      "what": "Settings that cFosSpeed (network traffic shaper) left behind.",
-      "advice": "leftover",
-      "src": "https://www.cfos.de/en/cfosspeed/cfosspeed.htm",
-      "confidence": "high"
-    },
-    {
       "name": "CrossDevice",
       "owner": "Windows (Phone Link)",
       "what": "Windows' cross-device streaming (Phone Link).",
       "advice": "windows",
       "confidence": "medium"
-    },
-    {
-      "name": "dftmp",
-      "owner": "Azure development fabric (Visual Studio)",
-      "what": "One configuration file of the Azure development fabric (DevFabric).",
-      "advice": "leftover",
-      "confidence": "low"
     },
     {
       "name": "DockerDesktop",
@@ -686,45 +397,12 @@
       "confidence": "medium"
     },
     {
-      "re": "^(HueSync|Signify)$",
-      "owner": "Philips Hue Sync",
-      "what": "What Philips Hue Sync (syncs Hue lights with the screen) left behind.",
-      "advice": "leftover",
-      "src": "https://www.philips-hue.com/en-us/explore-hue/propositions/entertainment/sync-with-pc",
-      "confidence": "high"
-    },
-    {
       "name": "Incredibuild",
       "owner": "Incredibuild",
       "what": "Incredibuild's build cache and data (it speeds up builds and comes with Visual Studio).",
       "advice": "keep",
       "src": "https://www.incredibuild.com/",
       "confidence": "high"
-    },
-    {
-      "name": "local",
-      "area": "ProgramData",
-      "owner": "Unknown",
-      "what": "An empty temporary folder.",
-      "advice": "leftover",
-      "confidence": "low"
-    },
-    {
-      "name": "LogMeIn",
-      "owner": "LogMeIn",
-      "what": "An empty crash-dump folder left by LogMeIn (remote access).",
-      "advice": "leftover",
-      "src": "https://www.logmein.com/",
-      "confidence": "medium"
-    },
-    {
-      "re": "^MB(2|3)(Migration|CoreBackup|Install)$",
-      "owner": "Malwarebytes",
-      "what": "Backups and migration data from an older Malwarebytes version (old settings, detections and quarantine lists).",
-      "remove": "Used only while Malwarebytes upgraded. The Malwarebytes you have now keeps its own data.",
-      "advice": "leftover",
-      "src": "https://www.malwarebytes.com/",
-      "confidence": "medium"
     },
     {
       "re": "^Microsoft (DevDiv|Help|Visual Studio)$",
@@ -740,15 +418,6 @@
       "advice": "leftover",
       "src": "https://support.mozilla.org/kb/what-mozilla-maintenance-service",
       "confidence": "medium"
-    },
-    {
-      "name": "Nexon",
-      "area": "ProgramData",
-      "owner": "Nexon",
-      "what": "Nexon Game Security and launcher data, used by Nexon games.",
-      "advice": "keep",
-      "src": "https://www.nexon.com/",
-      "confidence": "high"
     },
     {
       "name": "NVIDIA",
@@ -777,31 +446,6 @@
       "confidence": "low"
     },
     {
-      "name": "Razer",
-      "area": "ProgramData",
-      "owner": "Razer Synapse",
-      "what": "Installer and service files of Razer Synapse from 2022.",
-      "advice": "leftover",
-      "src": "https://www.razer.com/synapse-3",
-      "confidence": "high"
-    },
-    {
-      "name": "Synapse3",
-      "owner": "Razer Synapse 3",
-      "what": "An empty folder left by Razer Synapse 3.",
-      "advice": "leftover",
-      "src": "https://www.razer.com/synapse-3",
-      "confidence": "high"
-    },
-    {
-      "name": "Red Giant",
-      "owner": "Red Giant (Maxon)",
-      "what": "The content service and uninstall files of Red Giant's video plug-ins.",
-      "advice": "leftover",
-      "src": "https://www.maxon.net/red-giant",
-      "confidence": "medium"
-    },
-    {
       "re": "^regid\\.\\d{4}-\\d{2}\\.com\\.",
       "owner": "Software identification tags",
       "what": "Software identification tags (ISO/IEC 19770-2) that installers write so licences can be counted.",
@@ -817,23 +461,6 @@
       "remove": "Left over when no Rockstar game or the launcher is installed.",
       "advice": "check",
       "src": "https://socialclub.rockstargames.com/rockstar-games-launcher",
-      "confidence": "high"
-    },
-    {
-      "name": "SoftwareDistribution",
-      "area": "ProgramData",
-      "owner": "Unknown",
-      "what": "An empty folder (Windows Update's real folder is in C:\\Windows).",
-      "advice": "leftover",
-      "confidence": "low"
-    },
-    {
-      "name": "Sony",
-      "area": "ProgramData",
-      "owner": "Sony Imaging Edge",
-      "what": "Data of Sony's Imaging Edge camera software.",
-      "advice": "keep",
-      "src": "https://imagingedge.sony.net/",
       "confidence": "high"
     },
     {
@@ -855,14 +482,6 @@
       "confidence": "high"
     },
     {
-      "name": "UniqueId",
-      "area": "ProgramData",
-      "owner": "Unknown",
-      "what": "One small ID file written by an installer or launcher.",
-      "advice": "check",
-      "confidence": "low"
-    },
-    {
       "re": "^USO(Private|Shared)$",
       "owner": "Windows Update",
       "what": "Windows Update's orchestrator: its state and logs.",
@@ -871,38 +490,11 @@
       "confidence": "high"
     },
     {
-      "name": "UWP",
-      "area": "ProgramData",
-      "owner": "ASUS",
-      "what": "ASUS's app installer (AsusSetup), which installs ASUS's Store apps.",
-      "advice": "keep",
-      "confidence": "medium"
-    },
-    {
-      "name": "VS Revo Group",
-      "owner": "Revo Uninstaller Pro",
-      "what": "The licence of Revo Uninstaller Pro and Revo Registry Cleaner.",
-      "remove": "Holds your Revo licence: keep it while you use Revo.",
-      "advice": "keep",
-      "src": "https://www.revouninstaller.com/",
-      "confidence": "high"
-    },
-    {
       "name": "Whesvc",
       "owner": "Windows",
       "what": "Windows Health and Optimized Experiences service.",
       "advice": "windows",
       "confidence": "medium"
-    },
-    {
-      "name": "WinaeroTweaker",
-      "area": "ProgramData",
-      "owner": "Winaero Tweaker",
-      "what": "Winaero Tweaker's backup of Windows' original startup sound, so it can undo its change.",
-      "remove": "Keep it until you undo the startup-sound change in Winaero Tweaker.",
-      "advice": "keep",
-      "src": "https://winaero.com/winaero-tweaker/",
-      "confidence": "high"
     },
     {
       "re": "^Windows ?(App Certification Kit|HolographicDevices|PerformanceRecorder)$",
@@ -927,29 +519,6 @@
       "confidence": "medium"
     },
     {
-      "name": ".resourcefullib",
-      "owner": "Resourceful Lib (Minecraft mod)",
-      "what": "The cache of Resourceful Lib, a library that Minecraft mods use.",
-      "advice": "cache",
-      "src": "https://modrinth.com/mod/resourceful-lib",
-      "confidence": "medium"
-    },
-    {
-      "name": "Abdelrhman-AK",
-      "owner": "WinPaletter",
-      "what": "WinPaletter's themes, cursors, backups and settings.",
-      "advice": "keep",
-      "src": "https://github.com/Abdelrhman-AK/WinPaletter",
-      "confidence": "high"
-    },
-    {
-      "name": "AcLoader",
-      "owner": "ASUS driver loader",
-      "what": "A log of an ASUS driver download, written with Armoury Crate's updates.",
-      "advice": "cache",
-      "confidence": "low"
-    },
-    {
       "name": "AcSdkInsLog",
       "owner": "ASUS Armoury Crate",
       "what": "Install logs of Armoury Crate's SDK and its Edge component.",
@@ -966,35 +535,12 @@
       "confidence": "high"
     },
     {
-      "name": "asus_framework",
-      "owner": "ASUS",
-      "what": "One state file of an ASUS app framework.",
-      "advice": "cache",
-      "confidence": "low"
-    },
-    {
-      "name": "AmuletTeam",
-      "owner": "Amulet Map Editor (Minecraft)",
-      "what": "Caches, logs and settings of Amulet, a Minecraft world editor.",
-      "remove": "Your worlds are not here; removing it only resets Amulet.",
-      "advice": "check",
-      "src": "https://www.amuletmc.com/",
-      "confidence": "high"
-    },
-    {
       "path": "\\\\AppData\\\\Local\\\\Apps$",
       "owner": "Windows (ClickOnce)",
       "what": "Windows' store for ClickOnce apps.",
       "advice": "windows",
       "src": "https://learn.microsoft.com/visualstudio/deployment/clickonce-cache-overview",
       "confidence": "high"
-    },
-    {
-      "name": "AW EDID Editor",
-      "owner": "AW EDID Editor",
-      "what": "The settings file of AW EDID Editor (edits a monitor's EDID data).",
-      "advice": "leftover",
-      "confidence": "medium"
     },
     {
       "name": "AzureFunctionsTools",
@@ -1012,40 +558,10 @@
       "confidence": "low"
     },
     {
-      "name": "bulls-desktop-updater",
-      "owner": "ToDo (Google Tasks desktop app)",
-      "what": "A downloaded installer of the ToDo desktop app (for Google Tasks).",
-      "advice": "cache",
-      "confidence": "medium"
-    },
-    {
       "path": "\\\\AppData\\\\Local\\\\cache$",
       "owner": "Qt programs",
       "what": "Shader caches of programs built with Qt.",
       "advice": "cache",
-      "confidence": "medium"
-    },
-    {
-      "name": "CD Projekt Red",
-      "owner": "Cyberpunk 2077",
-      "what": "Cyberpunk 2077's launcher settings (the saves are in Saved Games).",
-      "advice": "leftover",
-      "src": "https://www.pcgamingwiki.com/wiki/Cyberpunk_2077",
-      "confidence": "high"
-    },
-    {
-      "name": "REDEngine",
-      "owner": "Cyberpunk 2077 (CD Projekt RED)",
-      "what": "Crash reports of CD Projekt RED's engine.",
-      "advice": "cache",
-      "src": "https://www.pcgamingwiki.com/wiki/Cyberpunk_2077",
-      "confidence": "high"
-    },
-    {
-      "name": "cp2077_autohack",
-      "owner": "Cyberpunk 2077 autohack",
-      "what": "Settings of a helper that solves Cyberpunk 2077's breach-protocol puzzles.",
-      "advice": "leftover",
       "confidence": "medium"
     },
     {
@@ -1057,52 +573,12 @@
       "confidence": "medium"
     },
     {
-      "name": "Chameleon",
-      "area": "AppData\\Local",
-      "owner": "Chameleon (game)",
-      "what": "Saves and settings of an Unreal Engine game called Chameleon.",
-      "remove": "Deletes that game's saves.",
-      "advice": "check",
-      "confidence": "low"
-    },
-    {
-      "name": "Chris_Dziemborowicz",
-      "owner": "Hourglass",
-      "what": "Settings of Hourglass, a countdown timer by Chris Dziemborowicz.",
-      "advice": "leftover",
-      "src": "https://github.com/dziemborowicz/hourglass",
-      "confidence": "high"
-    },
-    {
       "re": "^(Citrix|ICAClient)$",
       "owner": "Citrix Workspace",
       "what": "Settings, certificates and logs of Citrix Workspace (remote desktops).",
       "advice": "leftover",
       "src": "https://www.citrix.com/downloads/workspace-app/",
       "confidence": "high"
-    },
-    {
-      "re": "^Claude-(3p|Data)$",
-      "owner": "Claude",
-      "what": "A data folder of the Claude desktop app.",
-      "advice": "keep",
-      "src": "https://claude.ai/download",
-      "confidence": "medium"
-    },
-    {
-      "name": "claude-cli-nodejs",
-      "owner": "Claude Code",
-      "what": "Claude Code's cache.",
-      "advice": "keep",
-      "src": "https://docs.anthropic.com/en/docs/claude-code",
-      "confidence": "high"
-    },
-    {
-      "name": "Cloud Game",
-      "owner": "A cloud-gaming launcher",
-      "what": "Banners, cached games and a game list of a cloud-gaming launcher.",
-      "advice": "leftover",
-      "confidence": "low"
     },
     {
       "name": "Comms",
@@ -1146,21 +622,6 @@
       "confidence": "high"
     },
     {
-      "re": "^csgo-mm-server-picker(-updater)?$",
-      "owner": "CS:GO MM Server Picker",
-      "what": "Data and the updater cache of CS:GO MM Server Picker (blocks matchmaking regions).",
-      "advice": "leftover",
-      "confidence": "medium"
-    },
-    {
-      "name": "curseforge-updater",
-      "owner": "CurseForge",
-      "what": "The CurseForge app's downloaded update.",
-      "advice": "cache",
-      "src": "https://www.curseforge.com/download/app",
-      "confidence": "high"
-    },
-    {
       "name": "D3DSCache",
       "owner": "Windows (DirectX)",
       "what": "DirectX's shader cache, which games and apps rebuild automatically.",
@@ -1174,14 +635,6 @@
       "what": "Windows' troubleshooting data.",
       "advice": "windows",
       "confidence": "medium"
-    },
-    {
-      "name": "dnSpy",
-      "owner": "dnSpy",
-      "what": "Startup data of dnSpy, a .NET debugger and decompiler.",
-      "advice": "leftover",
-      "src": "https://github.com/dnSpy/dnSpy",
-      "confidence": "high"
     },
     {
       "name": "Docker",
@@ -1209,14 +662,6 @@
       "confidence": "medium"
     },
     {
-      "name": "EldenRingFPSUnlockAndMore",
-      "owner": "Elden Ring FPS Unlocker",
-      "what": "Settings and a log of Elden Ring FPS Unlock and more.",
-      "advice": "leftover",
-      "src": "https://github.com/uberhalit/EldenRingFpsUnlockAndMore",
-      "confidence": "high"
-    },
-    {
       "re": "^(Epic Games|EpicOnlineServicesUIHelper)$",
       "area": "AppData\\Local",
       "owner": "Epic Online Services",
@@ -1226,60 +671,11 @@
       "confidence": "high"
     },
     {
-      "name": "FACEIT",
-      "owner": "FACEIT",
-      "what": "What the FACEIT client left behind (its updater).",
-      "advice": "leftover",
-      "src": "https://www.faceit.com/",
-      "confidence": "high"
-    },
-    {
-      "name": "FPSChess",
-      "owner": "FPS Chess",
-      "what": "Settings of the game FPS Chess.",
-      "advice": "leftover",
-      "src": "https://store.steampowered.com/app/2160240/",
-      "confidence": "medium"
-    },
-    {
-      "name": "GameAnalytics",
-      "owner": "GameAnalytics (in a game)",
-      "what": "Usage statistics that a Unity game collects with GameAnalytics.",
-      "advice": "cache",
-      "src": "https://gameanalytics.com/",
-      "confidence": "medium"
-    },
-    {
-      "name": "HPE",
-      "area": "AppData\\Local",
-      "owner": "Unknown Chromium app",
-      "what": "Crash metrics of a Chromium-based app.",
-      "advice": "leftover",
-      "confidence": "low"
-    },
-    {
-      "name": "Icaros",
-      "owner": "Icaros",
-      "what": "Icaros's thumbnail cache (Icaros shows video thumbnails in Explorer).",
-      "advice": "cache",
-      "src": "https://github.com/Xanashi/Icaros",
-      "confidence": "high"
-    },
-    {
       "name": "IdentityNexusIntegration",
       "owner": "Windows",
       "what": "A salt file of a Windows sign-in component.",
       "advice": "windows",
       "confidence": "low"
-    },
-    {
-      "name": "ImageMagick",
-      "area": "AppData\\Local",
-      "owner": "ImageMagick",
-      "what": "An empty folder left by ImageMagick.",
-      "advice": "leftover",
-      "src": "https://imagemagick.org/",
-      "confidence": "high"
     },
     {
       "name": "INetHistory",
@@ -1314,15 +710,6 @@
       "confidence": "high"
     },
     {
-      "name": "Larian Studios",
-      "owner": "Baldur's Gate 3 (Larian Studios)",
-      "what": "Baldur's Gate 3's saved games, profile, mods (.pak) and settings, and the Larian Launcher's cache.",
-      "remove": "Deletes your Baldur's Gate 3 saves and mods. Steam Cloud keeps a copy of the saves only if cloud saves are on.",
-      "advice": "check",
-      "src": "https://www.pcgamer.com/baldurs-gate-3-save-filesize",
-      "confidence": "high"
-    },
-    {
       "name": "Link2EA",
       "owner": "EA app",
       "what": "The cache of EA's link helper (opens EA games from Steam and Epic).",
@@ -1331,50 +718,11 @@
       "confidence": "medium"
     },
     {
-      "path": "\\\\AppData\\\\Local\\\\log$",
-      "owner": "A game overlay and CS:GO",
-      "what": "Old logs (2021) of a game overlay (gelectron) and of CS:GO.",
-      "advice": "cache",
-      "confidence": "medium"
-    },
-    {
-      "name": "main.kts.compiled.cache",
-      "owner": "Kotlin",
-      "what": "The cache of compiled Kotlin scripts.",
-      "advice": "cache",
-      "src": "https://kotlinlang.org/docs/custom-script-deps-tutorial.html",
-      "confidence": "medium"
-    },
-    {
       "name": "Malwarebytes",
       "area": "AppData\\Local",
       "owner": "Malwarebytes",
       "what": "Malwarebytes' user folder.",
       "advice": "keep",
-      "confidence": "high"
-    },
-    {
-      "name": "Mediafour",
-      "owner": "MacDrive (Mediafour)",
-      "what": "Settings that MacDrive (reads Mac drives) left behind.",
-      "advice": "leftover",
-      "src": "https://www.macdrive.com/",
-      "confidence": "high"
-    },
-    {
-      "name": "MelonLoader Installer",
-      "owner": "MelonLoader",
-      "what": "The game list of MelonLoader's installer (a mod loader for Unity games).",
-      "advice": "leftover",
-      "src": "https://github.com/LavaGang/MelonLoader",
-      "confidence": "high"
-    },
-    {
-      "re": "^Messenger(-updater)?$",
-      "owner": "Messenger (Meta)",
-      "what": "Data and a downloaded installer of the Messenger desktop app.",
-      "advice": "leftover",
-      "src": "https://www.messenger.com/desktop",
       "confidence": "high"
     },
     {
@@ -1393,29 +741,6 @@
       "confidence": "medium"
     },
     {
-      "name": "mksdk",
-      "owner": "Unknown",
-      "what": "An empty SDK folder.",
-      "advice": "leftover",
-      "confidence": "low"
-    },
-    {
-      "path": "\\\\AppData\\\\Local\\\\NativeMessagingHosts$",
-      "owner": "Proton Pass",
-      "what": "The link between Proton Pass and its browser extension.",
-      "advice": "keep",
-      "src": "https://proton.me/pass",
-      "confidence": "high"
-    },
-    {
-      "name": "NETworkManager",
-      "owner": "NETworkManager",
-      "what": "Settings and a log of NETworkManager (network tools).",
-      "advice": "leftover",
-      "src": "https://borntoberoot.net/NETworkManager/",
-      "confidence": "high"
-    },
-    {
       "name": "npm-cache",
       "owner": "npm (Node.js)",
       "what": "npm's download cache of JavaScript packages.",
@@ -1423,62 +748,6 @@
       "advice": "cache",
       "src": "https://docs.npmjs.com/cli/commands/npm-cache",
       "confidence": "high"
-    },
-    {
-      "re": "^nzxt cam(-updater)?$",
-      "owner": "NZXT CAM",
-      "what": "Settings, logs and a downloaded installer of NZXT CAM (from 2021).",
-      "advice": "leftover",
-      "src": "https://nzxt.com/software/cam",
-      "confidence": "high"
-    },
-    {
-      "name": "OO Software",
-      "owner": "O&O ShutUp10++",
-      "what": "The settings file of O&O ShutUp10++ (privacy settings tool).",
-      "advice": "leftover",
-      "src": "https://www.oo-software.com/en/shutup10",
-      "confidence": "high"
-    },
-    {
-      "re": "^(Or1nRenameFileNameToDate|or1n-app-monitor-dimming|or1n-monitor-dimmer)$",
-      "owner": "or1n's own tools",
-      "what": "Settings of a tool made by or1n.",
-      "advice": "keep",
-      "src": "https://github.com/or1n",
-      "confidence": "high"
-    },
-    {
-      "name": "Ori and the Blind Forest DE",
-      "owner": "Ori and the Blind Forest: Definitive Edition",
-      "what": "Steam Cloud's marker file for Ori and the Blind Forest.",
-      "advice": "leftover",
-      "src": "https://www.pcgamingwiki.com/wiki/Ori_and_the_Blind_Forest",
-      "confidence": "high"
-    },
-    {
-      "name": "Overwolf",
-      "area": "AppData\\Local",
-      "owner": "Overwolf",
-      "what": "Overwolf's settings.",
-      "advice": "keep",
-      "src": "https://www.overwolf.com/",
-      "confidence": "high"
-    },
-    {
-      "name": "ow-electron",
-      "owner": "Overwolf (CurseForge)",
-      "what": "Overwolf's Electron runtime data, used by the CurseForge app.",
-      "advice": "cache",
-      "src": "https://www.overwolf.com/",
-      "confidence": "medium"
-    },
-    {
-      "re": "^parsescorecompanion(-updater)?$",
-      "owner": "ParseScore Companion",
-      "what": "ParseScore Companion (World of Warcraft logs) left behind: an empty folder or a downloaded installer.",
-      "advice": "leftover",
-      "confidence": "medium"
     },
     {
       "name": "PCHealthCheck",
@@ -1531,22 +800,6 @@
       "confidence": "high"
     },
     {
-      "re": "^privacy\\.sexy(-updater)?$",
-      "owner": "privacy.sexy",
-      "what": "What privacy.sexy (privacy script tool) left behind.",
-      "advice": "leftover",
-      "src": "https://github.com/undergroundwires/privacy.sexy",
-      "confidence": "high"
-    },
-    {
-      "name": "Proton AG",
-      "owner": "Proton Mail Bridge",
-      "what": "Proton Mail Bridge's interface cache.",
-      "advice": "cache",
-      "src": "https://proton.me/mail/bridge",
-      "confidence": "high"
-    },
-    {
       "name": "Publishers",
       "area": "AppData\\Local",
       "owner": "Windows (Store apps)",
@@ -1563,44 +816,12 @@
       "confidence": "high"
     },
     {
-      "name": "r2modman-updater",
-      "owner": "r2modman",
-      "what": "r2modman's downloaded update.",
-      "advice": "cache",
-      "src": "https://github.com/ebkr/r2modmanPlus",
-      "confidence": "high"
-    },
-    {
-      "name": "Raidenku MB",
-      "owner": "HaruHost GSM",
-      "what": "HaruHost GSM, which runs game servers on this PC: the servers, their worlds and mods, and its own data.",
-      "remove": "Deletes your hosted game servers and their worlds (17 GB).",
-      "advice": "keep",
-      "src": "https://haruhost.com/download-haruhost-desktop-windows",
-      "confidence": "high"
-    },
-    {
       "name": "Sentry",
       "area": "AppData\\Local",
       "owner": "Sentry (crash reports)",
       "what": "Crash reports waiting to be sent by an app that uses Sentry.",
       "advice": "cache",
       "src": "https://sentry.io/",
-      "confidence": "medium"
-    },
-    {
-      "name": "SolidDocuments",
-      "owner": "Solid Documents (Acrobat)",
-      "what": "An empty folder of Solid Documents' converter, which Acrobat used.",
-      "advice": "leftover",
-      "src": "https://www.soliddocuments.com/",
-      "confidence": "medium"
-    },
-    {
-      "name": "Sony Corporation",
-      "owner": "Sony Imaging Edge Desktop",
-      "what": "A folder of Sony's Imaging Edge Desktop.",
-      "advice": "keep",
       "confidence": "medium"
     },
     {
@@ -1612,28 +833,11 @@
       "confidence": "medium"
     },
     {
-      "name": "SplitFiction",
-      "owner": "Split Fiction",
-      "what": "Split Fiction's saved games and settings.",
-      "remove": "Deletes your Split Fiction saves (Steam Cloud keeps a copy if cloud saves are on).",
-      "advice": "check",
-      "src": "https://www.pcgamingwiki.com/wiki/Split_Fiction",
-      "confidence": "high"
-    },
-    {
       "name": "SquirrelTemp",
       "owner": "Squirrel installers",
       "what": "Logs of apps installed with Squirrel (Discord, Teams, ...).",
       "advice": "cache",
       "src": "https://github.com/Squirrel/Squirrel.Windows",
-      "confidence": "high"
-    },
-    {
-      "re": "^switchhosts(-updater)?$",
-      "owner": "SwitchHosts",
-      "what": "SwitchHosts' data (hosts file editor) or its downloaded update.",
-      "advice": "check",
-      "src": "https://github.com/oldj/SwitchHosts",
       "confidence": "high"
     },
     {
@@ -1644,27 +848,11 @@
       "confidence": "medium"
     },
     {
-      "name": "uad",
-      "owner": "Universal Android Debloater",
-      "what": "Logs and package lists of Universal Android Debloater.",
-      "advice": "leftover",
-      "src": "https://github.com/0x192/universal-android-debloater",
-      "confidence": "high"
-    },
-    {
       "name": "unityhub-updater",
       "owner": "Unity Hub",
       "what": "Unity Hub's downloaded update.",
       "advice": "cache",
       "src": "https://unity.com/unity-hub",
-      "confidence": "high"
-    },
-    {
-      "name": "uNmINeD",
-      "owner": "uNmINeD",
-      "what": "Settings of uNmINeD, a Minecraft map viewer.",
-      "advice": "leftover",
-      "src": "https://unmined.net/",
       "confidence": "high"
     },
     {
@@ -1677,39 +865,6 @@
       "confidence": "high"
     },
     {
-      "name": "uosserver-updater",
-      "owner": "UniFi OS Server",
-      "what": "UniFi OS Server's downloaded update.",
-      "advice": "cache",
-      "src": "https://ui.com/download",
-      "confidence": "medium"
-    },
-    {
-      "name": "UniFi OS Server",
-      "owner": "UniFi OS Server",
-      "what": "An empty folder left by UniFi OS Server.",
-      "advice": "leftover",
-      "src": "https://ui.com/download",
-      "confidence": "medium"
-    },
-    {
-      "name": "upscayl-updater",
-      "owner": "Upscayl",
-      "what": "Upscayl's downloaded update.",
-      "advice": "cache",
-      "src": "https://github.com/upscayl/upscayl",
-      "confidence": "high"
-    },
-    {
-      "name": "Vial",
-      "area": "AppData\\Local",
-      "owner": "Vial",
-      "what": "Cache and log of Vial, a keyboard configurator.",
-      "advice": "cache",
-      "src": "https://get.vial.today/",
-      "confidence": "high"
-    },
-    {
       "name": "VirtualStore",
       "owner": "Windows",
       "what": "Windows' redirect store for old programs that write into Program Files.",
@@ -1718,143 +873,10 @@
       "confidence": "high"
     },
     {
-      "name": "warcraftlogs-updater",
-      "owner": "Warcraft Logs Uploader",
-      "what": "Warcraft Logs Uploader's downloaded update.",
-      "advice": "cache",
-      "src": "https://www.warcraftlogs.com/",
-      "confidence": "high"
-    },
-    {
-      "name": "Warcraft Logs Uploader",
-      "owner": "Warcraft Logs Uploader",
-      "what": "An empty folder left by Warcraft Logs Uploader.",
-      "advice": "leftover",
-      "src": "https://www.warcraftlogs.com/",
-      "confidence": "high"
-    },
-    {
-      "name": "winutil",
-      "owner": "Chris Titus Tech's Windows Utility",
-      "what": "Logs and preferences of winutil.",
-      "advice": "leftover",
-      "src": "https://github.com/ChrisTitusTech/winutil",
-      "confidence": "high"
-    },
-    {
-      "name": "HDRTray",
-      "owner": "HDRTray",
-      "what": "HDRTray itself (switches HDR from the taskbar). A program that is not in Programs and Features.",
-      "remove": "Removing it removes HDRTray.",
-      "advice": "keep",
-      "src": "https://github.com/res2k/HDRTray",
-      "confidence": "high"
-    },
-    {
-      "name": "MonsGeek Driver v4",
-      "owner": "MonsGeek",
-      "what": "An empty folder left by MonsGeek's keyboard driver.",
-      "advice": "leftover",
-      "confidence": "medium"
-    },
-    {
-      "name": "PicView",
-      "owner": "PicView",
-      "what": "PicView itself (an image viewer). A program that is not in Programs and Features.",
-      "remove": "Removing it removes PicView.",
-      "advice": "keep",
-      "src": "https://github.com/Ruben2776/PicView",
-      "confidence": "high"
-    },
-    {
-      "name": "PrismLauncher",
-      "owner": "Prism Launcher",
-      "what": "What Prism Launcher (Minecraft launcher) left behind: its uninstaller and a runtime installer.",
-      "advice": "leftover",
-      "src": "https://prismlauncher.org/",
-      "confidence": "medium"
-    },
-    {
-      "name": "ViVeTool",
-      "owner": "ViVeTool",
-      "what": "ViVeTool itself (turns hidden Windows features on and off).",
-      "advice": "keep",
-      "src": "https://github.com/thebookisclosed/ViVe",
-      "confidence": "high"
-    },
-    {
       "name": "com.adobe.crashreporter",
       "owner": "Adobe",
       "what": "Adobe's crash reports and their logs.",
       "advice": "cache",
-      "confidence": "high"
-    },
-    {
-      "name": "Facepunch Studios LTD",
-      "owner": "Rust (Facepunch Studios)",
-      "what": "An empty folder of the game Rust.",
-      "advice": "leftover",
-      "src": "https://www.pcgamingwiki.com/wiki/Rust",
-      "confidence": "high"
-    },
-    {
-      "name": "FGA",
-      "owner": "Flash Game Archive 2",
-      "what": "A log of Flash Game Archive 2.",
-      "advice": "leftover",
-      "confidence": "medium"
-    },
-    {
-      "name": "Hopoo Games, LLC",
-      "owner": "Risk of Rain 2",
-      "what": "A text file of Risk of Rain 2 (its saves are in Steam's own folder).",
-      "advice": "leftover",
-      "src": "https://www.pcgamingwiki.com/wiki/Risk_of_Rain_2",
-      "confidence": "high"
-    },
-    {
-      "name": "IronGate",
-      "owner": "Valheim (Iron Gate)",
-      "what": "Your Valheim worlds (.fwl, .db) and characters (.fch), with their backups.",
-      "remove": "Deletes your Valheim worlds and characters. Steam Cloud keeps a copy only of what is set to cloud saving.",
-      "advice": "check",
-      "src": "https://www.pcgamingwiki.com/wiki/Valheim",
-      "confidence": "high"
-    },
-    {
-      "name": "MCC",
-      "area": "AppData\\LocalLow",
-      "owner": "Halo: The Master Chief Collection",
-      "what": "Halo: The Master Chief Collection's settings, saves and temporary files.",
-      "remove": "Deletes your Halo MCC settings and local saves.",
-      "advice": "check",
-      "src": "https://www.pcgamingwiki.com/wiki/Halo:_The_Master_Chief_Collection",
-      "confidence": "high"
-    },
-    {
-      "re": "^(SavesDir)?Moon Studios$",
-      "owner": "No Rest for the Wicked (Moon Studios)",
-      "what": "No Rest for the Wicked's saved games and their backups.",
-      "remove": "Deletes your No Rest for the Wicked saves.",
-      "advice": "check",
-      "src": "https://www.pcgamingwiki.com/wiki/No_Rest_for_the_Wicked",
-      "confidence": "high"
-    },
-    {
-      "name": "Ookla",
-      "owner": "Speedtest by Ookla",
-      "what": "Data of Ookla's Speedtest app.",
-      "advice": "leftover",
-      "src": "https://www.speedtest.net/apps/windows",
-      "confidence": "high"
-    },
-    {
-      "name": "Stunlock Studios",
-      "owner": "V Rising (Stunlock Studios)",
-      "what": "V Rising's saves, settings and the data of its dedicated server.",
-      "remove": "Deletes your V Rising saves and server data.",
-      "advice": "keep",
-      "src": "https://www.pcgamingwiki.com/wiki/V_Rising",
       "confidence": "high"
     },
     {
@@ -1883,37 +905,6 @@
       "confidence": "high"
     },
     {
-      "name": "Adobe UXP Developer Tools",
-      "owner": "Adobe UXP Developer Tools",
-      "what": "Browser data and logs of Adobe's plug-in developer tool.",
-      "advice": "cache",
-      "src": "https://developer.adobe.com/photoshop/uxp/2022/guides/devtool/",
-      "confidence": "high"
-    },
-    {
-      "name": "AquaSnap",
-      "owner": "AquaSnap",
-      "what": "Notification data of AquaSnap (window snapping tool).",
-      "advice": "leftover",
-      "src": "https://www.nurgo-software.com/products/aquasnap",
-      "confidence": "high"
-    },
-    {
-      "name": "AudioDeviceManager",
-      "owner": "An audio device switcher",
-      "what": "Settings, presets and logs of an audio-device switching tool.",
-      "advice": "check",
-      "confidence": "low"
-    },
-    {
-      "re": "^(Cocos|CocosDashboard|Xiamen Yaji Software Co\\., Ltd)$",
-      "owner": "Cocos Dashboard (Cocos Creator)",
-      "what": "Data, logs or the install folder record of Cocos Dashboard, the launcher of the Cocos Creator game engine.",
-      "advice": "check",
-      "src": "https://www.cocos.com/en/creator-download",
-      "confidence": "high"
-    },
-    {
       "name": "Code - Insiders",
       "owner": "Visual Studio Code Insiders",
       "what": "VS Code Insiders' settings, extensions' data, caches and backups of files you have not saved.",
@@ -1923,225 +914,14 @@
       "confidence": "high"
     },
     {
-      "re": "^(Codota|TabNine)$",
-      "owner": "Tabnine",
-      "what": "Tabnine's AI completion engines and their cache (Codota is Tabnine's old name).",
-      "advice": "leftover",
-      "src": "https://www.tabnine.com/",
-      "confidence": "high"
-    },
-    {
-      "name": "com.adobe.dunamis",
-      "owner": "Adobe",
-      "what": "Adobe's usage-analytics events (Dunamis) waiting to be sent.",
-      "advice": "cache",
-      "confidence": "medium"
-    },
-    {
-      "name": "com.rode",
-      "owner": "RØDE Central",
-      "what": "An empty folder left by RØDE Central.",
-      "advice": "leftover",
-      "src": "https://rode.com/en/apps/rode-central",
-      "confidence": "high"
-    },
-    {
-      "name": "RØDE",
-      "owner": "RØDE",
-      "what": "Settings of RØDE's audio bridge (RØDE Connect or UNIFY).",
-      "advice": "check",
-      "src": "https://rode.com/en/software",
-      "confidence": "medium"
-    },
-    {
-      "name": "Control_Ow",
-      "owner": "Unknown",
-      "what": "One empty text file.",
-      "advice": "leftover",
-      "confidence": "low"
-    },
-    {
-      "re": "^(create-next-app|nextjs)-nodejs$",
-      "owner": "Next.js",
-      "what": "Next.js's command-line settings (whether it may send telemetry).",
-      "advice": "cache",
-      "src": "https://nextjs.org/telemetry",
-      "confidence": "high"
-    },
-    {
-      "name": "EldenRing",
-      "owner": "Elden Ring",
-      "what": "Your Elden Ring saved games (one per Steam account), their backups and graphics settings.",
-      "remove": "Deletes your Elden Ring saves. Steam Cloud keeps a copy if cloud saves are on.",
-      "advice": "check",
-      "src": "https://www.pcgamingwiki.com/wiki/Elden_Ring",
-      "confidence": "high"
-    },
-    {
-      "name": "ERModsManager",
-      "owner": "Elden Ring Mods Manager",
-      "what": "Mods, merged mods, ModEngine 2 and profiles of an Elden Ring mod manager.",
-      "advice": "check",
-      "confidence": "medium"
-    },
-    {
-      "name": "Electronic Arts",
-      "area": "AppData\\Roaming",
-      "owner": "EA",
-      "what": "An empty account folder of an EA game.",
-      "advice": "leftover",
-      "confidence": "medium"
-    },
-    {
-      "name": "Film Impact",
-      "owner": "Film Impact (Premiere Pro transitions)",
-      "what": "Logs, GPU cache and state of Film Impact's transitions for Premiere Pro.",
-      "advice": "check",
-      "src": "https://www.filmimpact.net/",
-      "confidence": "high"
-    },
-    {
-      "name": "Henry++",
-      "owner": "simplewall (Henry++)",
-      "what": "simplewall's settings, rules and logs (a firewall).",
-      "advice": "keep",
-      "src": "https://github.com/henrypp/simplewall",
-      "confidence": "high"
-    },
-    {
-      "name": "JAM Software",
-      "owner": "TreeSize (JAM Software)",
-      "what": "An empty folder left by TreeSize.",
-      "advice": "leftover",
-      "src": "https://www.jam-software.com/treesize_free",
-      "confidence": "medium"
-    },
-    {
-      "name": "kingsoft",
-      "owner": "WPS Office (Kingsoft)",
-      "what": "Logs of WPS Office.",
-      "advice": "leftover",
-      "src": "https://www.wps.com/",
-      "confidence": "high"
-    },
-    {
-      "name": "LibreWolf",
-      "area": "AppData\\Roaming",
-      "owner": "LibreWolf",
-      "what": "LibreWolf's link to a password manager extension.",
-      "advice": "leftover",
-      "src": "https://librewolf.net/",
-      "confidence": "medium"
-    },
-    {
-      "name": "Maxon",
-      "area": "AppData\\Roaming",
-      "owner": "Cinema 4D R25 (Maxon)",
-      "what": "Preferences and asset cache of Cinema 4D R25.",
-      "advice": "leftover",
-      "src": "https://www.maxon.net/cinema-4d",
-      "confidence": "high"
-    },
-    {
-      "name": "MCServerManager",
-      "owner": "MC Server Manager",
-      "what": "Your Minecraft servers (worlds and settings), the Java it runs them with, and logs.",
-      "remove": "Deletes those Minecraft servers and their worlds.",
-      "advice": "check",
-      "confidence": "medium"
-    },
-    {
-      "name": "MediaInfo",
-      "area": "AppData\\Roaming",
-      "owner": "MediaInfo",
-      "what": "MediaInfo's plug-in settings.",
-      "advice": "leftover",
-      "src": "https://mediaarea.net/en/MediaInfo",
-      "confidence": "high"
-    },
-    {
       "name": "Mozilla",
       "area": "AppData\\Roaming",
       "owner": "Mozilla (Thunderbird)",
-      "what": "Thunderbird's folder and a browser-extension link. Thunderbird keeps your mail profiles here.",
+      "what": "Thunderbird's folder and a browser-extension link. Thunderbird keeps your mail profiles in folders like this.",
       "remove": "If Thunderbird held mail, its profiles are here: check before removing.",
       "advice": "check",
       "src": "https://support.mozilla.org/kb/profiles-where-thunderbird-stores-user-data",
       "confidence": "high"
-    },
-    {
-      "name": "Neos Eureka S.r.l",
-      "owner": "EurekaLog",
-      "what": "An empty folder of EurekaLog, a crash reporter some Delphi programs use.",
-      "advice": "leftover",
-      "src": "https://www.eurekalog.com/",
-      "confidence": "high"
-    },
-    {
-      "name": "NexonLauncher",
-      "owner": "Nexon Launcher",
-      "what": "Nexon Launcher's settings, game list and browser cache.",
-      "advice": "keep",
-      "src": "https://www.nexon.com/",
-      "confidence": "high"
-    },
-    {
-      "name": "NZXT CAM",
-      "owner": "NZXT CAM",
-      "what": "Settings and logs of NZXT CAM (from 2021).",
-      "advice": "leftover",
-      "src": "https://nzxt.com/software/cam",
-      "confidence": "high"
-    },
-    {
-      "name": "ollama app.exe",
-      "owner": "Ollama",
-      "what": "Data of the Ollama desktop app (runs AI models locally).",
-      "advice": "cache",
-      "src": "https://ollama.com/",
-      "confidence": "medium"
-    },
-    {
-      "name": "OpenRGB",
-      "owner": "OpenRGB",
-      "what": "OpenRGB's settings, saved lighting profile and plug-ins.",
-      "advice": "check",
-      "src": "https://openrgb.org/",
-      "confidence": "high"
-    },
-    {
-      "name": "PixelFlasher",
-      "owner": "PixelFlasher",
-      "what": "PixelFlasher's downloads (Google Pixel factory images) and settings.",
-      "remove": "Frees space; PixelFlasher downloads an image again if you need it.",
-      "advice": "cache",
-      "src": "https://github.com/badabing2005/PixelFlasher",
-      "confidence": "high"
-    },
-    {
-      "name": "r2modmanPlus-local",
-      "owner": "r2modman",
-      "what": "r2modman's mod profiles (Valheim, V Rising), its cache and settings.",
-      "remove": "Deletes your r2modman mod profiles.",
-      "advice": "keep",
-      "src": "https://github.com/ebkr/r2modmanPlus",
-      "confidence": "high"
-    },
-    {
-      "name": "RegistryFinder",
-      "owner": "Registry Finder",
-      "what": "Registry Finder's favourites, history and undo history.",
-      "advice": "check",
-      "src": "https://registry-finder.com/",
-      "confidence": "high"
-    },
-    {
-      "name": "Risen",
-      "area": "AppData\\Roaming",
-      "owner": "Unknown",
-      "what": "An empty ADB folder.",
-      "advice": "leftover",
-      "confidence": "low"
     },
     {
       "re": "^(Skype|Teams)$",
@@ -2150,55 +930,6 @@
       "what": "Spelling dictionaries left by Skype or classic Microsoft Teams.",
       "advice": "leftover",
       "src": "https://learn.microsoft.com/microsoftteams/teams-classic-client-end-of-availability",
-      "confidence": "high"
-    },
-    {
-      "name": "substanceconnectoropentcp",
-      "owner": "Adobe Substance 3D",
-      "what": "An empty folder of Substance 3D's connector.",
-      "advice": "leftover",
-      "src": "https://www.adobe.com/products/substance3d.html",
-      "confidence": "medium"
-    },
-    {
-      "name": "Thunderstore Mod Manager",
-      "owner": "Thunderstore Mod Manager (Overwolf)",
-      "what": "Thunderstore Mod Manager's mod cache and profiles.",
-      "remove": "Deletes its downloaded mods and profiles.",
-      "advice": "check",
-      "src": "https://www.overwolf.com/app/thunderstore-thunderstore_mod_manager",
-      "confidence": "high"
-    },
-    {
-      "name": "ToDo",
-      "area": "AppData\\Roaming",
-      "owner": "ToDo (Google Tasks desktop app)",
-      "what": "Data of the ToDo desktop app for Google Tasks (your tasks are kept online by Google).",
-      "advice": "check",
-      "confidence": "medium"
-    },
-    {
-      "name": "TradeSkillMaster",
-      "owner": "TradeSkillMaster (World of Warcraft)",
-      "what": "Backups and logs of the TradeSkillMaster desktop app.",
-      "advice": "check",
-      "src": "https://tradeskillmaster.com/",
-      "confidence": "high"
-    },
-    {
-      "name": "UI Launcher",
-      "owner": "UI Launcher",
-      "what": "Settings and browser cache of UI Launcher.",
-      "advice": "keep",
-      "confidence": "medium"
-    },
-    {
-      "name": "Upscayl",
-      "area": "AppData\\Roaming",
-      "owner": "Upscayl",
-      "what": "Upscayl's settings and browser cache (AI image upscaler).",
-      "advice": "check",
-      "src": "https://github.com/upscayl/upscayl",
       "confidence": "high"
     },
     {
@@ -2235,13 +966,6 @@
       "confidence": "high"
     },
     {
-      "name": "WPersistent",
-      "owner": "Wacom tablet driver",
-      "what": "Tablet settings of the Wacom driver.",
-      "advice": "check",
-      "confidence": "low"
-    },
-    {
       "name": "Zoom",
       "area": "AppData\\Roaming",
       "owner": "Zoom",
@@ -2251,78 +975,13 @@
       "confidence": "high"
     },
     {
-      "name": "Vortex",
-      "owner": "Vortex (Nexus Mods mod manager)",
-      "what": "Vortex's update cache: a pending installer (Black Tree Gaming, 2021). Vortex itself keeps mods in AppData\\Roaming\\Vortex.",
-      "remove": "Deletes only a leftover update download; Vortex is not installed.",
-      "advice": "leftover",
-      "src": "https://www.nexusmods.com/about/vortex/",
-      "confidence": "high"
-    },
-    {
-      "name": "Origin",
-      "owner": "EA Origin (replaced by the EA app)",
-      "what": "Origin's caches (avatars, images, web cache) and a Cloud Saves folder for EA games.",
-      "remove": "Origin was retired in favour of the EA app. Removes caches; look in Cloud Saves first if you still play EA games without the cloud.",
-      "advice": "check",
-      "src": "https://www.ea.com/ea-app",
-      "confidence": "high"
-    },
-    {
       "name": "Thunderbird",
       "area": "AppData\\Roaming",
       "owner": "Mozilla Thunderbird",
-      "what": "Thunderbird's profiles: your mail accounts, downloaded mail, address book and settings (about 20 MB here).",
-      "remove": "Deletes the mail stored on this PC and your account settings. Mail on the server (IMAP) stays; local folders and POP mail are lost. Thunderbird is not installed.",
+      "what": "Thunderbird's profiles: your mail accounts, downloaded mail, address book and settings.",
+      "remove": "Deletes the mail stored on this PC and your account settings. Mail on the server (IMAP) stays; local folders and POP mail are lost.",
       "advice": "check",
       "src": "https://support.mozilla.org/kb/profiles-where-thunderbird-stores-user-data",
-      "confidence": "high"
-    },
-    {
-      "name": "JetBrains",
-      "area": "AppData\\Roaming",
-      "owner": "JetBrains IDEs and Toolbox",
-      "what": "Only JetBrains' anonymous device ID and consent settings (3 files, 2024); IDE settings would be in subfolders per IDE.",
-      "remove": "Nothing you need: no JetBrains IDE is installed.",
-      "advice": "leftover",
-      "src": "https://www.jetbrains.com/help/idea/directories-used-by-the-ide-to-store-settings-caches-plugins-and-logs.html",
-      "confidence": "high"
-    },
-    {
-      "name": "DBG",
-      "owner": "An empty folder",
-      "what": "An empty folder (no files); the name is used by debug tools such as the Windows debugger.",
-      "remove": "Nothing: it is empty.",
-      "advice": "leftover",
-      "src": "",
-      "confidence": "medium"
-    },
-    {
-      "name": "HFS+ for Windows",
-      "owner": "Paragon HFS+ for Windows",
-      "what": "Paragon HFS+ for Windows (reads Mac-formatted drives): an empty settings folder.",
-      "remove": "Nothing: it is empty, and the program is not installed.",
-      "advice": "leftover",
-      "src": "https://www.paragon-software.com/home/hfs-windows/",
-      "confidence": "high"
-    },
-    {
-      "name": "mpv",
-      "area": "AppData\\Roaming",
-      "owner": "mpv media player",
-      "what": "mpv's settings folder (mpv.conf, scripts); empty here.",
-      "remove": "Nothing: it is empty.",
-      "advice": "leftover",
-      "src": "https://mpv.io/manual/stable/#files",
-      "confidence": "high"
-    },
-    {
-      "name": "Stardock",
-      "owner": "Stardock Start11 / Start10",
-      "what": "Settings of Stardock's Start menu replacements Start10 and Start11 (one file, 2024).",
-      "remove": "Only old Start menu settings: neither is installed.",
-      "advice": "leftover",
-      "src": "https://www.stardock.com/products/start11/",
       "confidence": "high"
     }
   ]

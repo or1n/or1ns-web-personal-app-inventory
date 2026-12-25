@@ -2,11 +2,13 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { cmpVersion, nvidiaRelease, resolveDriver, resolveBios, boardFor } from "../js/core/drivers.mjs";
+import { mergeRules } from "../js/core/merge-rules.mjs";
 import { buildPlan } from "../js/core/cleanup.mjs";
 import { scriptFor } from "../server/script.mjs";
 
-const rules = JSON.parse(readFileSync(new URL("../rules/drivers.json", import.meta.url), "utf8"));
-const hardware = { board: { manufacturer: "ASUSTeK COMPUTER INC.", product: "Pro WS X570-ACE" }, bios: { version: "5401" }, cpu: { name: "AMD Ryzen 7 5800X" } };
+// The public rules hold no board's BIOS data: an invented one is added the way a user's local rules are.
+const rules = mergeRules(JSON.parse(readFileSync(new URL("../rules/drivers.json", import.meta.url), "utf8")), { boards: [{ id: "asus", latest: { "Example X570-TEST": { version: "5601", date: "2026-08-21", src: "https://example.com/bios", checked: "2026-11-20" } } }] });
+const hardware = { board: { manufacturer: "ASUSTeK COMPUTER INC.", product: "Example X570-TEST" }, bios: { version: "5401" }, cpu: { name: "AMD Ryzen 7 5800X" } };
 const now = Date.parse("2026-11-20");
 
 assert.equal(cmpVersion("30.5", "31.3"), -1);
@@ -26,7 +28,7 @@ const offer = { id: "abc", title: "Realtek - Net - 10.70", model: "Realtek PCIe 
 const rt = resolveDriver({ device: "Realtek PCIe GbE Family Controller", class: "NET", provider: "Realtek", version: "1" }, { rules, hardware, offers: [offer], now });
 assert.equal(rt.status, "update");
 assert.equal(rt.steps[0].kind, "windows-update");
-assert.ok(rt.steps.some((s) => s.kind === "board" && s.url.includes("pro%20ws%20x570-ace")));
+assert.ok(rt.steps.some((s) => s.kind === "board" && s.url.includes("example%20x570-test")));
 
 // Unknown maker: board page and a search.
 const odd = resolveDriver({ device: "Odd Device", class: "USB", provider: "Nobody Inc", version: "1" }, { rules, hardware, now });

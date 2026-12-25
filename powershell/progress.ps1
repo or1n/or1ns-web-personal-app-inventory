@@ -238,7 +238,7 @@ function Get-OutcomeCode([string]$Message) {
 }
 
 # Every step shows its number, the overall percentage and its result in colour; while it runs, the live status.
-function Invoke-Step([string]$Name, [scriptblock]$Action) {
+function Invoke-Step([string]$Name, [scriptblock]$Action, [switch]$Asked) {
   $script:stepNo++
   $pct = [int](100 * ($script:stepNo - 1) / [Math]::Max(1, $script:stepTotal))
   $label = '[{0}/{1}] {2,3}%  {3}' -f $script:stepNo, $script:stepTotal, $pct, $Name
@@ -252,7 +252,9 @@ function Invoke-Step([string]$Name, [scriptblock]$Action) {
   $taskWatch = [Diagnostics.Stopwatch]::StartNew()
   try {
     & $Action
-    $script:results.Add([pscustomobject]@{ Step = $Name; Result = 'done'; Code = 'done' })
+    # -Asked: the action only opened another program's own question; the answer is not known here.
+    $result = $(if ($Asked) { 'asked: confirm in the window that opened' } else { 'done' })
+    $script:results.Add([pscustomobject]@{ Step = $Name; Result = $result; Code = $(if ($Asked) { 'asked' } else { 'done' }) })
     Write-Line ('       done in {0} ({1} so far)' -f (Format-Time $taskWatch.Elapsed.TotalSeconds), (Format-Time $script:watch.Elapsed.TotalSeconds)) 'Green'
   } catch {
     $code = Get-OutcomeCode $_.Exception.Message

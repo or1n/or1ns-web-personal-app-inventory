@@ -10,7 +10,7 @@ import { resolveDrivers, resolveBios } from "../core/drivers.mjs";
 import { startupKey, startupApproved } from "../core/cleanup.mjs";
 import { pathHtml } from "./cells.mjs";
 import { sortableTable } from "./table.mjs";
-import { t as tl } from "../i18n.mjs";
+import { t as tl, locale } from "../i18n.mjs";
 
 const row = (k, v, tip = "") => html`<div title=${tip || nothing}><dt>${k}</dt><dd>${v || "—"}</dd></div>`;
 const card = (title, body, cls = "") => html`<section class="spec-card${cls}"><h3 class="spec-card__title">${title}</h3><dl class="spec">${body}</dl></section>`;
@@ -45,7 +45,7 @@ function specHtml(s, vols) {
   const gpus = (h.gpus || []).map((g) => `${g.name}${g.driverVersion ? ` · driver ${g.driverVersion}${g.driverDate ? ` (${g.driverDate})` : ""}` : ""}`);
   const phys = h.storage?.physical || [];
   const disks = phys.length ? phys.map((d) => `${d.name} · ${d.sizeGB} GB · ${d.media || "?"} · ${d.bus || ""}`) : (h.disks || []).map((d) => `${d.model} · ${d.sizeGB} GB${d.media ? ` · ${d.media}` : ""}`);
-  const net = (h.network || []).map((n) => `${n.description}${n.ipv4 ? ` (${n.ipv4})` : ""}`);
+  const net = (h.network || []).map((n) => n.description);
   const mem = h.memory || {};
   const rated = Math.max(0, ...(mem.parts || []).map((p) => ratedSpeed(p.part) || 0));
   const memText = mem.totalGB ? `${mem.totalGB} GB${mem.sticks ? ` in ${mem.sticks} stick(s)` : ""}` : "";
@@ -53,10 +53,10 @@ function specHtml(s, vols) {
   const sticks = (mem.parts || []).map((p) => `${p.slot}: ${p.maker} ${p.part} · ${p.gb} GB`);
   const vol = (h.storage?.volumes || []).map((v) => `${v.drive} ${v.fs || "?"} on ${v.media || "?"}${v.lastOptimized ? ` · optimised ${v.lastOptimized.slice(0, 10)}` : ""}`);
   return html`<div class="spec-grid">
-    ${card("This PC", html`${row("Profile name", s.machine)}${row("Computer name", s.computerName)}${row("User", s.user)}${row("Domain", h.computer?.domain)}${row("Computer", [h.computer?.manufacturer, h.computer?.model].filter(Boolean).join(" "))}${row("Motherboard", [h.board?.manufacturer, h.board?.product].filter(Boolean).join(" "))}${row("BIOS", h.bios?.version ? `${h.bios.version} (${h.bios.releaseDate || "date unknown"})` : "")}`)}
+    ${card("This PC", html`${row("Profile name", s.machine)}${row("Computer name", s.computerName)}${row("Computer", [h.computer?.manufacturer, h.computer?.model].filter(Boolean).join(" "))}${row("Motherboard", [h.board?.manufacturer, h.board?.product].filter(Boolean).join(" "))}${row("BIOS", h.bios?.version ? `${h.bios.version} (${h.bios.releaseDate || "date unknown"})` : "")}`)}
     ${card("Processor and memory", html`${row("Processor", h.cpu?.name)}${row("Cores and threads", h.cpu?.cores ? `${h.cpu.cores} cores, ${h.cpu.threads} threads${h.cpu.maxMHz ? `, up to ${h.cpu.maxMHz} MHz` : ""}` : "")}${row("Memory", memText)}${row("Memory speed", speed, "Now: the speed set in the BIOS. Made for: read from the sticks' part number (XMP/EXPO).")}${sticks.map((t, i) => row(i ? "" : "Sticks", t))}`)}
     ${card("Graphics and network", html`${gpus.map((g, i) => row(i ? "" : "Graphics", g)).concat(gpus.length ? [] : [row("Graphics", "")])}${net.map((n, i) => row(i ? "" : "Network", n)).concat(net.length ? [] : [row("Network", "")])}`)}
-    ${card("Windows", html`${row("Windows", h.windows ? `${h.windows.caption} ${h.windows.displayVersion || ""}` : "")}${row("Build", h.windows?.build)}${row("Installed", h.windows?.installDate)}${row("Last start", h.windows?.lastBoot)}${row("Time zone", h.timeZone)}${row("PowerShell", h.powershell)}${row("winget", s.wingetOk ? (s.wingetVersion || "available") : "not found")}${row("Scanned", s.scannedAt ? new Date(s.scannedAt).toLocaleString() : "")}`)}
+    ${card("Windows", html`${row("Windows", h.windows ? `${h.windows.caption} ${h.windows.displayVersion || ""}` : "")}${row("Build", h.windows?.build)}${row("Installed", h.windows?.installDate)}${row("Last start", h.windows?.lastBoot)}${row("Time zone", h.timeZone)}${row("PowerShell", h.powershell)}${row("winget", s.wingetOk ? (s.wingetVersion || "available") : "not found")}${row("Scanned", s.scannedAt ? new Date(s.scannedAt).toLocaleString(locale()) : "")}`)}
     ${card("Storage", html`${disks.map((d, i) => row(i ? "" : "Disks", d)).concat(disks.length ? [] : [row("Disks", "")])}${vol.map((d, i) => row(i ? "" : "Volumes", d))}<div class="spec__wide"><dt>${tl("whatTakesTheSpace")}</dt><dd>${storageHtml(vols) || "—"}</dd></div>`, " spec-card--wide")}
   </div>`;
 }
@@ -79,7 +79,7 @@ function biosHtml(b, h) {
 }
 
 /** A panel that opens and closes, with a count in its head. */
-const panel = (id, title, count, sub, body, open = false) => html`<details class="tile-surface panel sub-panel" id="${id}" ?open=${open}>
+const panel = (id, title, count, sub, body, open = false) => html`<details class="tile-surface panel sub-panel no-collapse" id="${id}" ?open=${open}>
   <summary class="tile__head panel__head" title="Open or close: ${title}">${CHEV}<div class="panel__title"><h3 class="tile__title">${title} <span class="panel__count">${count}</span></h3><p class="tile__sub">${sub}</p></div></summary>
   <div class="tile__body">${body}</div></details>`;
 
