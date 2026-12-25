@@ -8,7 +8,7 @@
 <title>App Inventory</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%23f2c94c'/%3E%3C/svg%3E">
 <script src="/shared/js/boot-prefs.js" data-lang="en" data-theme="system"></script>
-<link rel="stylesheet" href="/shared/design/ui-personal.css?v=0.0.33">
+<link rel="stylesheet" href="/shared/design/ui-personal.css?v=0.0.34">
 <link rel="stylesheet" href="css/app.css">
 </head>
 <body>
@@ -22,21 +22,6 @@
         <p class="brand__sub" data-i18n="installedProgramsFoldersAndUpdates">Installed programs, folders and updates</p>
       </div>
     </div>
-
-    <nav class="tabs" role="tablist" aria-label="Sections" id="nav" data-i18n-aria-label="sections">
-      <button class="tab" id="tab-apps" data-view="apps" role="tab" aria-selected="true" aria-controls="view-apps" title="Every installed program, grouped by company and job, with sizes, versions and updates" data-i18n-title="everyInstalledProgramGroupedBy">
-        <svg class="tab__ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h8v8H3zM13 3h8v8h-8zM3 13h8v8H3zM13 13h8v8h-8z"/></svg><span class="tab__txt" data-i18n="programs">Programs</span>
-      </button>
-      <button class="tab" id="tab-compare" data-view="compare" role="tab" aria-selected="false" aria-controls="view-compare" title="Compare two PCs: what is missing on each, and which versions differ" data-i18n-title="compareTwoPcsWhatIs">
-        <svg class="tab__ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h7v16H4zM13 4h7v16h-7zM6 8h3v2H6zM15 8h3v2h-3z"/></svg><span class="tab__txt" data-i18n="compare">Compare</span>
-      </button>
-      <button class="tab" id="tab-profiles" data-view="profiles" role="tab" aria-selected="false" aria-controls="view-profiles" title="This scan's computer, hardware and sources, and every saved profile" data-i18n-title="thisScanSComputerHardware">
-        <svg class="tab__ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zm-8 9a8 8 0 0 1 16 0z"/></svg><span class="tab__txt" data-i18n="profiles">Profiles</span>
-      </button>
-      <button class="tab" id="tab-cleanup" data-view="cleanup" role="tab" aria-selected="false" aria-controls="view-cleanup" title="Clean up and update: choose programs to update or uninstall and leftovers to remove. You see the script before anything runs." data-i18n-title="cleanUpAndUpdateChoose">
-        <svg class="tab__ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6l1 2h4v2H4V5h4zM6 9h12l-1 12H7zm3 2v8h2v-8zm4 0v8h2v-8z"/></svg><span class="tab__txt" data-i18n="cleanUp">Clean up</span>
-      </button>
-    </nav>
 
     <div class="topbar__actions">
       <button id="top-btn" class="icon-btn--soft" type="button" aria-label="Back to top" title="Back to the top of the page (Ctrl+Home)" data-i18n-title="backToTheTopOf" data-i18n-aria-label="backToTop">
@@ -70,6 +55,20 @@
   <div id="jobs" class="jobs" role="region" aria-label="What is running now" data-i18n-aria-label="whatIsRunningNow"></div>
 
   <main class="stack main">
+    <nav class="tabs inpage-tabs page-tabs no-print" role="tablist" aria-label="Sections" id="nav" data-i18n-aria-label="sections">
+      <button class="tab" id="tab-apps" data-view="apps" role="tab" aria-selected="true" aria-controls="view-apps" title="Every installed program, grouped by company and job, with sizes, versions and updates" data-i18n-title="everyInstalledProgramGroupedBy">
+        <svg class="tab__ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h8v8H3zM13 3h8v8h-8zM3 13h8v8H3zM13 13h8v8h-8z"/></svg><span class="tab__txt" data-i18n="programs">Programs</span>
+      </button>
+      <button class="tab" id="tab-compare" data-view="compare" role="tab" aria-selected="false" aria-controls="view-compare" title="Compare two PCs: what is missing on each, and which versions differ" data-i18n-title="compareTwoPcsWhatIs">
+        <svg class="tab__ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h7v16H4zM13 4h7v16h-7zM6 8h3v2H6zM15 8h3v2h-3z"/></svg><span class="tab__txt" data-i18n="compare">Compare</span>
+      </button>
+      <button class="tab" id="tab-profiles" data-view="profiles" role="tab" aria-selected="false" aria-controls="view-profiles" title="This scan's computer, hardware and sources, and every saved profile" data-i18n-title="thisScanSComputerHardware">
+        <svg class="tab__ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zm-8 9a8 8 0 0 1 16 0z"/></svg><span class="tab__txt" data-i18n="profiles">Profiles</span>
+      </button>
+      <button class="tab" id="tab-cleanup" data-view="cleanup" role="tab" aria-selected="false" aria-controls="view-cleanup" title="Clean up and update: choose programs to update or uninstall and leftovers to remove. You see the script before anything runs." data-i18n-title="cleanUpAndUpdateChoose">
+        <svg class="tab__ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6l1 2h4v2H4V5h4zM6 9h12l-1 12H7zm3 2v8h2v-8zm4 0v8h2v-8z"/></svg><span class="tab__txt" data-i18n="cleanUp">Clean up</span>
+      </button>
+    </nav>
 
     <section id="view-apps" class="view is-active" role="tabpanel" aria-labelledby="tab-apps">
       <div class="stack">
