@@ -4,13 +4,13 @@
 # Runs an uninstall command line exactly as the program recorded it (through cmd, like Windows does), with its
 # output in this window and its activity measured every second.
 function Invoke-CommandLine([string]$CommandLine, [int[]]$Ok = @(0, 1641, 3010)) {
-  $code = Invoke-Watched $env:ComSpec @() -RawArgs ('/d /s /c "' + $CommandLine + '"') -Phase 'running the uninstaller'
+  $code = Invoke-Watched $env:ComSpec @() -RawArgs ('/d /s /c "' + $CommandLine + '"') -Phase 'running the uninstaller' -WaitChildren
   Assert-ExitCode $code $Ok
 }
 
 # Windows Installer removes a program silently; its activity is measured every second.
 function Invoke-MsiUninstall([string]$Guid) {
-  $code = Invoke-Watched 'msiexec.exe' @('/x', $Guid, '/qn', '/norestart') -Phase 'Windows Installer is removing it'
+  $code = Invoke-Watched 'msiexec.exe' @('/x', $Guid, '/qn', '/norestart') -Phase 'Windows Installer is removing it' -WaitChildren
   # 1605: the product is not installed any more, which is the goal.
   Assert-ExitCode $code @(0, 1605, 1641, 3010)
 }
@@ -22,9 +22,23 @@ function Grant-AdminAccess([string]$Path) {
   Set-TaskPhase 'giving Administrators the rights to move it'
   # Through cmd, so a file icacls cannot change is reported there and does not stop this script (Windows PowerShell
   # turns a native program's error output into a terminating error when $ErrorActionPreference is Stop).
-  Invoke-Quiet ('icacls "' + $Path + '" /setowner *S-1-5-32-544 /T /C /Q')
-  Invoke-Quiet ('icacls "' + $Path + '" /grant *S-1-5-32-544:(OI)(CI)F /T /C /Q')
+  # /L: a link inside the folder is changed itself, never what it points to.
+  Invoke-Quiet ('icacls "' + $Path + '" /setowner *S-1-5-32-544 /T /C /L /Q')
+  Invoke-Quiet ('icacls "' + $Path + '" /grant *S-1-5-32-544:(OI)(CI)F /T /C /L /Q')
 }
+
+# True for a junction or symbolic link.
+function Test-Link($Item) { return [bool]($Item.Attributes -band [IO.FileAttributes]::ReparsePoint) }
+
+# Everything under a folder, without going into junctions or symbolic links (a link itself is listed).
+function Get-TreeItems([string]$Path) {
+  foreach ($i in @(Get-ChildItem -LiteralPath $Path -Force -ErrorAction SilentlyContinue)) {
+    $i
+    if ($i.PSIsContainer -and -not (Test-Link $i)) { Get-TreeItems $i.FullName }
+  }
+}
+
+$script:restartExplorer = $false
 
 # Runs a command line through cmd with all its output discarded; never throws. Returns the exit code.
 function Invoke-Quiet([string]$CommandLine) {
@@ -34,8 +48,9 @@ function Invoke-Quiet([string]$CommandLine) {
 
 function Move-ToRecycleBin([string]$Path) {
   if (-not (Test-Path -LiteralPath $Path)) { Write-Host '   already gone'; return }
+  if (Test-Link (Get-Item -LiteralPath $Path -Force)) { throw 'The folder is a link to another folder, so it was left alone. Remove it yourself.' }
   Add-Type -AssemblyName Microsoft.VisualBasic
-  if ($Path -notmatch '\\AppData\\') { Grant-AdminAccess $Path }
+  # Owners and rights are changed only after Windows refuses (plan B).
   Set-TaskPhase 'moving it to the Recycle Bin'
   try {
     # Windows shows its own progress; a folder too big for the Recycle Bin is asked about first.
@@ -45,15 +60,18 @@ function Move-ToRecycleBin([string]$Path) {
     # takeown as well, clear read-only flags, and try again.
     Write-Host "   refused ($($_.Exception.Message)). Plan B: stopping what runs from it and taking ownership..." -ForegroundColor DarkYellow
     Stop-FolderUsers $Path
-    [void](Invoke-Quiet ('takeown /F "' + $Path + '" /R /A /D Y'))
+    [void](Invoke-Quiet ('takeown /F "' + $Path + '" /R /SKIPSL /A /D Y'))
     Grant-AdminAccess $Path
-    Get-ChildItem -LiteralPath $Path -Recurse -Force -ErrorAction SilentlyContinue | ForEach-Object { try { $_.Attributes = 'Normal' } catch { } }
+    Get-TreeItems $Path | Where-Object { -not (Test-Link $_) } | ForEach-Object { try { $_.Attributes = 'Normal' } catch { } }
     try {
       try { [Microsoft.VisualBasic.FileIO.FileSystem]::DeleteDirectory($Path, 'OnlyErrorDialogs', 'SendToRecycleBin', 'ThrowException') }
       finally { Restore-Explorer }
     } catch {
-      # C: move what can be moved, and have Windows delete the rest at the next restart.
-      Write-Host "   still refused ($($_.Exception.Message)). Plan C: deleting what can be deleted; the rest when Windows restarts." -ForegroundColor DarkYellow
+      # C: a permanent delete (no Recycle Bin), so only when you type it; files in use go at the next restart.
+      Write-Host "   still refused ($($_.Exception.Message))." -ForegroundColor DarkYellow
+      $answer = ''
+      try { $answer = Read-Host "   Type DELETE to delete $Path permanently (not to the Recycle Bin), or press Enter to keep it" } catch { }
+      if ($answer -cne 'DELETE') { throw 'The folder is still there: it was kept, not deleted permanently.' }
       $left = Remove-AtRestart $Path
       if ($left) { throw "$left file(s) are deleted when you restart Windows (they were in use)." }
     }
@@ -95,7 +113,7 @@ function Stop-FolderUsers([string]$Path) {
     Stop-Process -Id $proc.Id -Force -ErrorAction SilentlyContinue
   }
   if ($shell) {
-    Get-ChildItem -LiteralPath $Path -Recurse -Filter *.dll -Force -ErrorAction SilentlyContinue | ForEach-Object { [void](Invoke-Quiet ('regsvr32 /u /s "' + $_.FullName + '"')) }
+    Get-TreeItems $Path | Where-Object { -not $_.PSIsContainer -and $_.Name -like '*.dll' } | ForEach-Object { [void](Invoke-Quiet ('regsvr32 /u /s "' + $_.FullName + '"')) }
     Write-Host '   restarting Explorer (it had a shell extension from this folder loaded; the taskbar comes back in a moment)'
     Get-Process explorer -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
     $script:restartExplorer = $true
@@ -115,9 +133,13 @@ function Remove-AtRestart([string]$Path) {
     Add-Type -Namespace AppInv -Name Native -MemberDefinition '[DllImport("kernel32.dll", SetLastError=true, CharSet=CharSet.Unicode)] public static extern bool MoveFileEx(string a, string b, int f);'
   }
   $left = 0
-  $items = @(Get-ChildItem -LiteralPath $Path -Recurse -Force -ErrorAction SilentlyContinue | Sort-Object { $_.FullName.Length } -Descending) + @(Get-Item -LiteralPath $Path -Force)
+  $items = @(Get-TreeItems $Path | Sort-Object { $_.FullName.Length } -Descending) + @(Get-Item -LiteralPath $Path -Force)
   foreach ($i in $items) {
-    try { Remove-Item -LiteralPath $i.FullName -Force -Recurse -ErrorAction Stop }
+    # Deepest first and never recursive: a link is removed itself, its target stays.
+    try {
+      if (-not (Test-Link $i)) { $i.Attributes = 'Normal' }
+      if ($i.PSIsContainer) { [IO.Directory]::Delete($i.FullName, $false) } else { [IO.File]::Delete($i.FullName) }
+    }
     catch { if ([AppInv.Native]::MoveFileEx($i.FullName, $null, 4)) { $left++ } }
   }
   return $left

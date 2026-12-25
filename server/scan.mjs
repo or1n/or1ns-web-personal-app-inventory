@@ -1,5 +1,6 @@
 // Runs the Windows collector in its own visible PowerShell window (progress bar, a line per step with the percentage)
 // and reads back the scan it writes to a temp file. The window's output is also kept in data/logs/<stamp>-scan.log.
+import { spawn } from "node:child_process";
 import { openWindow } from "../../../shared/node/window.mjs";
 import { readFile, unlink } from "node:fs/promises";
 import { tmpdir } from "node:os";
@@ -8,8 +9,11 @@ import { COLLECTOR, SCAN_TIMEOUT_MS } from "./config.mjs";
 import { LOG_DIR, log } from "./log.mjs";
 import { stampOf } from "./store.mjs";
 import { startJob, endJob } from "./progress.mjs";
+import { safeName } from "../js/core/names.mjs";
 
-export function runCollector(profileName, machine = process.env.COMPUTERNAME || "PC") {
+export function runCollector(name, computer = process.env.COMPUTERNAME) {
+  // Both go through cmd /c start as arguments, so only harmless characters are passed on.
+  const profileName = safeName(name, "Desktop"), machine = safeName(computer, "PC");
   return new Promise((ok, fail) => {
     if (process.platform !== "win32") return fail(Object.assign(new Error("Scanning works on Windows only. Import a profile JSON instead."), { status: 400 }));
     const outFile = join(tmpdir(), `app-inventory-${process.pid}-${Date.now()}.json`);
@@ -23,7 +27,8 @@ export function runCollector(profileName, machine = process.env.COMPUTERNAME || 
       logFile, name: profileName, doneTitle: `Scanned this PC (${profileName})`, failedTitle: `The scan of ${profileName} stopped`,
     });
     log(`scan started for profile "${profileName}" in its own window. Log: ${logFile}`, "job");
-    const timer = setTimeout(() => { ps.kill(); log("scan timed out", "error"); endJob(job, false, "The scan took too long and was stopped."); fail(new Error("Scan timed out")); }, SCAN_TIMEOUT_MS);
+    // The whole tree: killing only cmd.exe would leave the scan window running.
+    const timer = setTimeout(() => { spawn("taskkill", ["/T", "/F", "/PID", String(ps.pid)], { windowsHide: true, stdio: "ignore" }).on("error", () => ps.kill()); log("scan timed out", "error"); endJob(job, false, "The scan took too long and was stopped."); fail(new Error("Scan timed out")); }, SCAN_TIMEOUT_MS);
     ps.on("error", (e) => { clearTimeout(timer); log(`scan could not start: ${e.message}`, "error"); endJob(job, false, `The scan window could not open: ${e.message}`); fail(e); });
     ps.on("close", async (code) => {
       clearTimeout(timer);

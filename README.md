@@ -121,7 +121,7 @@ Then press **Scan this PC** (about 2 minutes).
 
 ## Security
 
-Scans stay on your PC. Only the optional online lookups send program names out (winget, Wikipedia, Steam). The script never runs without you reading and starting it.
+Scans stay on your PC. After a scan or import, online lookups send program names to winget, Wikipedia and publisher sites (Steam app ids to Steam); the box next to Rescan switches them off. The script never runs without you reading and starting it, runs only for a scan of this PC, and removes a program's remains only when you choose that.
 
 Report a problem privately through this repository's GitHub security advisories.
 

@@ -89,6 +89,7 @@
             </label>
             <div class="cluster">
               <button id="rescan-btn" class="btn btn--ghost" type="button" title="Scan this PC again to refresh every program, size and version (about 2 minutes, in its own window)." data-i18n="rescanThisPc" data-i18n-title="scanThisPcAgainTo">Rescan this PC</button>
+              <label class="check" title="After a scan or import, program names are sent to winget, Wikipedia, publisher sites and Steam to find versions and descriptions. Untick to send nothing." data-i18n-title="onlineLookupsHint"><input id="online-lookups" type="checkbox" checked> <span data-i18n="onlineLookups">Look up online after a scan</span></label>
               <button id="enrich-btn" class="btn btn--ghost" type="button" title="Look up the publisher, description and website of each winget program online. Runs in its own window; this page shows how far it is." data-i18n="refreshOnlineDetails" data-i18n-title="lookUpThePublisherDescription">Refresh online details</button>
               <details id="export-menu" class="menu">
                 <summary class="btn btn--ghost" title="Save the list as it is shown (filters and sort applied)." data-i18n="exportList" data-i18n-title="saveTheListAsIt">Export list</summary>
@@ -167,6 +168,7 @@
             <label class="check" title="Windows makes a restore point first, so you can undo the changes (Windows allows one every 24 hours). It needs administrator rights." data-i18n-title="windowsMakesARestorePoint"><input id="cu-restore" type="checkbox" checked> Restore point first</label>
             <label class="check" title="Show every step in the PowerShell window without changing anything." data-i18n-title="showEveryStepInThe"><input id="cu-dry" type="checkbox"> Dry run</label>
             <label class="check" title="When a newer version installs in a different way than the installed one (winget says so), uninstall the old one and install the new one. Your settings in AppData stay." data-i18n-title="whenANewerVersionInstalls"><input id="cu-reinstall" type="checkbox"> Reinstall when an update needs it</label>
+            <label class="check" title="Only when a program's own uninstaller fails or leaves it behind: its folder goes to the Recycle Bin and its uninstall entry is removed (backed up)." data-i18n-title="removeRemainsHint"><input id="cu-remains" type="checkbox"> <span data-i18n="removeRemains">Remove leftovers if an uninstall fails</span></label>
           </div>
           <div class="plan-bar__actions">
             <button id="cu-preview" class="btn btn--ghost" type="button" aria-disabled="true" title="Build the script and show it below. Nothing runs." data-i18n="previewScript" data-i18n-title="buildTheScriptAndShow">Preview script</button>
@@ -243,7 +245,7 @@
         <li data-i18n="redditNoThreadFoundIn">Reddit: no thread found in this check recommends a method this app uses. Credit to be added when one is found.</li>
       </ul>
     </details>
-    <p class="small muted footer__note" data-i18n="readOnlyScanNothingIs">Read-only scan. Nothing is installed, changed or uploaded by the scan. Updates run only when you confirm them.</p>
+    <p class="small muted footer__note" data-i18n="readOnlyScanNothingIs">Read-only scan. The scan installs, changes and uploads nothing. Afterwards program names are looked up online, unless you switch that off next to Rescan. Updates run only when you confirm them.</p>
   </footer>
 </div>
 

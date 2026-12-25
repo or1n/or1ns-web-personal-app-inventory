@@ -84,10 +84,23 @@ function defaultsPs(d = {}) {
   if (d.dryRun) lines.push("if (-not $PSBoundParameters.ContainsKey('DryRun')) { $DryRun = [switch]::Present }");
   if (d.noRestorePoint) lines.push("if (-not $PSBoundParameters.ContainsKey('NoRestorePoint')) { $NoRestorePoint = [switch]::Present }");
   if (d.allowReinstall) lines.push("if (-not $PSBoundParameters.ContainsKey('AllowReinstall')) { $AllowReinstall = [switch]::Present }");
+  if (d.removeRemains) lines.push("if (-not $PSBoundParameters.ContainsKey('RemoveRemains')) { $RemoveRemains = [switch]::Present }");
   return lines.length ? `# The choices made in App Inventory when this script was made:\n${lines.join("\n")}` : "";
 }
 
 const block = (steps) => steps.map((s) => `  # ${String(s.about || s.note).replace(/[\r\n]/g, " ")}${s.path ? ` | ${String(s.path).replace(/[\r\n]/g, " ")}` : ""}\n  ${stepLines(s)}`).join("\n\n");
+
+/** A value inside the script's header comment: nothing in it may end the comment or start a new line. */
+const header = (v) => String(v).replace(/[#>\r\n]/g, "");
+
+/** The script was made from one computer's scan: on any other computer it only shows its steps (-DryRun). */
+const computerGuard = (computer) => (computer ? `
+# Made from the scan of one computer: anywhere else only -DryRun works.
+if (-not $DryRun -and $env:COMPUTERNAME -ne ${psq(computer)}) {
+  Write-Host ('This script was made for the computer ' + ${psq(computer)} + ', not this one. Nothing was changed. Scan this PC in App Inventory, or use -DryRun to see the steps.') -ForegroundColor Red
+  Start-Sleep -Seconds 20
+  exit 1
+}` : "");
 
 /**
  * The whole script for a plan. meta: { profile, computer, scannedAt, createdAt }.
@@ -106,9 +119,9 @@ export function scriptFor(plan, meta = {}) {
   return `#Requires -Version 5.1
 <#
 .SYNOPSIS
-  App Inventory clean-up for ${String(meta.profile || "this PC").replace(/[#>]/g, "")} (${String(meta.computer || "").replace(/[#>]/g, "")}), made ${created}.
+  App Inventory clean-up for ${header(meta.profile || "this PC")} (${header(meta.computer || "")}), made ${header(created)}.
 .DESCRIPTION
-  ${plan.steps.length} step(s), made from the scan of ${meta.scannedAt || "this PC"}. Read every step before you run it.
+  ${plan.steps.length} step(s), made from the scan of ${header(meta.scannedAt || "this PC")}. Read every step before you run it.
   - Removals (${admin.length}) run with administrator rights, after a restore point. Windows asks once.
   - Updates (${user.length}) run as you, the way winget expects; installers that need more rights ask themselves.
   - Folders go to the Recycle Bin. Registry entries are exported to a .reg file first.
@@ -120,13 +133,16 @@ export function scriptFor(plan, meta = {}) {
 .PARAMETER AllowReinstall
   When a newer version installs in a different way than the installed one, uninstall the old one and install the new
   one (winget's own advice). Without it, such an update stops and says so.
+.PARAMETER RemoveRemains
+  When a program's own uninstaller fails or leaves it behind, moves its folder to the Recycle Bin and removes its
+  uninstall entry. Without it, nothing is removed that the uninstaller did not remove.
 #>
 [CmdletBinding()]
-param([switch]$DryRun, [switch]$NoRestorePoint, [switch]$AllowReinstall, [switch]$AdminPart, [string]$WorkDir)
+param([switch]$DryRun, [switch]$NoRestorePoint, [switch]$AllowReinstall, [switch]$RemoveRemains, [switch]$AdminPart, [string]$WorkDir)
 
 Set-StrictMode -Version 3
 $ErrorActionPreference = 'Stop'
-${defaultsPs(meta.defaults)}
+${defaultsPs(meta.defaults)}${computerGuard(meta.computer)}
 # Where the script reports its steps and results ('' when App Inventory runs it on this PC and reads its log).
 $script:reportUrl = ${psq(meta.report || "")}
 function Send-Report($Body) {
@@ -199,6 +215,7 @@ if ($DryRun -or -not $wantAdmin -or (Test-Admin)) {
   Write-Line 'Asking for administrator rights for the restore point and the removals (a second window opens)...' 'White'
   $adminArgs = @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', ('"' + $PSCommandPath + '"'), '-AdminPart', '-WorkDir', ('"' + $work + '"'))
   if ($NoRestorePoint) { $adminArgs += '-NoRestorePoint' }
+  if ($RemoveRemains) { $adminArgs += '-RemoveRemains' }
   try {
     if (-not $PSCommandPath) { throw 'save this script as a .ps1 file and run it from there' }
     Start-Process -FilePath powershell.exe -Verb RunAs -Wait -ArgumentList $adminArgs | Out-Null

@@ -149,3 +149,6 @@ export function nameSimilarity(a, b) {
   if (/\bbeta\b/i.test(a) !== /\bbeta\b/i.test(b)) score *= 0.5;
   return score;
 }
+
+/** A profile or computer name that may be a command-line argument: letters, digits, space, dot, dash, underscore. */
+export const safeName = (s, fallback) => String(s || "").replace(/[^\p{L}\p{N} ._-]/gu, "").trim().slice(0, 40) || fallback;

@@ -178,8 +178,32 @@ function Update-TaskFromRun($S, [bool]$Winget) {
   }
 }
 
+# The programs still running that a process started, directly or through others. Pure: $All is a process list
+# (ProcessId, ParentProcessId, Name, CreationDate), $Seen keeps the ids found so far, also of parents that have ended.
+# Browsers and Explorer (an uninstaller's "goodbye" page) are not waited for.
+function Get-Descendants($All, [int]$RootId, [datetime]$Since, [System.Collections.Generic.HashSet[int]]$Seen) {
+  [void]$Seen.Add($RootId)
+  $new = @($All | Where-Object { $_.CreationDate -ge $Since -and $_.Name -notmatch '^(explorer|msedge|chrome|firefox|opera|brave|iexplore|conhost)\.exe$' })
+  do { $added = $false; foreach ($x in $new) { if ($Seen.Contains([int]$x.ParentProcessId) -and $Seen.Add([int]$x.ProcessId)) { $added = $true } } } while ($added)
+  return @($new | Where-Object { [int]$_.ProcessId -ne $RootId -and $Seen.Contains([int]$_.ProcessId) })
+}
+
+# Many uninstallers start a copy of themselves and end at once: wait until what they started has ended too.
+function Wait-Descendants([int]$RootId, [datetime]$Since, [System.Collections.Generic.HashSet[int]]$Seen, [int]$TimeoutSeconds = 1800) {
+  $clock = [Diagnostics.Stopwatch]::StartNew()
+  while ($true) {
+    $all = @(Get-CimInstance Win32_Process -Property ProcessId, ParentProcessId, Name, CreationDate -ErrorAction Stop)
+    $live = @(Get-Descendants $all $RootId $Since $Seen)
+    if (-not $live.Count) { return }
+    if ($clock.Elapsed.TotalSeconds -ge $TimeoutSeconds) { throw "$($live[0].Name) is still running. Nothing else was removed; run this step again when it has finished." }
+    Set-TaskPhase "waiting for $($live[0].Name)"
+    Show-Status
+    Start-Sleep -Seconds 1
+  }
+}
+
 # Runs a program with its output in this window and its progress measured every second. Returns its exit code.
-function Invoke-Watched([string]$File, [string[]]$Arguments, [switch]$Winget, [string]$Phase = '', [string]$RawArgs = '') {
+function Invoke-Watched([string]$File, [string[]]$Arguments, [switch]$Winget, [string]$Phase = '', [string]$RawArgs = '', [switch]$WaitChildren) {
   $id = [guid]::NewGuid().ToString('N').Substring(0, 8)
   $out = Join-Path $work "out-$id.txt"
   $err = Join-Path $work "err-$id.txt"
@@ -188,7 +212,10 @@ function Invoke-Watched([string]$File, [string[]]$Arguments, [switch]$Winget, [s
   $p = Start-Process -FilePath $File -ArgumentList $argLine -NoNewWindow -PassThru -RedirectStandardOutput $out -RedirectStandardError $err
   $null = $p.Handle
   $S = @{ Out = 0; OutRest = ''; Err = 0; ErrRest = ''; Done = $null; Total = $null; PctOnly = $null; LastBytes = $null; LastAt = $null; Speed = $null; IoAt = $null; IoBytes = 0; IoSpeed = 0; Children = '' }
+  $seen = New-Object 'System.Collections.Generic.HashSet[int]'
+  $since = (Get-Date).AddSeconds(-5)
   while (-not $p.WaitForExit(1000)) {
+    if ($WaitChildren) { [void](Get-Descendants @(Get-CimInstance Win32_Process -Property ProcessId, ParentProcessId, Name, CreationDate -ErrorAction SilentlyContinue) $p.Id $since $seen) }
     Read-Output $out $S 'Out' $Winget
     Read-Output $err $S 'Err' $Winget
     Update-Io $p.Id $S
@@ -199,6 +226,7 @@ function Invoke-Watched([string]$File, [string[]]$Arguments, [switch]$Winget, [s
   Read-Output $out $S 'Out' $Winget
   Read-Output $err $S 'Err' $Winget
   foreach ($k in 'OutRest', 'ErrRest') { if ($S[$k].Trim() -and -not (Read-ProgressLine $S[$k].Trim() $S)) { Write-Host "   $($S[$k].Trim())" } }
+  if ($WaitChildren) { Wait-Descendants $p.Id $since $seen }
   Remove-Item -LiteralPath $out, $err -ErrorAction SilentlyContinue
   return $p.ExitCode
 }

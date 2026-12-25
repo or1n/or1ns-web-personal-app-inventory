@@ -27,7 +27,9 @@ export async function readHistory() {
     const dryRun = plan.dryRun ?? results.every((r) => /^dry run/.test(r.Result || ""));
     const steps = results.map((r, i) => {
       const result = String(r.Result || "");
-      const p = (plan.steps || []).find((s) => r.Step && r.Step.endsWith(s.name)) || plan.steps?.[i] || {};
+      // Results come in the plan's order; search by name only when that one does not fit.
+      const own = plan.steps?.[i];
+      const p = (own && String(r.Step || "").endsWith(own.name) ? own : (plan.steps || []).find((s) => r.Step && r.Step.endsWith(s.name))) || own || {};
       const ok = result === "done";
       return { step: r.Step, result, ok, dry: /^dry run/.test(result), key: p.key || "", action: p.action || "", name: p.name || String(r.Step || "").replace(/^(Update|Uninstall|Recycle folder of|Remove leftover entry of) /, ""), path: p.path || "", code: String(r.Code || "") || outcomeCode(result), advice: ok ? "" : adviceFor(result, r.Code) };
     });

@@ -39,6 +39,7 @@ const SHARED_RUNTIME = /^(windows\b.*|microsoft\b.*|microsoft\.net|powershell|pa
 /** True when a folder may go to the Recycle Bin: inside Program Files, ProgramData or AppData, at least one folder deep, not Windows'. */
 export function isSafeFolder(path) {
   const p = String(path || "");
+  if (/(^|\\)\.(\\|$)/.test(p) || /\\appdata\\local\\programs\\?$/i.test(p)) return false;
   if (!/^[A-Za-z]:\\/.test(p) || /[*?"<>|]/.test(p) || /(^|\\)\.\.(\\|$)/.test(p)) return false;
   const m = p.match(/^[A-Za-z]:\\(?:program files(?: \(x86\))?|programdata|users\\[^\\]+\\appdata\\(?:local\\programs|local|locallow|roaming))\\([^\\]+)(\\.*)?$/i);
   if (!m) return false;
@@ -66,8 +67,19 @@ export function isVendorLeftover(path, about) {
 /** True when a registry key is one uninstall entry (and nothing above it). */
 export const isSafeUninstallKey = (key) => UNINSTALL_KEY.test(String(key || ""));
 
-/** PowerShell single-quoted string: the only character to escape is the quote itself. */
-export const psq = (s) => `'${String(s ?? "").replace(/'/g, "''")}'`;
+/** PowerShell single-quoted string. PowerShell ends it at the apostrophe and at four curly quotes, so all five are doubled. */
+export const psq = (s) => `'${String(s ?? "").replace(/['\u2018\u2019\u201a\u201b]/g, "$&$&")}'`;
+
+/**
+ * Why a profile may not be run on the computer named hostNames ('' when it may): only a scan of this PC changes it.
+ * The example profile and another computer's profile can still be turned into a script to read or download.
+ */
+export function runRefusal(profileId, scan, hostNames) {
+  const name = String(scan?.computerName || "").trim().toLowerCase();
+  if (profileId === "demo-pc" || name === "demo-pc") return "This is the example profile, not this PC. Scan this PC first.";
+  if (!name || !hostNames.some((h) => String(h || "").toLowerCase() === name)) return `This profile is not of this PC (computer: ${scan?.computerName || "unknown"}). Scan this PC, or download the script and run it on that computer.`;
+  return "";
+}
 
 /**
  * The actions possible for one program. Each is { action, method, label, note }.

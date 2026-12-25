@@ -20,7 +20,7 @@ export async function listProfiles() {
     const j = await readJsonFile(join(PROFILES, f), null);
     if (!j) continue;
     out.push({
-      id: basename(f, ".json"), machine: j.machine, computerName: j.computerName || "", user: j.user || "",
+      id: basename(f, ".json"), machine: String(j.machine || ""), computerName: j.computerName || "", user: j.user || "",
       scannedAt: j.scannedAt, os: j.os, wingetOk: j.wingetOk,
       cpu: j.hardware?.cpu?.name || "", ramGB: j.hardware?.memory?.totalGB ?? null,
       counts: { registry: j.registry?.length || 0, store: j.store?.length || 0, winget: j.winget?.installed?.length || 0 },

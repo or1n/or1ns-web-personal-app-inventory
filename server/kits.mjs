@@ -11,6 +11,7 @@ import { newToken } from "./access.mjs";
 import { startJob, endJob, updateJob, getJob } from "./progress.mjs";
 import { saveScan } from "./store.mjs";
 import { planFor } from "./cleanup.mjs";
+import { safeName } from "../js/core/names.mjs";
 import { scriptFor } from "./script.mjs";
 import { psq } from "../js/core/cleanup.mjs";
 import { log } from "./log.mjs";
@@ -21,7 +22,10 @@ const fail = (status, message) => Object.assign(new Error(message), { status });
 
 /** The base address scripts call back to: the public address, or this server's own address on this PC. */
 function baseUrl(req) {
-  return PUBLIC_URL || `http://${String(req.headers.host || "localhost")}`;
+  if (PUBLIC_URL) return PUBLIC_URL;
+  // In the Personal suite the app sits under /app-inventory, which the page that asks (the Referer) shows.
+  const mount = String(req.headers.referer || "").includes("/app-inventory/") ? "/app-inventory" : "";
+  return `http://${String(req.headers.host || "localhost")}${mount}`;
 }
 
 function take(code, kind) {
@@ -36,13 +40,10 @@ setInterval(() => {
   for (const [code, t] of tokens) if (Date.now() > t.expires) { tokens.delete(code); endJob(t.job, false, "The code expired before the script ran. Make a new one."); }
 }, 60000).unref();
 
-/** A profile name as the collector expects it: letters, digits, spaces, dots and dashes. */
-const cleanName = (s) => String(s || "").replace(/[^\p{L}\p{N} ._-]/gu, "").trim().slice(0, 40) || "PC";
-
 /** Makes a scan code. Returns what the page shows: the one-line command and the script's address. */
 export function createScanKit(req, name) {
   const code = newToken();
-  const profile = cleanName(name);
+  const profile = safeName(name, "PC");
   const job = startJob("scan", `Waiting for the scan of ${profile}`, {
     remote: true, lines: [], name: profile, detail: "Run the command on that PC (in PowerShell); the progress shows here.",
     doneTitle: `Scanned ${profile}`, failedTitle: `The scan of ${profile} did not arrive`,

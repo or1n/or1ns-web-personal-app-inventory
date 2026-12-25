@@ -1,6 +1,9 @@
 // App Inventory filter chips, filter group labels and category names, English and Dutch (display layer only: the filter logic keeps its English ids).
 // Merged into STRINGS by i18n-strings.mjs. Keys: fs_<group>_<value> (+ _tip), ft_<toggle> (+ _tip), cat.<slug>.
 export const FILTERS_EN = {
+  onlineLookups: "Look up online after a scan", onlineLookupsHint: "After a scan or import, program names are sent to winget, Wikipedia, publisher sites and Steam to find versions and descriptions. Untick to send nothing.",
+  removeRemains: "Remove leftovers if an uninstall fails", removeRemainsHint: "Only when a program's own uninstaller fails or leaves it behind: its folder goes to the Recycle Bin and its uninstall entry is removed (backed up).",
+  remainsOn: "If an uninstaller fails or leaves the program behind, its folder goes to the Recycle Bin and its uninstall entry is removed (backed up).", remainsOff: "If an uninstaller fails or is cancelled, nothing else is removed.",
   fl_status: "Latest status", fl_activity: "Folder activity", ft_again: "Click again to show all.",
   "fs.status_all": "All", "fs.status_all_tip": "Show every program, whatever its version status.",
   "fs.status_update": "Updates", "fs.status_update_tip": "Programs with a newer version available.",
@@ -27,6 +30,9 @@ export const FILTERS_EN = {
   "cat.printers_and_scanners": "Printers and scanners", "cat.cameras_and_imaging": "Cameras and imaging", "cat.runtimes_and_redistributables": "Runtimes and redistributables", "cat.other": "Other",
 };
 export const FILTERS_NL = {
+  onlineLookups: "Na een scan online opzoeken", onlineLookupsHint: "Na een scan of import gaan programmanamen naar winget, Wikipedia, uitgeverssites en Steam om versies en omschrijvingen te vinden. Vink uit om niets te versturen.",
+  removeRemains: "Restanten verwijderen als verwijderen mislukt", removeRemainsHint: "Alleen als het eigen verwijderprogramma mislukt of het programma achterlaat: de map gaat naar de Prullenbak en de verwijdervermelding wordt verwijderd (met back-up).",
+  remainsOn: "Als een verwijderprogramma mislukt of het programma achterlaat, gaat de map naar de Prullenbak en wordt de verwijdervermelding verwijderd (met back-up).", remainsOff: "Als een verwijderprogramma mislukt of wordt geannuleerd, wordt verder niets verwijderd.",
   fl_status: "Nieuwste versie", fl_activity: "Mapactiviteit", ft_again: "Klik nogmaals om alles te tonen.",
   "fs.status_all": "Alles", "fs.status_all_tip": "Toon elk programma, wat de versiestatus ook is.",
   "fs.status_update": "Updates", "fs.status_update_tip": "Programma's met een nieuwere versie.",

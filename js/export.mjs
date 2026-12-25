@@ -50,7 +50,8 @@ export function exportRows(apps) {
 /** CSV with a byte-order mark, so Excel reads accents correctly. Values with commas, quotes or line breaks are quoted. */
 export function toCsv(rows) {
   const cell = (v) => {
-    const s = String(v ?? "");
+    // A cell that starts like a formula gets an apostrophe: names and descriptions come from outside.
+    const s = String(v ?? "").replace(/^(?=[=+@\t\r-])/, "'");
     return /[",\r\n]/.test(s) || /^\s|\s$/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
   };
   const head = EXPORT_COLUMNS.map(([, label]) => cell(label)).join(",");

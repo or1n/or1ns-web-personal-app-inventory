@@ -72,8 +72,13 @@ export async function loadProfiles() {
   renderProfilesView();
 }
 
+// Only the newest choice is shown: a slow answer for an earlier one is dropped.
+let opening = 0;
 export async function openProfile(id) {
-  state.current = build(await api(`/api/profiles/${encodeURIComponent(id)}`));
+  const turn = ++opening;
+  const scan = await api(`/api/profiles/${encodeURIComponent(id)}`);
+  if (turn !== opening) return;
+  state.current = build(scan);
   state.currentId = id;
   state.userOpen.clear();
   state.userClosed.clear();

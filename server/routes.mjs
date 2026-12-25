@@ -29,6 +29,10 @@ function appKey(k) {
   return key;
 }
 
+// Read-change-write of one data file, one save at a time, so two saves do not lose one.
+let saving = Promise.resolve();
+const inTurn = (work) => { const run = saving.then(work); saving = run.catch(() => {}); return run; };
+
 // One scan at a time: a second click while a scan window is open gets a clear answer instead of a second window.
 let scanning = null;
 
@@ -59,7 +63,7 @@ const routes = [
   ["POST", "/api/upload/:code", async (req, res, p) => json(res, await scanKitUpload(p.code, await readJson(req)))],
   ["POST", "/api/cleanup/kit", async (req, res) => {
     const body = await readJson(req);
-    const kit = await createCleanupKit(req, String(body.profile || ""), body.items, { dryRun: body.dryRun === true, noRestorePoint: body.noRestorePoint === true, allowReinstall: body.allowReinstall === true });
+    const kit = await createCleanupKit(req, String(body.profile || ""), body.items, { dryRun: body.dryRun === true, noRestorePoint: body.noRestorePoint === true, allowReinstall: body.allowReinstall === true, removeRemains: body.removeRemains === true });
     json(res, { script: kit.script, steps: kit.steps, rejected: kit.rejected, updatesOnly: kit.updatesOnly });
   }],
   ["POST", "/api/report/:code", async (req, res, p) => { cleanupReport(p.code, await readJson(req, 512 * 1024)); json(res, { ok: true }); }],
@@ -82,18 +86,19 @@ const routes = [
     let scan;
     try { scan = await runCollector(name); } finally { scanning = null; }
     const id = await saveScan(scan);
-    startScript("lookup.mjs");
-    startScript("steam.mjs");
     startScript("inspect.mjs");
-    startScript("research-system.mjs");
+    // The online lookups send program names out: the page can switch them off.
+    if (body.lookups !== false) for (const s of ["lookup.mjs", "steam.mjs", "research-system.mjs"]) startScript(s);
     json(res, { id, machine: scan.machine, scannedAt: scan.scannedAt });
   }],
 
   ["POST", "/api/profiles", async (req, res) => {
     const scan = await readJson(req);
     if (!scan || !Array.isArray(scan.registry) || !scan.machine) throw fail(400, "Not an inventory scan");
+    const lookups = scan.lookups !== false;
+    delete scan.lookups;
     const id = await saveScan(scan);
-    startScript("lookup.mjs");
+    if (lookups) startScript("lookup.mjs");
     json(res, { id, machine: scan.machine });
   }],
 
@@ -136,7 +141,7 @@ const routes = [
   ["POST", "/api/cleanup/run", async (req, res) => {
     notHosted("Running a clean-up");
     const body = await readJson(req);
-    json(res, await runPlan(String(body.profile || ""), body.items, { dryRun: body.dryRun === true, noRestorePoint: body.noRestorePoint === true, allowReinstall: body.allowReinstall === true }));
+    json(res, await runPlan(String(body.profile || ""), body.items, { dryRun: body.dryRun === true, noRestorePoint: body.noRestorePoint === true, allowReinstall: body.allowReinstall === true, removeRemains: body.removeRemains === true }));
   }],
   ["POST", "/api/catalogue", async (req, res) => { startScript("catalogue.mjs"); json(res, { started: true }); }],
 
@@ -145,10 +150,12 @@ const routes = [
     const body = await readJson(req);
     const key = appKey(body.key);
     const text = String(body.text || "").replace(/\s+/g, " ").trim().split(" ").slice(0, 50).join(" ").slice(0, 500);
-    const all = await dataJson("descriptions.json", {});
-    if (text) all[key] = { text, by: body.by === "curated" ? "curated" : "you", savedAt: new Date().toISOString() };
-    else delete all[key];
-    await writeAtomic(dataFile("descriptions.json"), JSON.stringify(all, null, 2) + "\n");
+    await inTurn(async () => {
+      const all = await dataJson("descriptions.json", {});
+      if (text) all[key] = { text, by: body.by === "curated" ? "curated" : "you", savedAt: new Date().toISOString() };
+      else delete all[key];
+      await writeAtomic(dataFile("descriptions.json"), JSON.stringify(all, null, 2) + "\n");
+    });
     json(res, { ok: true });
   }],
 
@@ -161,11 +168,14 @@ const routes = [
     const url = checkUrl(body.url);
     const version = String(body.version || "").trim().slice(0, 40);
     if (version && !/\d/.test(version)) throw fail(400, "A version needs at least one digit");
-    const all = await dataJson("latest-overrides.json", {});
-    if (url || version) all[key] = { url, version, note: String(body.note || "").slice(0, 300), savedAt: new Date().toISOString() };
-    else delete all[key];
-    await writeAtomic(dataFile("latest-overrides.json"), JSON.stringify(all, null, 2) + "\n");
-    json(res, { ok: true, saved: all[key] || null });
+    const saved = await inTurn(async () => {
+      const all = await dataJson("latest-overrides.json", {});
+      if (url || version) all[key] = { url, version, note: String(body.note || "").slice(0, 300), savedAt: new Date().toISOString() };
+      else delete all[key];
+      await writeAtomic(dataFile("latest-overrides.json"), JSON.stringify(all, null, 2) + "\n");
+      return all[key] || null;
+    });
+    json(res, { ok: true, saved });
   }],
 ];
 

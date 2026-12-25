@@ -34,6 +34,7 @@ export const ctx = {
   computerName: () => state.current?.scan.computerName,
   scannedAt: () => state.current?.scan.scannedAt,
   osName: () => state.current?.scan.os,
+  lookups: () => /** @type {any} */ ($("online-lookups")).checked,
 };
 
 // ---- Clean-up actions -----------------------------------------------------------------------
@@ -61,23 +62,24 @@ export async function runScript() {
     const dry = $("cu-dry").checked;
     const restore = $("cu-restore").checked;
     const reinstall = $("cu-reinstall").checked;
+    const remains = $("cu-remains").checked;
     const removals = r.steps.filter((s) => s.action !== "update").length;
     const yes = await ask({
       title: `Run ${r.steps.length} step(s) in a PowerShell window?`,
       list: r.steps.map((s) => `${s.name}: ${s.note}`),
       note: dry
         ? "Dry run: the window shows every step, and nothing on this PC changes."
-        : `${removals || restore ? `Windows asks once for administrator rights${restore ? " (a restore point is made first)" : ""}; ` : ""}${removals ? "uninstallers may open, follow their steps; folders go to the Recycle Bin. " : ""}Updates run as you after that.${reinstall ? " An update that needs a reinstall uninstalls the old version first." : ""} The progress shows under the header.`,
+        : `${removals || restore ? `Windows asks once for administrator rights${restore ? " (a restore point is made first)" : ""}; ` : ""}${removals ? "uninstallers may open, follow their steps; folders go to the Recycle Bin. " : ""}Updates run as you after that.${reinstall ? " An update that needs a reinstall uninstalls the old version first." : ""} ${remains ? tl("remainsOn") : tl("remainsOff")} The progress shows under the header.`,
       ok: dry ? "Show the dry run" : "Run in PowerShell",
       tone: dry ? "primary" : "danger",
     });
     if (!yes) { $("cu-msg").textContent = tl("notRunNothingChanged"); return; }
     if (state.mode === "hosted") {
-      const kit = await downloadScript(pickList(state.picks), { dryRun: dry, noRestorePoint: !restore, allowReinstall: reinstall, name: "cleanup" });
+      const kit = await downloadScript(pickList(state.picks), { dryRun: dry, noRestorePoint: !restore, allowReinstall: reinstall, removeRemains: remains, name: "cleanup" });
       $("cu-msg").textContent = `Downloaded the script (${kit.steps} step(s)). Run it on the PC with a right-click, Run with PowerShell; its progress shows under the header.`;
       return;
     }
-    const res = await post("/api/cleanup/run", { profile: state.currentId, items: pickList(state.picks), dryRun: dry, noRestorePoint: !restore, allowReinstall: reinstall });
+    const res = await post("/api/cleanup/run", { profile: state.currentId, items: pickList(state.picks), dryRun: dry, noRestorePoint: !restore, allowReinstall: reinstall, removeRemains: remains });
     pollJobsSoon();
     $("cu-msg").textContent = `Opened in a PowerShell window (${res.steps} step(s)${res.dryRun ? ", dry run" : ""}). The script is saved as ${res.file}. When it finishes, press Rescan this PC.`;
     notify(res.dryRun
@@ -113,8 +115,8 @@ export async function startScan() {
  * Hosted on a domain: an update or clean-up is a script to download and run on the PC. It reports its steps and
  * results back, so the progress panel and the messages work as when App Inventory runs on the PC itself.
  */
-async function downloadScript(items, { dryRun = false, noRestorePoint = false, allowReinstall = false, name = "cleanup" } = {}) {
-  const r = await post("/api/cleanup/kit", { profile: state.currentId, items, dryRun, noRestorePoint, allowReinstall });
+async function downloadScript(items, { dryRun = false, noRestorePoint = false, allowReinstall = false, removeRemains = false, name = "cleanup" } = {}) {
+  const r = await post("/api/cleanup/kit", { profile: state.currentId, items, dryRun, noRestorePoint, allowReinstall, removeRemains });
   const file = `app-inventory-${name}-${localStamp()}.ps1`;
   download(file, "﻿" + r.script, "text/plain;charset=utf-8");
   pollJobsSoon();

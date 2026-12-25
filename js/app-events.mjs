@@ -66,13 +66,16 @@ document.addEventListener("keydown", (e) => {
   if (e.key === "Home") { e.preventDefault(); toTop(); }
   if (e.key === "End") { e.preventDefault(); toBottom(); }
 });
+// Online lookups after a scan or import: on unless switched off, remembered.
+$("online-lookups").checked = localStorage.getItem("app-inventory-lookups") !== "off";
+$("online-lookups").addEventListener("change", (e) => localStorage.setItem("app-inventory-lookups", /** @type {any} */ (e.target).checked ? "on" : "off"));
 $("import-btn").addEventListener("click", () => $("import").click());
 $("import").addEventListener("change", async (e) => {
   const file = /** @type {any} */ (e.target).files?.[0];
   if (!file) return;
   await withBusy($("import-btn"), "Importing…", async () => {
     try {
-      const saved = await post("/api/profiles", JSON.parse(await file.text()));
+      const saved = await post("/api/profiles", { ...JSON.parse(await file.text()), lookups: $("online-lookups").checked });
       await loadProfiles();
       await openProfile(saved.id);
       notify(`Imported "${saved.machine}". Its programs are in the Programs tab.`, "good", { action: { label: tl("showIt"), run: () => showView("apps") } });
@@ -162,9 +165,11 @@ document.addEventListener("input", (e) => {
   if (!field) return;
   clearTimeout(cuTimer);
   cuTimer = /** @type {any} */ (setTimeout)(() => {
-    state.cleanupUi[field] = /** @type {any} */ (e.target).value;
+    const typed = /** @type {any} */ (e.target);
+    const { selectionStart, selectionEnd } = typed;
+    state.cleanupUi[field] = typed.value;
     renderCleanupView();
-    const q = $(/** @type {any} */ (e.target).id); q.focus(); /** @type {any} */ (q).setSelectionRange(/** @type {any} */ (q).value.length, /** @type {any} */ (q).value.length);
+    const q = /** @type {any} */ ($(typed.id)); q.focus(); q.setSelectionRange(selectionStart, selectionEnd);
   }, 200);
 });
 

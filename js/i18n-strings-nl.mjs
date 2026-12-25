@@ -47,7 +47,7 @@ export const NL = {
     creditsAndSourcesOfInspiration: "Dankwoord en inspiratiebronnen",
     revoUninstallerCommercialTheIdea: "Revo Uninstaller (commercieel): het idee om na het verwijderen naar restbestanden en registeritems te zoeken. Niet gebruikt, niet gekopieerd.",
     redditNoThreadFoundIn: "Reddit: geen draad gevonden bij deze controle die een methode van deze app aanbeveelt. Vermelding volgt als er een wordt gevonden.",
-    readOnlyScanNothingIs: "Alleen-lezen scan. De scan installeert, wijzigt of uploadt niets. Updates draaien alleen als je ze bevestigt.",
+    readOnlyScanNothingIs: "Alleen-lezen scan. De scan installeert, wijzigt of uploadt niets. Daarna worden programmanamen online opgezocht, tenzij je dat naast Opnieuw scannen uitzet. Updates draaien alleen als je ze bevestigt.",
     sections: "Onderdelen",
     everyInstalledProgramGroupedBy: "Elk geïnstalleerd programma, gegroepeerd per bedrijf en taak, met groottes, versies en updates",
     compareTwoPcsWhatIs: "Vergelijk twee pc's: wat ontbreekt op elk, en welke versies verschillen",

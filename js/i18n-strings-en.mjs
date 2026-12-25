@@ -47,7 +47,7 @@ export const EN = {
     creditsAndSourcesOfInspiration: "Credits and sources of inspiration",
     revoUninstallerCommercialTheIdea: "Revo Uninstaller (commercial): the idea of searching for leftover files and registry entries after an uninstall. Not used, not copied.",
     redditNoThreadFoundIn: "Reddit: no thread found in this check recommends a method this app uses. Credit to be added when one is found.",
-    readOnlyScanNothingIs: "Read-only scan. Nothing is installed, changed or uploaded by the scan. Updates run only when you confirm them.",
+    readOnlyScanNothingIs: "Read-only scan. The scan installs, changes and uploads nothing. Afterwards program names are looked up online, unless you switch that off next to Rescan. Updates run only when you confirm them.",
     sections: "Sections",
     everyInstalledProgramGroupedBy: "Every installed program, grouped by company and job, with sizes, versions and updates",
     compareTwoPcsWhatIs: "Compare two PCs: what is missing on each, and which versions differ",

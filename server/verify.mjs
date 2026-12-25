@@ -1,7 +1,7 @@
 // Verify a clean-up run: for every step, is its target really gone (or switched off) now? Read-only and quick (one
 // hidden PowerShell call, a few seconds), so there is no need to wait for a full rescan. Updates and driver updates
 // need a rescan to see the new version, so they are reported as "rescan".
-import { spawnSync } from "node:child_process";
+import { execFile } from "node:child_process";
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { DATA } from "./config.mjs";
@@ -48,14 +48,21 @@ $out = foreach ($s in $steps) {
 @($out) | ConvertTo-Json -Compress
 `;
 
+/** The check in a hidden PowerShell, without blocking the server while it runs. Resolves to its output. */
+const runCheck = (input) => new Promise((done) => {
+  const child = execFile("powershell.exe", ["-NoProfile", "-NonInteractive", "-Command", CHECK_PS], { encoding: "utf8", windowsHide: true, timeout: 60000 }, (_err, stdout) => done(stdout || ""));
+  child.stdin.on("error", () => {});
+  child.stdin.end(input);
+});
+
 /** { steps: [{ step, state: gone | still | rescan | unknown, why }] } for one run folder (data/scripts/cleanup-...). */
 export async function verifyRun(id) {
   if (!/^cleanup-[\d.]+$/.test(String(id))) throw Object.assign(new Error("No such run"), { status: 404 });
   const plan = JSON.parse(await readFile(join(DATA, "scripts", id, "plan.json"), "utf8").catch(() => "{}") || "{}");
   const steps = (plan.steps || []).map((s, i) => ({ ...s, i }));
   if (!steps.length || process.platform !== "win32") return { steps: steps.map((s) => ({ step: s.name, state: "unknown", why: "Nothing to check here." })) };
-  const r = spawnSync("powershell.exe", ["-NoProfile", "-NonInteractive", "-Command", CHECK_PS], { input: JSON.stringify(steps), encoding: "utf8", windowsHide: true, timeout: 60000 });
+  const stdout = await runCheck(JSON.stringify(steps));
   let found = [];
-  try { found = [].concat(JSON.parse(r.stdout || "[]")); } catch { /* the check failed: unknown */ }
+  try { found = [].concat(JSON.parse(stdout || "[]")); } catch { /* the check failed: unknown */ }
   return { checkedAt: new Date().toISOString(), steps: steps.map((s) => ({ step: s.name, action: s.action, ...(found.find((f) => f.i === s.i) || { state: "unknown", why: "Could not be checked." }) })) };
 }

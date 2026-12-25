@@ -99,7 +99,7 @@ export async function scanNow(ctx, buttons = []) {
   setStatus("Scanning in the PowerShell window. Measuring folder sizes takes most of the time.");
   ctx.jobsChanged();
   try {
-    const saved = await ctx.post("/api/scan", { name }, { quiet: true });
+    const saved = await ctx.post("/api/scan", { name, lookups: ctx.lookups() }, { quiet: true });
     await ctx.loadProfiles();
     await ctx.openProfile(saved.id);
     notify(`Scan saved as profile "${saved.machine}". The list shows it now.`, "good");

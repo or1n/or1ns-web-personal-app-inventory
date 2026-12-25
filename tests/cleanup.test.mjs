@@ -5,8 +5,10 @@ import { spawnSync } from "node:child_process";
 import { writeFileSync, mkdtempSync, rmSync } from "node:fs";
 import { join } from "node:path";
 import { tmpdir } from "node:os";
-import { optionsFor, optionsForCandidate, buildPlan, isSafeFolder, isSafeUninstallKey, psq } from "../js/core/cleanup.mjs";
+import { optionsFor, optionsForCandidate, buildPlan, isSafeFolder, isSafeUninstallKey, psq, runRefusal } from "../js/core/cleanup.mjs";
 import { scriptFor } from "../server/script.mjs";
+import { safeName } from "../js/core/names.mjs";
+import { toCsv } from "../js/export.mjs";
 
 // ---- Safe targets ------------------------------------------------------------------------
 assert.equal(isSafeFolder("C:\\Program Files\\Adobe\\Adobe Dimension"), true);
@@ -99,15 +101,59 @@ assert.equal(optionsForCandidate({ ...saves, gone: true }).length, 0, "a folder 
 assert.equal(optionsForCandidate({ ...saves, inUseBy: "Windows service \"X\"" }).length, 0, "a folder a service runs from is not offered");
 assert.match(optionsForCandidate({ ...saves, activity: "data", about: { advice: "cache" } })[0].note, /only cached/);
 
+// ---- Only this PC's own scan may be run ------------------------------------------------------
+assert.equal(runRefusal("desktop", { computerName: "MY-PC" }, ["my-pc"]), "");
+assert.match(runRefusal("demo-pc", { computerName: "MY-PC" }, ["MY-PC"]), /example profile/);
+assert.match(runRefusal("x", { computerName: "DEMO-PC" }, ["DEMO-PC"]), /example profile/);
+assert.match(runRefusal("laptop", { computerName: "OTHER" }, ["MY-PC", undefined]), /not of this PC/);
+assert.match(runRefusal("laptop", {}, ["", undefined]), /not of this PC/, "a scan without a computer name is never run");
+const guarded = scriptFor(plan, { profile: "p", computer: "OTHER-PC" });
+assert.ok(guarded.includes("if (-not $DryRun -and $env:COMPUTERNAME -ne 'OTHER-PC') {"), "a downloaded script refuses another computer");
+assert.ok(guarded.indexOf("COMPUTERNAME -ne") < guarded.indexOf("Start-Transcript"), "before anything happens");
+
+// ---- A failed or cancelled uninstall removes nothing by itself --------------------------------
+assert.ok(dim.includes("[switch]$RemoveRemains") && !dim.includes("$RemoveRemains = [switch]::Present"), "off unless chosen");
+assert.ok(dim.includes("if ($RemoveRemains) { $adminArgs += '-RemoveRemains' }"));
+const uninstall = dim.slice(dim.indexOf("function Invoke-Uninstall"), dim.indexOf("# The part that needs administrator rights"));
+const at = (text) => { const i = uninstall.indexOf(text); assert.ok(i > 0, `missing: ${text}`); return i; };
+assert.ok(at("Assert-NotCancelled $why") < at("Move-ToRecycleBin $Folder"));
+assert.ok(at("if (-not $RemoveRemains") < at("Move-ToRecycleBin $Folder") && at("if (-not $RemoveRemains") < at("Remove-UninstallEntry $Key"));
+assert.ok(dim.includes("exit code (1602|1618|1223)") && dim.includes("-WaitChildren") && dim.includes("function Wait-Descendants"));
+assert.ok(scriptFor(plan, { defaults: { removeRemains: true } }).includes("$RemoveRemains = [switch]::Present"));
+// A permanent delete only when typed; links are never followed; rights change only after a refusal.
+assert.ok(dim.includes("if ($answer -cne 'DELETE') { throw") && dim.includes("/SKIPSL") && dim.includes("/T /C /L /Q"));
+assert.ok(!dim.includes("if ($Path -notmatch") && dim.includes("$script:restartExplorer = $false"));
+
+// ---- Quoting: PowerShell also ends a single-quoted string at the four curly quotes -----------
+const QUOTES = ["'", "\u2018", "\u2019", "\u201a", "\u201b"];
+for (const q of QUOTES) assert.equal(psq(`a${q}b`), `'a${q}${q}b'`);
+const curly = QUOTES.map((q, i) => ({ key: `c${i}`, name: `Bob${q}; Remove-Item C:\\x; ${q}`, activity: "active", location: "C:\\Program Files\\C", uninstall: { quiet: `x ${q} y` } }));
+const curlyScript = scriptFor(buildPlan(curly.map((a) => ({ key: a.key, action: "uninstall" })), { apps: curly }), { profile: "#>\nStop-Computer", computer: `P${QUOTES[2]}C`, scannedAt: "x #>\nStop-Computer" });
+assert.ok(!curlyScript.slice(0, curlyScript.indexOf("[CmdletBinding()]")).includes("#>\nStop-Computer"), "header values cannot close the comment");
+
 // The script must be valid PowerShell. Parse it with PowerShell's own parser (nothing is run).
 if (process.platform === "win32") {
   const dir = mkdtempSync(join(tmpdir(), "cleanup-test-"));
   const file = join(dir, "plan.ps1");
   writeFileSync(file, "\uFEFF" + script, "utf8");
+  const curlyFile = join(dir, "curly.ps1");
+  writeFileSync(curlyFile, "\uFEFF" + curlyScript, "utf8");
   const ps = spawnSync("powershell.exe", ["-NoProfile", "-Command",
     `$e = $null; [System.Management.Automation.Language.Parser]::ParseFile('${file.replace(/'/g, "''")}', [ref]$null, [ref]$e) | Out-Null; if ($e.Count) { $e | ForEach-Object { $_.Message }; exit 1 } else { 'ok' }`], { encoding: "utf8" });
+  // With curly quotes in every name: still parses, and no part of a name is a command of its own.
+  const inj = spawnSync("powershell.exe", ["-NoProfile", "-Command",
+    `$e = $null; $a = [System.Management.Automation.Language.Parser]::ParseFile('${curlyFile.replace(/'/g, "''")}', [ref]$null, [ref]$e); if ($e.Count) { $e | ForEach-Object { $_.Message }; exit 1 }; @($a.FindAll({ param($n) $n -is [System.Management.Automation.Language.CommandAst] -and ($n.GetCommandName() -eq 'Stop-Computer' -or $n.Extent.Text -like 'Remove-Item C:*') }, $true)).Count`], { encoding: "utf8" });
   rmSync(dir, { recursive: true, force: true });
   assert.equal(ps.status, 0, `PowerShell parse errors:\n${ps.stdout}${ps.stderr}`);
+  assert.equal(inj.status, 0, `parse errors with curly quotes:\n${inj.stdout}${inj.stderr}`);
+  assert.equal(inj.stdout.trim(), "0", "nothing from a name runs as code");
 }
 
 console.log("cleanup tests passed");
+
+// ---- Names on a command line, formulas in a CSV, the Programs folder itself --------------------
+assert.equal(safeName("a&calc|x %y%", "PC"), "acalcx y");
+assert.equal(safeName("&^", "PC"), "PC");
+assert.ok(toCsv([{ name: "=1+1" }]).includes("'=1+1"));
+assert.equal(isSafeFolder("C:\\Users\\T\\AppData\\Local\\Programs"), false, "the Programs folder itself");
+assert.equal(isSafeFolder("C:\\Program Files\\Foo\\."), false);

@@ -192,7 +192,9 @@ export function renderProfilesView() {
   drawDetails();
 }
 
+let comparing = 0;
 export async function renderCompareView() {
+  const turn = ++comparing;
   if (state.profiles.length < 2) {
     fresh("", $("compare-summary"));
     fresh(html`<p class="empty">${tl("scanOrImportAtLeast")}</p>`, $("compare-body"));
@@ -202,6 +204,7 @@ export async function renderCompareView() {
   if (!$("compare-body").children.length) fresh(html`<p class="empty">${tl("comparingTheTwoProfiles")}</p>`, $("compare-body"));
   const [a, b] = await Promise.all([api(`/api/profiles/${encodeURIComponent($("pa").value)}`), api(`/api/profiles/${encodeURIComponent($("pb").value)}`)])
     .finally(() => $("compare-body").removeAttribute("aria-busy"));
+  if (turn !== comparing) return;
   const A = build(a), B = build(b);
   renderCompare($("compare-summary"), $("compare-body"), compareProfiles({ machine: a.machine, apps: A.apps }, { machine: b.machine, apps: B.apps }));
 }

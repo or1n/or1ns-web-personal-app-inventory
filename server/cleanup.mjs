@@ -6,10 +6,11 @@
 import { writeFile, mkdir } from "node:fs/promises";
 import { openWindow } from "../../../shared/node/window.mjs";
 import { join } from "node:path";
+import { hostname } from "node:os";
 import { DATA, ROOT } from "./config.mjs";
 import { readJsonFile, stampOf, profileFile, slug } from "./store.mjs";
 import { buildFor } from "./datasets.mjs";
-import { buildPlan } from "../js/core/cleanup.mjs";
+import { buildPlan, runRefusal } from "../js/core/cleanup.mjs";
 import { scriptFor } from "./script.mjs";
 import { startJob, endJob } from "./progress.mjs";
 import { log } from "./log.mjs";
@@ -46,11 +47,13 @@ function titleOf(plan, dryRun) {
 
 /**
  * Saves the script and opens it in a visible PowerShell window. Removals ask once for administrator rights (UAC);
- * updates run as the user. opts: { dryRun, noRestorePoint, allowReinstall }.
+ * updates run as the user. opts: { dryRun, noRestorePoint, allowReinstall, removeRemains }.
  */
-export async function runPlan(profileId, items, { dryRun = false, noRestorePoint = false, allowReinstall = false } = {}) {
+export async function runPlan(profileId, items, { dryRun = false, noRestorePoint = false, allowReinstall = false, removeRemains = false } = {}) {
   if (process.platform !== "win32") throw fail(400, "Running a clean-up works on Windows only. Download the script instead.");
   const { plan, script, scan } = await planFor(profileId, items);
+  const refused = runRefusal(slug(profileId), scan, [process.env.COMPUTERNAME, hostname()]);
+  if (refused) throw fail(409, refused);
   if (!plan.steps.length) throw fail(400, "Nothing to run: none of the choices is allowed.");
   const dir = join(DATA, "scripts");
   await mkdir(dir, { recursive: true });
@@ -67,6 +70,7 @@ export async function runPlan(profileId, items, { dryRun = false, noRestorePoint
   if (dryRun) args.push("-DryRun");
   if (noRestorePoint) args.push("-NoRestorePoint");
   if (allowReinstall) args.push("-AllowReinstall");
+  if (removeRemains) args.push("-RemoveRemains");
   const names = titleOf(plan, dryRun);
   const job = startJob("cleanup", names.title, { ...names, work, total: plan.steps.length, dryRun });
   const child = openWindow(`App Inventory clean-up (${plan.steps.length} steps)`, "powershell.exe", args, {
